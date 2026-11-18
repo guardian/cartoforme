@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-	entry: { tokens: 'src/tokens/index.ts' },
+	entry: { index: 'src/core/index.ts', tokens: 'src/tokens/index.ts' },
 	dts: true,
 });
