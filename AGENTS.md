@@ -1,0 +1,71 @@
+# AGENTS.md
+
+Cartoform is a toolkit for authoring MapLibre/Mapbox GL basemaps and styles. It is
+a ground-up rewrite of `interactive-map-library` (`../interactive-map-library`).
+
+## Why a rewrite
+
+The predecessor was designed before it was used. In real projects, the stock layers almost always
+need adjusting for the map at hand: labels especially, but also zoom behaviour, opacity ramps and
+filters everywhere.
+
+The old library made this so awkward that a simple map ended up leaving the library behind and
+editing the raw GL document, like this.
+
+```js
+const style = Basemap.pick("Land", "Boundaries", "Roads").render.glStyle()
+
+style.layers.unshift({ id: "land-mass-fill", type: "fill", source: "protomaps", ... })
+
+style.layers.push(
+  ...LabelPlaceCityMajor.apply({ source: "protomaps", sourceLayer: "places", filter: cityFilter })
+    .patchAll({
+      minzoom: 0,
+      layout: {
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-size": 13,
+        "text-font": ["Gdn Text Sans TS3Bold"],
+      },
+    })
+    .build(),
+)
+```
+
+Find a complete example of this awkward code here: `../interactive-mobile-network-speed/src/atoms/network-speed-map/app.prerender.js`.
+
+## Principles
+
+### Every tier stands alone and composes freely
+
+Each tier is usable on its own, and mixes with the others, with the consumer's own pieces and with
+raw GL, without leaving the library.
+
+### Customisation is the common case
+
+Any stock piece can be adjusted where it sits, without restating what didn't change and without
+affecting anyone else's copy.
+
+### GL, made convenient
+
+Consumers know the GL style spec. The library builds on it in the open rather than hiding it, and
+what goes in is recognisably what comes out. Abstractions are heaviest where GL is most awkward:
+expressions, filters, the paint/layout split. There, changing a property of one layer or style
+should be quick to write and easy to read, while still looking like GL.
+
+### Features, not layers
+
+The units are map features (a road with its casing, a place label), not single GL layers. A
+feature's look is kept separate from the data it draws.
+
+## How we work
+
+- One tier at a time. Each tier's API is agreed from the consumer's side, by
+  writing the consumer code first, before it is built and before moving on.
+
+- The predecessor is a reference, not a constraint. There is no compatibility
+  with its API.
+
+- Keep tests few and high-level. Too many and too specific tests only hold up development.
+
+- Keep code comments to a minimum. Only explain important or non-obvious aspects of code.
+  Write comments in ASD-STE100 Simplified Technical English.

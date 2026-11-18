@@ -1,0 +1,37 @@
+{
+	"name": "cartoform",
+	"version": "0.0.0",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"exports": {
+		"./tokens": {
+			"types": "./dist/tokens.d.mts",
+			"default": "./dist/tokens.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"check": "tsc",
+		"format": "oxfmt",
+		"format:check": "oxfmt --check",
+		"lint": "oxlint",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@maplibre/maplibre-gl-style-spec": "26.5.1",
+		"@types/geojson": "7946.0.16"
+	},
+	"devDependencies": {
+		"@guardian/prettier": "11.0.0",
+		"@guardian/tsconfig": "2.0.0",
+		"oxfmt": "0.76.0",
+		"oxlint": "1.91.0",
+		"oxlint-tsgolint": "7.0.2005",
+		"tsdown": "0.23.5",
+		"typescript": "7.0.2",
+		"vitest": "5.1.0"
+	}
+}

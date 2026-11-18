@@ -1,0 +1,10 @@
+{
+	"extends": "@guardian/tsconfig",
+	"compilerOptions": {
+		"declaration": true,
+		"noEmit": true,
+		"types": ["geojson"],
+		"verbatimModuleSyntax": true
+	},
+	"include": ["src", "test"]
+}
