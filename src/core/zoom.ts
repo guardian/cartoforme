@@ -1,0 +1,110 @@
+import {
+	expression,
+	type ExpressionSpecification,
+} from '@maplibre/maplibre-gl-style-spec';
+
+const { isExpression } = expression;
+
+/** `'step'`, `'linear'`, or the base of an exponential curve. */
+export type Curve = 'step' | 'linear' | number;
+
+/** A GL value: a constant, or any GL expression. */
+export type Value<T> = T | ExpressionSpecification;
+
+/**
+ * A GL expression that changes with zoom. Below the first stop, the value is the value of the first
+ * stop. By default, numbers interpolate linearly and other values step.
+ */
+export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
+	// Object keys such as `5.5` are not in numeric order.
+	const entries = Object.entries(stops)
+		.map(([z, value]): [number, T] => [Number(z), value])
+		.sort(([a], [b]) => a - b);
+	const [first] = entries;
+
+	if (first === undefined) {
+		throw new Error('A zoom value must have at least one stop.');
+	}
+	if (entries.length === 1) {
+		return first[1];
+	}
+
+	const pairs = entries.map(([z, value]) => [z, literal(value)]);
+	const numbers = entries.every(([, value]) => typeof value === 'number');
+	const resolved = curve ?? (numbers ? 'linear' : 'step');
+
+	if (resolved === 'step') {
+		// Below the first stop, `step` gives its first output. So the zoom of the first stop is not used.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+		return [
+			'step',
+			['zoom'],
+			literal(first[1]),
+			...pairs.slice(1).flat(),
+		] as ExpressionSpecification;
+	}
+	const interpolation =
+		resolved === 'linear' ? ['linear'] : ['exponential', resolved];
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	return [
+		'interpolate',
+		interpolation,
+		['zoom'],
+		...pairs.flat(),
+	] as ExpressionSpecification;
+}
+
+/**
+ * Calls `fn` on each output of `value`, and puts the result in its place. The outputs are: a
+ * constant, and each output of a GL `step`, `interpolate`, `match`, `case` or `coalesce`, at any
+ * depth. Each other GL expression is one output, and `fn` gets it.
+ */
+export function mapOutputs<T, U>(
+	value: Value<T>,
+	fn: (output: T | ExpressionSpecification) => U | ExpressionSpecification,
+): Value<U>;
+export function mapOutputs(
+	value: unknown,
+	fn: (output: unknown) => unknown,
+): unknown {
+	if (!Array.isArray(value) || !isExpression(value)) {
+		return fn(value);
+	}
+	if (value[0] === 'literal') {
+		return fn(value[1]);
+	}
+	const positions = outputs(value);
+	if (positions === undefined) {
+		return fn(value);
+	}
+	return value.map((item: unknown, i) =>
+		positions(i) ? literal(mapOutputs(item, fn)) : item,
+	);
+}
+
+// Returns a test for the indexes of the outputs of an expression.
+function outputs(
+	expression: readonly unknown[],
+): ((i: number) => boolean) | undefined {
+	const last = expression.length - 1;
+	switch (expression[0]) {
+		case 'step':
+			return (i) => i >= 2 && i % 2 === 0;
+		case 'interpolate':
+		case 'interpolate-hcl':
+		case 'interpolate-lab':
+			return (i) => i >= 4 && i % 2 === 0;
+		case 'match':
+			return (i) => (i >= 3 && i % 2 === 1) || i === last;
+		case 'case':
+			return (i) => (i >= 2 && i % 2 === 0) || i === last;
+		case 'coalesce':
+			return (i) => i >= 1;
+		default:
+			return undefined;
+	}
+}
+
+// In an expression, an array value must be wrapped, or GL reads it as an expression.
+const literal = (value: unknown): unknown =>
+	Array.isArray(value) && !isExpression(value) ? ['literal', value] : value;

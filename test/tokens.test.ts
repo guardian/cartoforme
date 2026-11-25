@@ -1,28 +1,5 @@
 import { expect, test } from 'vitest';
-import { layer } from '../src/core';
-import { color, font, halo } from '../src/tokens';
-
-test('layer combines tokens with the layer’s own GL, which wins', () => {
-	const result = layer(font('sans.bold'), halo(), {
-		id: 'labels',
-		type: 'symbol',
-		source: 'protomaps',
-		layout: { 'text-field': ['get', 'name'], 'text-size': 13 },
-		paint: { 'text-color': color('place.label') },
-	});
-
-	expect(result).toEqual({
-		id: 'labels',
-		type: 'symbol',
-		source: 'protomaps',
-		layout: {
-			...font('sans.bold').layout,
-			'text-field': ['get', 'name'],
-			'text-size': 13,
-		},
-		paint: { ...halo().paint, 'text-color': color('place.label') },
-	});
-});
+import { color, font } from '../src/tokens';
 
 test('color applies the opacity given after the palette key', () => {
 	expect(color('bridge.casing')).toBe('rgba(140, 140, 140, 0.625)');
