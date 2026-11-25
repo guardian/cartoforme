@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { layer } from '../src/core';
-import { color, font, getTheme, halo, withTheme } from '../src/tokens';
+import { color, font, halo } from '../src/tokens';
 
 test('layer combines tokens with the layer’s own GL, which wins', () => {
 	const result = layer(font('sans.bold'), halo(), {
@@ -34,13 +34,3 @@ test('font shorthands fill in the default weight and size', () => {
 	expect(() => font('sans.heavy')).toThrow('Unknown font');
 });
 
-test('withTheme restores the ambient theme, even when it throws', () => {
-	const before = getTheme();
-
-	expect(() =>
-		withTheme({ mode: 'light' }, () => {
-			throw new Error('boom');
-		}),
-	).toThrow('boom');
-	expect(getTheme()).toBe(before);
-});

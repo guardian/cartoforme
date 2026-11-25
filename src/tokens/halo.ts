@@ -1,6 +1,6 @@
 import type { LayerPart } from '../core';
 import { color, type ColorOf } from './color';
-import { currentTheme, type Theme } from './theme';
+import { defaultTheme, type Theme } from './theme';
 
 const widths = { thin: 1, medium: 1.4, thick: 2 } as const;
 
@@ -20,17 +20,15 @@ const widths = { thin: 1, medium: 1.4, thick: 2 } as const;
  */
 export function halo<K extends HaloKey = 'medium'>(
 	key?: K,
-	theme?: Partial<Theme>,
+	theme?: Theme,
 ): HaloOf<K>;
 export function halo(
 	key: HaloKey = 'medium',
-	theme?: Partial<Theme>,
+	theme: Theme = defaultTheme,
 ): LayerPart<'symbol'> {
-	const resolved = currentTheme(theme);
-
 	return {
 		paint: {
-			'text-halo-color': color('halo', resolved),
+			'text-halo-color': color('halo', theme),
 			'text-halo-width': widths[key],
 			'text-halo-blur': 1,
 		},

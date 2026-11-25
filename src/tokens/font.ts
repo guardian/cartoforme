@@ -44,13 +44,13 @@ const sizeValues: Record<string, number | undefined> = sizes;
  */
 export function font<K extends FontKey>(
 	key: K,
-	theme?: Partial<Theme>,
+	theme?: Theme,
 ): FontOf<K>;
 
 // NOTE: fonts don't vary by theme yet, the argument is accepted so every helper is called the same way.
 export function font(
 	key: FontKey,
-	_theme?: Partial<Theme>,
+	_theme?: Theme,
 ): LayerPart<'symbol'> {
 	const [family = '', weight = 'regular', size = 'md'] = key.split('.');
 	const spec = familySpecs[family];

@@ -1,5 +1,5 @@
 import { palette, type PaletteHex, type PaletteKey } from './palette';
-import { currentTheme, type Theme } from './theme';
+import { defaultTheme, type Theme } from './theme';
 
 const light = {
 	halo: 'gray.20',
@@ -56,11 +56,10 @@ const tables = { light } as const satisfies Record<
  */
 export function color<K extends ColorKey>(
 	key: K,
-	theme?: Partial<Theme>,
+	theme?: Theme,
 ): ColorOf<K>;
-export function color(key: ColorKey, theme?: Partial<Theme>): string {
-	const resolved = currentTheme(theme);
-	const value: ColorValue = tables[resolved.mode][key];
+export function color(key: ColorKey, theme: Theme = defaultTheme): string {
+	const value: ColorValue = tables[theme.mode][key];
 	const [base, percent] = value.split('/');
 
 	// The ColorValue type makes sure that the part before the slash is a palette key.
