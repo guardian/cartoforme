@@ -11,10 +11,6 @@
 			"types": "./dist/index.d.mts",
 			"default": "./dist/index.mjs"
 		},
-		"./tokens": {
-			"types": "./dist/tokens.d.mts",
-			"default": "./dist/tokens.mjs"
-		},
 		"./protomaps": {
 			"types": "./dist/protomaps.d.mts",
 			"default": "./dist/protomaps.mjs"

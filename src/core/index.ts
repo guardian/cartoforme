@@ -31,4 +31,18 @@ export {
 	type Modify,
 } from './tool';
 export { source, type SourceLayer } from './source';
+export {
+	system,
+	type ColorInput,
+	type ColorKey,
+	type Contract,
+	type Face,
+	type FaceKey,
+	type FaceLayout,
+	type Palette,
+	type SizeKey,
+	type Theme,
+	type ThemeChanges,
+	type ThemeSpec,
+} from './theme';
 export { mapOutputs, zoom, type Curve, type Value } from './zoom';

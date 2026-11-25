@@ -3,7 +3,7 @@ import type {
 	FilterSpecification,
 	LayerSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
-import type { Theme } from '../themes';
+import type { GuardianTheme as Theme } from '../themes';
 import { filterOf, type Filter, type Vocabulary } from './filter';
 import { compile, type Layer, type LayerGL, type LayerType } from './layer';
 import { vocabularyOf, type SourceLayer } from './source';

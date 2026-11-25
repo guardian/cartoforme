@@ -1,6 +1,12 @@
 import { mapOutputs, tool, type Value } from '../core';
-import type { FaceKey, HaloKey, SizeKey } from '../themes';
+import type { FaceKey as Faces, SizeKey as Sizes } from '../core';
+import type { Guardian } from '../themes';
 import { colorOf, type Color } from './color';
+
+type FaceKey = Faces<Guardian>;
+type SizeKey = Sizes<Guardian>;
+
+const haloWidths = { thin: 1, medium: 1.4, thick: 2 } as const;
 
 export const label = tool({
 	/** The text of the label: a GL expression. By default, the `textField` option of the theme. */
@@ -9,7 +15,7 @@ export const label = tool({
 	typeface:
 		(face: Value<FaceKey>) =>
 		({ theme }) => {
-			const of = (output: unknown) => theme.font(faceKey(output)).layout;
+			const of = (output: unknown) => theme.face(faceKey(output)).layout;
 			return {
 				layout: {
 					'text-font': mapOutputs(face, (f) => of(f)['text-font']),
@@ -34,11 +40,16 @@ export const label = tool({
 	color:
 		(value: Value<Color>) =>
 		({ theme }) => ({ paint: { 'text-color': colorOf(theme, value) } }),
-	/** The outline around the text. */
+	/** The outline around the text, in the `halo` colour. `thin` 1px, `medium` 1.4px, `thick` 2px. */
 	halo:
-		(width: HaloKey) =>
-		({ theme }) =>
-			theme.halo(width),
+		(width: keyof typeof haloWidths = 'medium') =>
+		({ theme }) => ({
+			paint: {
+				'text-halo-color': theme.color('halo'),
+				'text-halo-width': haloWidths[width],
+				'text-halo-blur': 1,
+			},
+		}),
 	/** Removes the outline around the text. */
 	hideHalo: () => () => ({ paint: { 'text-halo-width': 0 } }),
 });

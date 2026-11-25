@@ -1,4 +1,4 @@
-import type { Theme } from '../themes';
+import type { GuardianTheme as Theme } from '../themes';
 import type { LayerGL, LayerPart, LayerType } from './layer';
 
 /**

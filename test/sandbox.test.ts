@@ -1,9 +1,12 @@
-import { color, font, halo, palette } from '../src/tokens';
+import { light } from '../src/themes';
 
 // TODO:
 
-color('mountain.shade.fill');
-color('grass.fill');
-palette('taupe.480');
+light.color('mountain.shade.fill');
+light.color('grass.fill');
 
-console.log(halo('medium'), font('sans.regular.md'));
+console.log(
+	light.spec.palette['taupe.480'],
+	light.face('sans.regular'),
+	light.size('md'),
+);

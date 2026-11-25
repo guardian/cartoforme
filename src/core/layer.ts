@@ -1,5 +1,5 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import type { Theme } from '../themes';
+import type { GuardianTheme as Theme } from '../themes';
 export type LayerType = LayerSpecification['type'];
 
 type Spec<T extends LayerType> = Extract<LayerSpecification, { type: T }>;

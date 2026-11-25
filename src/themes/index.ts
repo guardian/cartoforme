@@ -1,13 +1,10 @@
 export {
-	light,
-	type ColorInput,
-	type ColorKey,
+	guardian,
 	type Colors,
-	type FaceKey,
-	type HaloKey,
+	type Faces,
+	type Guardian,
+	type GuardianTheme,
 	type Options,
-	type Overrides,
-	type Preset,
-	type SizeKey,
-	type Theme,
-} from './theme';
+	type Sizes,
+} from './contract';
+export { light } from './light';
