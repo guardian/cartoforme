@@ -11,7 +11,7 @@ export interface SourceLayer<V extends Vocabulary = Vocabulary> {
 	readonly 'source-layer'?: string;
 
 	/**
-	 * The GL definition of the source. The formats add it to their output.
+	 * The GL definition of the source. The printers add it to their output.
 	 */
 	readonly definition: SourceSpecification;
 

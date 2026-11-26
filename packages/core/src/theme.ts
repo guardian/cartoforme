@@ -12,7 +12,7 @@ export interface FaceSpec {
 }
 
 /**
- * The URLs that give the fonts and the icons of the layers. A format adds them to its output
+ * The URLs that give the fonts and the icons of the layers. A printer adds them to its output
  * when a layer uses them.
  */
 export interface Resources {

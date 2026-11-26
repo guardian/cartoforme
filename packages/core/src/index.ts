@@ -16,7 +16,7 @@ export {
 	type MountOptions,
 	type SourceChanges,
 	type StyleOptions,
-} from './formes/maplibre';
+} from './printers/maplibre';
 export { tool, type LayerView, type Modify, type Tool } from './design/tool';
 export { source, type SourceLayer } from './plate/source';
 export {

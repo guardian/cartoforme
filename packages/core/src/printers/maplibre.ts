@@ -46,7 +46,7 @@ export interface MountOptions {
 }
 
 /**
- * The parts of a MapLibre `Map` that the format uses.
+ * The parts of a MapLibre `Map` that the printer uses.
  */
 export interface MapLike {
 	getStyle(): { readonly layers: readonly LayerSpecification[] } | undefined;
@@ -243,7 +243,7 @@ function layers(
 }
 
 /**
- * The MapLibre format. It makes a style document, or adds layers to a map.
+ * The MapLibre printer. It makes a style document, or adds layers to a map.
  */
 export const maplibre = { style, mount, layers };
 

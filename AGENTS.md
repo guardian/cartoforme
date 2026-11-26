@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Cartoform is a toolkit for authoring MapLibre/Mapbox GL basemaps and styles. It is
+Cartoforme is a toolkit for authoring MapLibre/Mapbox GL basemaps and styles. It is
 a ground-up rewrite of `interactive-map-library` (`../interactive-map-library`).
 
 ## Why a rewrite
@@ -64,12 +64,12 @@ feature's look is kept separate from the data it draws.
 - **design**: a look with no data.
 - **plate**: a design bound to a source.
 - **group**: a nestable collection of plates, raw layers and other groups.
-- **forme**: the top tier. It is not a class: it is a format module, such as `maplibre`, that turns
-  a plate or a group into something a map tool can use. `style` makes a document and `mount` adds
-  layers to a live map. After that, consumers change the map with the map tool's own API.
-  `maplibre` is built in. Other formats are separate modules with the same shape.
+- **printer**: the top tier. It is not a class: it is a module for one map tool, such as `maplibre`,
+  that turns a plate or a group into something the tool can use. `style` makes a document and
+  `mount` adds layers to a live map. After that, consumers change the map with the map tool's own
+  API. `maplibre` is built in. Other printers are separate modules with the same shape.
 - **resources**: plates carry their source definitions. The theme gives the glyphs and sprite URLs.
-  A format adds only what the rendered layers use.
+  A printer adds only what the rendered layers use.
 
 ## Bundle size
 
