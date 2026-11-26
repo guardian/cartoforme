@@ -21,50 +21,28 @@ export interface GroupOptions<S extends Spec> {
 	readonly post?: Post<S>;
 }
 
-// The entries of `C`, and of each group in `C`, as [path, child] pairs.
-type Pair<S extends Spec, C> = {
-	[K in keyof C & string]: C[K] extends Group<S, infer T>
-		?
-				| [K, Group<S, Children>]
-				| { [P in keyof T & string]: [`${K}.${P}`, T[P]] }[keyof T & string]
-		: [K, C[K]];
-}[keyof C & string];
+/** The paths of the children of a group at every depth: `'labels.places.town'`. A group has its own path. */
+type Paths<S extends Spec, T> = {
+	[K in keyof T & string]: T[K] extends Group<S, infer U>
+		? K | `${K}.${Paths<S, U>}`
+		: K;
+}[keyof T & string];
 
-/** The children of a group at every depth, by path: `'labels.places.town'`. A child that is a group is `Group`. */
-type Flat<S extends Spec, C> = { [E in Pair<S, C> as E[0]]: E[1] };
+/** The child at a path. */
+type Get<
+	S extends Spec,
+	T,
+	P extends string,
+> = P extends `${infer H}.${infer R}`
+	? T[H & keyof T] extends Group<S, infer U>
+		? Get<S, U, R>
+		: never
+	: T[P & keyof T];
 
-// A path, and the paths below it.
-type Under<P extends string> = P | `${P}.${string}`;
-
-// The paths of the groups around a path: `'a.b.c'` gives `'a' | 'a.b'`.
-type Ancestors<P extends string> = P extends `${infer H}.${infer R}`
-	? H | `${H}.${Ancestors<R>}`
-	: never;
-
-// The path of the group that holds `P`, with a final `.`: `'a.b.c'` gives `'a.b.'`.
-type Parent<P extends string> = P extends `${infer H}.${infer R}`
-	? `${H}.${Parent<R>}`
-	: '';
-
-type Only<T, K extends string> = Pick<T, Extract<keyof T, K>>;
-
-type Without<T, P extends string> = Omit<T, Under<P>>;
-
-// The children below the path `P`, by the rest of their paths.
-type Sub<T, P extends string> = {
-	[K in keyof T as K extends `${P}.${infer R}` ? R : never]: T[K];
-};
-
-type At<S extends Spec, T, P extends string> =
-	T[P & keyof T] extends Group<S, infer _T>
-		? Group<S, Sub<T, P>>
-		: T[P & keyof T];
-
-type Prefixed<C, Pre extends string> = {
-	[K in keyof C & string as `${Pre}${K}`]: C[K];
-};
-
-type Join<A, B> = A & B;
+// The children that are not groups, at every depth.
+type Marks<S extends Spec, T> = {
+	[K in keyof T]: T[K] extends Group<S, infer U> ? Marks<S, U> : T[K];
+}[keyof T];
 
 type ToolsOf<R> =
 	R extends Mark<infer _S, infer M, infer _L, infer _V> ? M : never;
@@ -94,39 +72,32 @@ export class Group<S extends Spec, T> implements Renderable {
 		this[stateKey] = state;
 	}
 
-	/** Replaces the child at `path` with what `fn` returns. */
-	edit<P extends keyof T & string, R extends Renderable>(
+	/** Replaces the child at `path` with what `fn` returns. The paths of the group do not change. */
+	edit<P extends Paths<S, T>>(
 		path: P,
-		fn: (child: At<S, T, P>) => R,
-	): Group<S, Join<Without<T, P>, Flat<S, Record<P, R>>>> {
+		fn: (child: Get<S, T, P>) => Renderable,
+	): Group<S, T> {
 		return new Group(edit(this[stateKey], path, segments(path), fn));
 	}
 
-	/** Adds children before or after the child at a path. */
-	insert<P extends keyof T & string, N extends Children>(
-		at: Position<P>,
-		children: N,
-	): Group<S, Join<T, Prefixed<Flat<S, N>, Parent<P>>>> {
+	/** Adds children before or after the child at a path. New children go into the same group as that child. */
+	insert(at: Position<Paths<S, T>>, children: Children): Group<S, T> {
 		return new Group(insert(this[stateKey], at, children));
 	}
 
 	/** Keeps only the children at these paths. The groups around them stay, with their themes and `post` functions. */
-	pick<const P extends keyof T & string>(
-		...paths: [P, ...P[]]
-	): Group<S, Only<T, Under<P> | Ancestors<P>>> {
+	pick(...paths: [Paths<S, T>, ...Paths<S, T>[]]): Group<S, T> {
 		return new Group(pick(this[stateKey], paths));
 	}
 
 	/** Removes the children at these paths. */
-	omit<const P extends keyof T & string>(
-		...paths: [P, ...P[]]
-	): Group<S, Without<T, P>> {
+	omit(...paths: [Paths<S, T>, ...Paths<S, T>[]]): Group<S, T> {
 		return new Group(omit(this[stateKey], paths));
 	}
 
 	/** Changes the look of each mark in the group, at any depth. */
 	style(
-		fn: StyleEdit<S, GroupTools<ToolsOf<T[keyof T]>>, NamesOf<T[keyof T]>>,
+		fn: StyleEdit<S, GroupTools<ToolsOf<Marks<S, T>>>, NamesOf<Marks<S, T>>>,
 	): Group<S, T> {
 		const { children } = this[stateKey];
 		return this.#with({
@@ -174,10 +145,7 @@ const isGroup = <S extends Spec>(
 
 /** Makes the groups of a theme. */
 export interface GroupFactory<S extends Spec> {
-	<C extends Children>(
-		children: C,
-		options?: GroupOptions<S>,
-	): Group<S, Flat<S, C>>;
+	<C extends Children>(children: C, options?: GroupOptions<S>): Group<S, C>;
 }
 
 /** Makes the `group` factory of a theme. A group renders with the theme of the outermost group. */
@@ -186,7 +154,7 @@ export const groupFor =
 	<C extends Children>(
 		children: C,
 		options: GroupOptions<S> = {},
-	): Group<S, Flat<S, C>> => {
+	): Group<S, C> => {
 		for (const key of Object.keys(children)) {
 			if (key.includes('.')) {
 				throw new Error(`The name "${key}" of a child of a group has a ".".`);

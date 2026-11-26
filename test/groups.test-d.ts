@@ -12,19 +12,20 @@ test('paths are checked at any depth', () => {
 	basemap.edit('labels.nope', (child) => child);
 });
 
-test('omit and pick change the paths that remain', () => {
-	// @ts-expect-error omitted
-	basemap.omit('labels').edit('labels.places', (child) => child);
-	// @ts-expect-error not picked
-	basemap.pick('roads').edit('labels', (child) => child);
-	basemap.pick('labels.places.town').edit('labels', (g) => g);
+test('omit and pick check their paths', () => {
+	basemap.omit('labels.places.town');
+	basemap.pick('roads.path', 'labels');
+	// @ts-expect-error no such child
+	basemap.omit('labels.nope');
+	// @ts-expect-error no such child
+	basemap.pick('nope');
 });
 
-test('edit changes the type at its path', () => {
-	basemap
-		.edit('roads.path', () => raw)
-		// @ts-expect-error a raw layer has no filter
-		.edit('roads.path', (mark) => mark.filter((f) => f));
+test('edit gives the child at its path', () => {
+	basemap.edit('roads.path', () => raw);
+	basemap.edit('labels.places', (places) => places.omit('town'));
+	// @ts-expect-error a mark has no `omit`
+	basemap.edit('roads.path', (mark) => mark.omit('x'));
 });
 
 test('the filter methods follow the source layer', () => {
