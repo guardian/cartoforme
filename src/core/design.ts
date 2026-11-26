@@ -37,39 +37,97 @@ export type StyleEdit<M = {}, L extends string = string> = (
 ) => Change;
 
 /** The look of a map feature, with no data. A design draws nothing. `source` makes it a mark. */
-export interface Design<M, L extends string> {
+export class Design<M, L extends string> {
+	readonly #look: Look;
+
+	constructor(look: Look) {
+		this.#look = look;
+	}
+
 	/** Changes the look of each layer. To change only some layers, test `layer` in the function. */
-	style(fn: StyleEdit<M, L>): Design<M, L>;
+	style(fn: StyleEdit<M, L>): Design<M, L> {
+		return new Design(withOp(this.#look, { style: fn }));
+	}
+
 	/** The GL id, or the prefix of the GL ids of a design with named layers. */
-	id(id: string): Design<M, L>;
+	id(id: string): Design<M, L> {
+		return new Design({ ...this.#look, id });
+	}
+
 	/** Makes a mark that draws a layer of a `source`. */
 	source<V extends Vocabulary>(layer: SourceLayer<V>): Mark<M, L, V>;
 	/** Makes a mark that draws a source, and a source layer if the source has layers. These are GL names. */
 	source(name: string, sourceLayer?: string): Mark<M, L, {}>;
+	source(
+		layer: SourceLayer | string,
+		sourceLayer?: string,
+	): Mark<M, L, Vocabulary> {
+		return bindSource(this.#look, layer, sourceLayer);
+	}
+
 	/** Keeps only these layers. */
-	pick<const P extends L>(...names: [P, ...P[]]): Design<M, P>;
+	pick<const P extends L>(...names: [P, ...P[]]): Design<M, P> {
+		return new Design(withOp(this.#look, { pick: names }));
+	}
 }
 
 /** A design with data: the look of a map feature, and the data that it draws. */
-export interface Mark<
+export class Mark<
 	M,
 	L extends string,
 	V extends Vocabulary = {},
-> extends Renderable {
+> implements Renderable {
+	readonly #bound: Bound;
+	readonly #vocabulary: V;
+
+	constructor(bound: Bound, vocabulary: V) {
+		this.#bound = bound;
+		this.#vocabulary = vocabulary;
+	}
+
 	/** Changes the look of each layer. To change only some layers, test `layer` in the function. */
-	style(fn: StyleEdit<M, L>): Mark<M, L, V>;
+	style(fn: StyleEdit<M, L>): Mark<M, L, V> {
+		return new Mark(withOp(this.#bound, { style: fn }), this.#vocabulary);
+	}
+
 	/** The GL id, or the prefix of the GL ids of a mark with named layers. */
-	id(id: string): Mark<M, L, V>;
+	id(id: string): Mark<M, L, V> {
+		return new Mark({ ...this.#bound, id }, this.#vocabulary);
+	}
+
 	/** Changes the data to a layer of a `source`. This removes the filter. */
 	source<W extends Vocabulary>(layer: SourceLayer<W>): Mark<M, L, W>;
 	/** Changes the data to a source, and a source layer if the source has layers. These are GL names. This removes the filter. */
 	source(name: string, sourceLayer?: string): Mark<M, L, {}>;
+	source(
+		layer: SourceLayer | string,
+		sourceLayer?: string,
+	): Mark<M, L, Vocabulary> {
+		return bindSource(this.#bound, layer, sourceLayer);
+	}
+
 	/** Changes which features the mark draws. The filter of each layer, if it has one, applies after this filter. */
-	filter(edit: FilterEdit<V>): Mark<M, L, V>;
+	filter(edit: FilterEdit<V>): Mark<M, L, V> {
+		const filter =
+			typeof edit === 'function'
+				? edit(filterOf(this.#bound.filter, this.#vocabulary)).value
+				: edit;
+		return new Mark({ ...this.#bound, filter }, this.#vocabulary);
+	}
+
 	/** Keeps only these layers. */
-	pick<const P extends L>(...names: [P, ...P[]]): Mark<M, P, V>;
+	pick<const P extends L>(...names: [P, ...P[]]): Mark<M, P, V> {
+		return new Mark(withOp(this.#bound, { pick: names }), this.#vocabulary);
+	}
+
 	/** Makes the GL layers in a theme. The mark must have an `id`. */
-	render(theme: Theme): LayerSpecification[];
+	render(theme: Theme): LayerSpecification[] {
+		return draw(this.#bound, theme).map(({ gl }) => gl);
+	}
+
+	[drawKey](theme: Theme): Rendered[] {
+		return draw(this.#bound, theme);
+	}
 }
 
 /** Makes a design from its tools and its layer. The first GL of the layer must give its `type`. */
@@ -84,16 +142,20 @@ export function design<M extends Tools, N extends string>(
 ): Design<M, N>;
 export function design(
 	tools: Tools,
-	layers: StyleEdit<Tools> | Record<string, StyleEdit<Tools>>,
-): object {
-	const entries: [string | undefined, StyleEdit<Tools>][] =
+	layers: StyleEdit<never, never> | Record<string, StyleEdit<never, never>>,
+): Design<Tools, string> {
+	const entries: [string | undefined, StyleEdit<never, never>][] =
 		typeof layers === 'function'
 			? [[undefined, layers]]
 			: Object.entries(layers);
-	return designOf({ tools, layers: entries, ops: [] });
+	return new Design({ tools, layers: entries, ops: [] });
 }
 
-type Op = { style: StyleEdit<Tools> } | { pick: readonly string[] };
+// A `StyleEdit` of any tools and layer names. The tools of a design are of one type, and the
+// edits of its marks all take that type. So `draw` can give each edit the tools of its design.
+export type AnyEdit = StyleEdit<never, never>;
+
+type Op = { style: AnyEdit } | { pick: readonly string[] };
 
 interface Data {
 	source: string;
@@ -103,22 +165,18 @@ interface Data {
 interface Look {
 	id?: string;
 	tools: Tools;
-	layers: readonly [string | undefined, StyleEdit<Tools>][];
+	layers: readonly [string | undefined, AnyEdit][];
 	ops: readonly Op[];
 }
 
 interface Bound extends Look {
 	data: Data;
-	vocabulary: Vocabulary;
 	filter?: ExpressionFilterSpecification;
 }
 
-type AnyDesign = Design<Tools, string>;
-type AnyMark = Mark<Tools, string, Vocabulary>;
-
 /** A renderable that can change its look: a mark or a group. */
 export interface Styleable extends Renderable {
-	style(fn: StyleEdit<Tools>): Renderable;
+	style(fn: AnyEdit): Renderable;
 }
 
 export const isStyleable = (item: Renderable): item is Styleable =>
@@ -130,65 +188,17 @@ const withOp = <S extends Look>(state: S, op: Op): S => ({
 });
 
 // A new source removes the filter of the old source.
-const sourceOf =
-	(look: Look) =>
-	(layer: SourceLayer | string, sourceLayer?: string): AnyMark => {
-		if (typeof layer === 'string') {
-			return markOf({
-				...look,
-				data: { source: layer, 'source-layer': sourceLayer },
-				vocabulary: {},
-				filter: undefined,
-			});
-		}
-		const data = {
-			source: layer.source,
-			'source-layer': layer['source-layer'],
-		};
-		return markOf({
-			...look,
-			data,
-			vocabulary: vocabularyOf(layer),
-			filter: undefined,
-		});
-	};
-
-function designOf(look: Look): AnyDesign {
-	return {
-		style: (fn) => designOf(withOp(look, { style: fn })),
-		id: (id) => designOf({ ...look, id }),
-		source: sourceOf(look),
-		// After `pick`, the design has fewer layers. Inside, that changes no type.
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		pick: <P extends string>(...names: [P, ...P[]]) =>
-			designOf(withOp(look, { pick: names })) as unknown as Design<Tools, P>,
-	};
-}
-
-function markOf(bound: Bound): AnyMark {
-	const mark: AnyMark = {
-		style: (fn) => markOf(withOp(bound, { style: fn })),
-		id: (id) => markOf({ ...bound, id }),
-		source: sourceOf(bound),
-		filter: (edit) => {
-			const value =
-				typeof edit === 'function'
-					? edit(filterOf(bound.filter, bound.vocabulary)).value
-					: edit;
-			return markOf({ ...bound, filter: value });
-		},
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		pick: <P extends string>(...names: [P, ...P[]]) =>
-			markOf(withOp(bound, { pick: names })) as unknown as Mark<
-				Tools,
-				P,
-				Vocabulary
-			>,
-		render: (theme) => draw(bound, theme).map(({ gl }) => gl),
-	};
-	return Object.assign(mark, {
-		[drawKey]: (theme: Theme) => draw(bound, theme),
-	});
+function bindSource<M, L extends string>(
+	look: Look,
+	layer: SourceLayer | string,
+	sourceLayer?: string,
+): Mark<M, L, Vocabulary> {
+	if (typeof layer === 'string') {
+		const data = { source: layer, 'source-layer': sourceLayer };
+		return new Mark({ ...look, data, filter: undefined }, {});
+	}
+	const data = { source: layer.source, 'source-layer': layer['source-layer'] };
+	return new Mark({ ...look, data, filter: undefined }, vocabularyOf(layer));
 }
 
 function draw(bound: Bound, theme: Theme): Rendered[] {
@@ -196,7 +206,7 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 	if (id === undefined) {
 		throw new Error('A mark has no `id`. Give it with `id`.');
 	}
-	const style = (stack: Stack, fn: StyleEdit<Tools>) => {
+	const style = (stack: Stack, fn: AnyEdit) => {
 		// The type is read late, because the first GL of a new layer gives it.
 		const layer = {
 			name: stack.name,
@@ -204,7 +214,9 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 				return stack.type;
 			},
 		};
-		stack.apply(fn({ layer, tools, theme }));
+		// The tools are the tools that this edit was written for.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+		stack.apply(fn({ layer, tools, theme } as StyleArgs<never, never>));
 	};
 
 	let stacks = bound.layers.map(([name, fn]) => {
