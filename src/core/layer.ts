@@ -1,6 +1,6 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { drawKey, type Renderable, type Rendered } from './renderable';
-import type { Spec, Theme } from './theme';
+import type { Theme } from './theme';
 export type LayerType = LayerSpecification['type'];
 
 /** Part of a GL layer. */
@@ -16,33 +16,27 @@ export interface LayerGL {
 	readonly [key: string]: unknown;
 }
 
-/** Makes the raw layers of a theme: GL, or GL made from the theme of the render. */
-export interface LayerFactory<S extends Spec> {
-	(
-		gl: LayerSpecification | ((theme: Theme<S>) => LayerSpecification),
-	): Renderable;
-}
-
-export const layerFor =
-	<S extends Spec>(theme: Theme<S>): LayerFactory<S> =>
-	(gl) => {
-		const make = (using: Theme<S>): LayerSpecification => {
-			const spec = typeof gl === 'function' ? gl(using) : gl;
-			return compile({
-				...spec,
-				paint: spec.paint ?? {},
-				layout: spec.layout ?? {},
-			});
-		};
-		const raw = {
-			render: () => [make(theme)],
-			// A group draws its children with its own theme.
-			[drawKey]: (using: Theme<S>): Rendered[] => [
-				{ gl: make(using), name: undefined, path: '' },
-			],
-		};
-		return raw;
+/** Makes a raw layer: GL, or GL made from the theme of the render. */
+export function layer(
+	gl: LayerSpecification | ((theme: Theme) => LayerSpecification),
+): Renderable {
+	const make = (theme: Theme): LayerSpecification => {
+		const spec = typeof gl === 'function' ? gl(theme) : gl;
+		return compile({
+			...spec,
+			paint: spec.paint ?? {},
+			layout: spec.layout ?? {},
+		});
 	};
+	const raw = {
+		render: (theme: Theme) => [make(theme)],
+		// A group draws its children with its own theme.
+		[drawKey]: (theme: Theme): Rendered[] => [
+			{ gl: make(theme), name: undefined, path: '' },
+		],
+	};
+	return raw;
+}
 
 const order = [
 	'id',

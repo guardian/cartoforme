@@ -1,11 +1,11 @@
-import { mapOutputs, type Value } from '../../../src/core';
-import type { FaceKey as Faces, SizeKey as Sizes } from '../../../src/core';
-import { tool } from '../theme';
-import type { Guardian } from '../theme';
+import {
+	mapOutputs,
+	tool,
+	type FaceKey,
+	type SizeKey,
+	type Value,
+} from '../../../src/core';
 import { colorOf, type Color } from './color';
-
-type FaceKey = Faces<Guardian>;
-type SizeKey = Sizes<Guardian>;
 
 const haloWidths = { thin: 1, medium: 1.4, thick: 2 } as const;
 

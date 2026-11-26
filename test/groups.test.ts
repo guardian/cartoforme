@@ -3,9 +3,10 @@ import {
 	type LayerSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, test } from 'vitest';
+import { design, group, layer } from '../src/core';
 import { protomaps } from '../src/protomaps';
 import { basemap } from '../template/guardian/protomaps';
-import { design, group, layer, light } from '../template/guardian/theme';
+import { light } from '../template/guardian/theme';
 import { fills } from '../template/guardian/tools';
 
 const validate = (layers: LayerSpecification[]) =>
@@ -26,11 +27,11 @@ const byId = (layers: LayerSpecification[], id: string) =>
 
 describe('the protomaps basemap', () => {
 	test('renders valid GL', () => {
-		expect(validate(basemap.render())).toEqual([]);
+		expect(validate(basemap.render(light))).toEqual([]);
 	});
 
 	test('draws all surface road casings before the fills', () => {
-		const surface = ids(basemap.pick('roads.surface').render());
+		const surface = ids(basemap.pick('roads.surface').render(light));
 		const fills = surface.filter((id) => id.endsWith('-fill'));
 		expect(surface.slice(0, surface.length - fills.length)).toEqual([
 			'road-service-casing',
@@ -70,7 +71,7 @@ test('a consumer changes stock pieces where they sit', () => {
 				.style(({ tools: { label } }) => [label.size(13), { minzoom: 0 }]),
 		);
 
-	const layers = map.render();
+	const layers = map.render(light);
 	expect(validate(layers)).toEqual([]);
 	expect(ids(layers)).toEqual([
 		'background',
@@ -116,13 +117,13 @@ test('a consumer draws data between the basemap and its labels', () => {
 		.edit('labels.places', (places) => places.theme({ sizes: { sm: 10 } }));
 	const map = group({ base, results, labels });
 
-	const layers = map.render();
+	const layers = map.render(light);
 	expect(validate(layers)).toEqual([]);
 	const order = ids(layers);
-	expect(order.indexOf('results')).toBe(ids(base.render()).length);
+	expect(order.indexOf('results')).toBe(ids(base.render(light)).length);
 	expect(order.at(-1)).toBe('label-place-country-major');
 
-	const plain = basemap.render();
+	const plain = basemap.render(light);
 	expect(byId(layers, 'road-path')).toMatchObject({
 		paint: {
 			'line-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.25, 16, 0.5],
@@ -138,18 +139,18 @@ test('a consumer draws data between the basemap and its labels', () => {
 });
 
 test('ids must be unique', () => {
-	expect(() => group({ a: basemap, b: basemap }).render()).toThrow(
+	expect(() => group({ a: basemap, b: basemap }).render(light)).toThrow(
 		'More than one layer has the id "background".',
 	);
 });
 
 test('the outermost group decides the theme', () => {
 	const night = light.extend({ colors: { 'land.fill': '#101010' } });
-	const layers = night.group({ map: basemap }).render();
+	const layers = group({ map: basemap }).render(night);
 	expect(byId(layers, 'background')).toMatchObject({
 		paint: { 'background-color': '#101010' },
 	});
-	expect(byId(basemap.render(), 'background')).toMatchObject({
+	expect(byId(basemap.render(light), 'background')).toMatchObject({
 		paint: { 'background-color': '#f8f8f8' },
 	});
 });

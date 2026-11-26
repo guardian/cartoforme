@@ -1,7 +1,7 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { isStyleable, type AnyEdit, type Mark, type StyleEdit } from './design';
 import { drawKey, drawOf, type Renderable, type Rendered } from './renderable';
-import type { Spec, Theme, ThemeChanges } from './theme';
+import type { Theme, ThemeChanges } from './theme';
 
 const childrenKey: unique symbol = Symbol('children');
 const stateKey: unique symbol = Symbol('state');
@@ -10,44 +10,35 @@ const stateKey: unique symbol = Symbol('state');
 export type Children = Readonly<Record<string, Renderable>>;
 
 /** Changes the rendered layers of a group. It runs after the edits, and sees only the layers of its group. */
-export type Post<S extends Spec> = (
-	layers: Rendered[],
-	theme: Theme<S>,
-) => Rendered[];
+export type Post = (layers: Rendered[], theme: Theme) => Rendered[];
 
-export interface GroupOptions<S extends Spec> {
+export interface GroupOptions {
 	/** Changes to the theme of the render, for the children of the group. */
-	readonly theme?: ThemeChanges<S>;
-	readonly post?: Post<S>;
+	readonly theme?: ThemeChanges;
+	readonly post?: Post;
 }
 
 /** The paths of the children of a group at every depth: `'labels.places.town'`. A group has its own path. */
-type Paths<S extends Spec, T> = {
-	[K in keyof T & string]: T[K] extends Group<S, infer U>
-		? K | `${K}.${Paths<S, U>}`
+type Paths<T> = {
+	[K in keyof T & string]: T[K] extends Group<infer U>
+		? K | `${K}.${Paths<U>}`
 		: K;
 }[keyof T & string];
 
 /** The child at a path. */
-type Get<
-	S extends Spec,
-	T,
-	P extends string,
-> = P extends `${infer H}.${infer R}`
-	? T[H & keyof T] extends Group<S, infer U>
-		? Get<S, U, R>
+type Get<T, P extends string> = P extends `${infer H}.${infer R}`
+	? T[H & keyof T] extends Group<infer U>
+		? Get<U, R>
 		: never
 	: T[P & keyof T];
 
 // The children that are not groups, at every depth.
-type Marks<S extends Spec, T> = {
-	[K in keyof T]: T[K] extends Group<S, infer U> ? Marks<S, U> : T[K];
+type Marks<T> = {
+	[K in keyof T]: T[K] extends Group<infer U> ? Marks<U> : T[K];
 }[keyof T];
 
-type ToolsOf<R> =
-	R extends Mark<infer _S, infer M, infer _L, infer _V> ? M : never;
-type NamesOf<R> =
-	R extends Mark<infer _S, infer _M, infer L, infer _V> ? L : never;
+type ToolsOf<R> = R extends Mark<infer M, infer _L, infer _V> ? M : never;
+type NamesOf<R> = R extends Mark<infer _M, infer L, infer _V> ? L : never;
 
 // Each tool of any mark. A tool that only some marks have can be `undefined`.
 type GroupTools<U> = {
@@ -63,42 +54,42 @@ type GroupTools<U> = {
 export type Position<P extends string> = { before: P } | { after: P };
 
 /** A nestable collection of marks, raw layers and other groups. */
-export class Group<S extends Spec, T> implements Renderable {
+export class Group<T> implements Renderable {
 	// The type carries the children. There is no value at run time.
 	declare readonly [childrenKey]?: T;
-	readonly [stateKey]: State<S>;
+	readonly [stateKey]: State;
 
-	constructor(state: State<S>) {
+	constructor(state: State) {
 		this[stateKey] = state;
 	}
 
 	/** Replaces the child at `path` with what `fn` returns. The paths of the group do not change. */
-	edit<P extends Paths<S, T>>(
+	edit<P extends Paths<T>>(
 		path: P,
-		fn: (child: Get<S, T, P>) => Renderable,
-	): Group<S, T> {
+		fn: (child: Get<T, P>) => Renderable,
+	): Group<T> {
 		return new Group(edit(this[stateKey], path, segments(path), fn));
 	}
 
 	/** Adds children before or after the child at a path. New children go into the same group as that child. */
-	insert(at: Position<Paths<S, T>>, children: Children): Group<S, T> {
+	insert(at: Position<Paths<T>>, children: Children): Group<T> {
 		return new Group(insert(this[stateKey], at, children));
 	}
 
 	/** Keeps only the children at these paths. The groups around them stay, with their themes and `post` functions. */
-	pick(...paths: [Paths<S, T>, ...Paths<S, T>[]]): Group<S, T> {
+	pick(...paths: [Paths<T>, ...Paths<T>[]]): Group<T> {
 		return new Group(pick(this[stateKey], paths));
 	}
 
 	/** Removes the children at these paths. */
-	omit(...paths: [Paths<S, T>, ...Paths<S, T>[]]): Group<S, T> {
+	omit(...paths: [Paths<T>, ...Paths<T>[]]): Group<T> {
 		return new Group(omit(this[stateKey], paths));
 	}
 
 	/** Changes the look of each mark in the group, at any depth. */
 	style(
-		fn: StyleEdit<S, GroupTools<ToolsOf<Marks<S, T>>>, NamesOf<Marks<S, T>>>,
-	): Group<S, T> {
+		fn: StyleEdit<GroupTools<ToolsOf<Marks<T>>>, NamesOf<Marks<T>>>,
+	): Group<T> {
 		const { children } = this[stateKey];
 		return this.#with({
 			children: children.map(([k, c]) => [k, styled(c, fn)]),
@@ -106,69 +97,58 @@ export class Group<S extends Spec, T> implements Renderable {
 	}
 
 	/** Changes the theme for the children. The changes apply after the changes of the groups around it. */
-	theme(changes: ThemeChanges<S>): Group<S, T> {
+	theme(changes: ThemeChanges): Group<T> {
 		return this.#with({ themes: [...this[stateKey].themes, changes] });
 	}
 
 	/** Adds a function that changes the rendered layers. It runs after the `post` functions that the group has. */
-	post(fn: Post<S>): Group<S, T> {
+	post(fn: Post): Group<T> {
 		return this.#with({ posts: [...this[stateKey].posts, fn] });
 	}
 
 	/** Makes the GL layers in a theme. Each id must be unique. */
-	render(): LayerSpecification[] {
-		const state = this[stateKey];
-		return unique(draw(state, state.theme).map(({ gl }) => gl));
+	render(theme: Theme): LayerSpecification[] {
+		return unique(draw(this[stateKey], theme).map(({ gl }) => gl));
 	}
 
-	[drawKey](theme: Theme<S>): Rendered[] {
+	[drawKey](theme: Theme): Rendered[] {
 		return draw(this[stateKey], theme);
 	}
 
-	#with(changes: Partial<State<S>>): Group<S, T> {
+	#with(changes: Partial<State>): Group<T> {
 		return new Group({ ...this[stateKey], ...changes });
 	}
 }
 
 type Entry = readonly [string, Renderable];
 
-interface State<S extends Spec> {
-	readonly theme: Theme<S>;
+interface State {
 	readonly children: readonly Entry[];
-	readonly themes: readonly ThemeChanges<S>[];
-	readonly posts: readonly Post<S>[];
+	readonly themes: readonly ThemeChanges[];
+	readonly posts: readonly Post[];
 }
 
-const isGroup = <S extends Spec>(
-	item: Renderable,
-): item is Group<S, Children> => item instanceof Group;
+const isGroup = (item: Renderable): item is Group<Children> =>
+	item instanceof Group;
 
-/** Makes the groups of a theme. */
-export interface GroupFactory<S extends Spec> {
-	<C extends Children>(children: C, options?: GroupOptions<S>): Group<S, C>;
-}
-
-/** Makes the `group` factory of a theme. A group renders with the theme of the outermost group. */
-export const groupFor =
-	<S extends Spec>(theme: Theme<S>): GroupFactory<S> =>
-	<C extends Children>(
-		children: C,
-		options: GroupOptions<S> = {},
-	): Group<S, C> => {
-		for (const key of Object.keys(children)) {
-			if (key.includes('.')) {
-				throw new Error(`The name "${key}" of a child of a group has a ".".`);
-			}
+/** Makes a group. A group renders with the theme of the outermost group. */
+export function group<C extends Children>(
+	children: C,
+	options: GroupOptions = {},
+): Group<C> {
+	for (const key of Object.keys(children)) {
+		if (key.includes('.')) {
+			throw new Error(`The name "${key}" of a child of a group has a ".".`);
 		}
-		return new Group({
-			theme,
-			children: Object.entries(children),
-			themes: options.theme === undefined ? [] : [options.theme],
-			posts: options.post === undefined ? [] : [options.post],
-		});
-	};
+	}
+	return new Group({
+		children: Object.entries(children),
+		themes: options.theme === undefined ? [] : [options.theme],
+		posts: options.post === undefined ? [] : [options.post],
+	});
+}
 
-function draw<S extends Spec>(state: State<S>, theme: Theme<S>): Rendered[] {
+function draw(state: State, theme: Theme): Rendered[] {
 	const own = state.themes.reduce((t, changes) => t.extend(changes), theme);
 	const layers = state.children.flatMap(([key, child]) =>
 		drawOf(child, own).map((layer) => ({
@@ -190,18 +170,12 @@ function unique(layers: LayerSpecification[]): LayerSpecification[] {
 	return layers;
 }
 
-const styled = <S extends Spec>(
-	child: Renderable,
-	fn: AnyEdit<S>,
-): Renderable => (isStyleable<S>(child) ? child.style(fn) : child);
+const styled = (child: Renderable, fn: AnyEdit): Renderable =>
+	isStyleable(child) ? child.style(fn) : child;
 
 const segments = (path: string) => path.split('.');
 
-function childAt<S extends Spec>(
-	state: State<S>,
-	path: string,
-	key: string,
-): Renderable {
+function childAt(state: State, path: string, key: string): Renderable {
 	const entry = state.children.find(([k]) => k === key);
 	if (entry === undefined) {
 		throw new Error(`The group has no child at "${path}".`);
@@ -209,25 +183,21 @@ function childAt<S extends Spec>(
 	return entry[1];
 }
 
-function groupAt<S extends Spec>(
-	state: State<S>,
-	path: string,
-	key: string,
-): State<S> {
+function groupAt(state: State, path: string, key: string): State {
 	const child = childAt(state, path, key);
-	if (!isGroup<S>(child)) {
+	if (!isGroup(child)) {
 		throw new Error(`The child "${key}" in "${path}" is not a group.`);
 	}
 	return child[stateKey];
 }
 
 // Applies `fn` to the group that holds the last segment, and keeps the groups around it.
-function within<S extends Spec>(
-	state: State<S>,
+function within(
+	state: State,
 	path: string,
 	[key = '', ...rest]: string[],
-	fn: (parent: State<S>, key: string) => State<S>,
-): State<S> {
+	fn: (parent: State, key: string) => State,
+): State {
 	if (rest.length === 0) {
 		return fn(state, key);
 	}
@@ -242,12 +212,12 @@ function within<S extends Spec>(
 }
 
 // `C` is the type of the child at the path. Only the type system knows it.
-function edit<S extends Spec, C>(
-	state: State<S>,
+function edit<C>(
+	state: State,
 	path: string,
 	keys: string[],
 	fn: (child: C) => Renderable,
-): State<S> {
+): State {
 	return within(state, path, keys, (parent, key) => {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		const child = childAt(parent, path, key) as C;
@@ -258,11 +228,7 @@ function edit<S extends Spec, C>(
 	});
 }
 
-function insert<S extends Spec>(
-	state: State<S>,
-	at: Position<string>,
-	children: Children,
-): State<S> {
+function insert(state: State, at: Position<string>, children: Children): State {
 	const path = 'before' in at ? at.before : at.after;
 	return within(state, path, segments(path), (parent, key) => {
 		childAt(parent, path, key);
@@ -289,10 +255,7 @@ function insert<S extends Spec>(
 }
 
 // Each path must name a child. A typo must not give an empty group.
-function check<S extends Spec>(
-	state: State<S>,
-	paths: readonly string[],
-): void {
+function check(state: State, paths: readonly string[]): void {
 	for (const path of paths) {
 		within(state, path, segments(path), (parent, key) => {
 			childAt(parent, path, key);
@@ -312,19 +275,16 @@ function under(paths: readonly string[], key: string): string[] | undefined {
 	return inner.length === 0 ? undefined : inner;
 }
 
-function pick<S extends Spec>(
-	state: State<S>,
-	paths: readonly string[],
-): State<S> {
+function pick(state: State, paths: readonly string[]): State {
 	check(state, paths);
-	const select = (s: State<S>, ps: readonly string[]): State<S> => ({
+	const select = (s: State, ps: readonly string[]): State => ({
 		...s,
 		children: s.children.flatMap(([key, child]): Entry[] => {
 			const inner = under(ps, key);
 			if (inner === undefined) {
 				return [];
 			}
-			if (inner.length === 0 || !isGroup<S>(child)) {
+			if (inner.length === 0 || !isGroup(child)) {
 				return [[key, child]];
 			}
 			return [[key, new Group(select(child[stateKey], inner))]];
@@ -333,12 +293,9 @@ function pick<S extends Spec>(
 	return select(state, paths);
 }
 
-function omit<S extends Spec>(
-	state: State<S>,
-	paths: readonly string[],
-): State<S> {
+function omit(state: State, paths: readonly string[]): State {
 	check(state, paths);
-	const remove = (s: State<S>, ps: readonly string[]): State<S> => ({
+	const remove = (s: State, ps: readonly string[]): State => ({
 		...s,
 		children: s.children.flatMap(([key, child]): Entry[] => {
 			const inner = under(ps, key);
@@ -348,7 +305,7 @@ function omit<S extends Spec>(
 			if (inner.length === 0) {
 				return [];
 			}
-			if (!isGroup<S>(child)) {
+			if (!isGroup(child)) {
 				return [[key, child]];
 			}
 			return [[key, new Group(remove(child[stateKey], inner))]];

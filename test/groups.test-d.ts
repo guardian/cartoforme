@@ -1,6 +1,6 @@
 import { test } from 'vitest';
+import { layer } from '../src/core';
 import { basemap } from '../template/guardian/protomaps';
-import { layer } from '../template/guardian/theme';
 
 const raw = layer({ id: 'raw', type: 'background' });
 

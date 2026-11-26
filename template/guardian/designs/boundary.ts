@@ -1,5 +1,4 @@
-import { zoom } from '../../../src/core';
-import { design } from '../theme';
+import { design, zoom } from '../../../src/core';
 import { lines, visibility } from '../tools';
 
 export const boundaryState = design(

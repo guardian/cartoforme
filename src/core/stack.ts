@@ -1,9 +1,9 @@
 import type { LayerGL, LayerPart, LayerType } from './layer';
-import type { Spec, Theme } from './theme';
+import type { Theme } from './theme';
 import type { Change, LayerView } from './tool';
 
 /** One layer while it is made. Each change puts its GL on top, in order. */
-export class Stack<S extends Spec> {
+export class Stack {
 	private kind: LayerType | undefined;
 	private readonly result: Record<string, unknown> = {};
 	private readonly paint: Record<string, unknown> = {};
@@ -11,7 +11,7 @@ export class Stack<S extends Spec> {
 
 	constructor(
 		readonly name: string | undefined,
-		private readonly theme: Theme<S>,
+		private readonly theme: Theme,
 	) {}
 
 	get type(): LayerType {
@@ -32,12 +32,12 @@ export class Stack<S extends Spec> {
 		};
 	}
 
-	view(): LayerView<S> {
+	view(): LayerView {
 		return { name: this.name, type: this.type, theme: this.theme, gl: this.gl };
 	}
 
 	// A method sees the layer as the changes before it made it.
-	apply(change: Change<S>): void {
+	apply(change: Change): void {
 		if (change === undefined || change === false) {
 			return;
 		}
@@ -69,9 +69,8 @@ export class Stack<S extends Spec> {
 	}
 }
 
-const isChangeList = <S extends Spec>(
-	change: Change<S>,
-): change is readonly Change<S>[] => Array.isArray(change);
+const isChangeList = (change: Change): change is readonly Change[] =>
+	Array.isArray(change);
 
 function setAll(target: Record<string, unknown>, values: object): void {
 	for (const [key, value] of Object.entries(values)) {

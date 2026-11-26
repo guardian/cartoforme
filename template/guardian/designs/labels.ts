@@ -1,6 +1,10 @@
-import { zoom, type ColorKey, type LayerPart } from '../../../src/core';
-import { design } from '../theme';
-import type { Guardian, GuardianTheme as Theme } from '../theme';
+import {
+	type ColorKey,
+	type LayerPart,
+	type Theme,
+	design,
+	zoom,
+} from '../../../src/core';
 import { label, markers, visibility } from '../tools';
 
 // Settings that all place labels share.
@@ -18,7 +22,7 @@ const placeLabel = ({ color, options }: Theme): LayerPart<'symbol'> => ({
 // A label that follows a line, such as a road or a river.
 const lineLabel = (
 	{ color, options }: Theme,
-	role: ColorKey<Guardian>,
+	role: ColorKey,
 ): LayerPart<'symbol'> => ({
 	type: 'symbol',
 	layout: {

@@ -3,6 +3,7 @@ import {
 	type LayerSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, test } from 'vitest';
+import type { Theme } from '../src/core';
 import * as designs from '../template/guardian/designs';
 import { light } from '../template/guardian/theme';
 
@@ -22,7 +23,7 @@ interface Loose {
 	style(fn: (args: { tools: ToolSet }) => void): Loose;
 	id(id: string): Loose;
 	source(name: string, sourceLayer: string): Loose;
-	render(): LayerSpecification[];
+	render(theme: Theme): LayerSpecification[];
 }
 
 // The tests call every design in the same way, so they ignore the type of each design.
@@ -40,11 +41,11 @@ const marks = entries.map(
 
 describe('designs', () => {
 	test.each(marks)('%s renders valid GL', (_, mark) => {
-		expect(validate(mark.render())).toEqual([]);
+		expect(validate(mark.render(light))).toEqual([]);
 	});
 
 	test('the background is a layer without a source', () => {
-		expect(designs.background.render()).toEqual([
+		expect(designs.background.render(light)).toEqual([
 			{
 				id: 'background',
 				type: 'background',
@@ -57,14 +58,14 @@ describe('designs', () => {
 		const [casing, fill] = designs.roadPrimary
 			.id('r')
 			.source('protomaps', 'roads')
-			.render();
+			.render(light);
 		expect(casing).toMatchObject({ id: 'r-casing', minzoom: 12 });
 		expect(fill).toMatchObject({ id: 'r-fill', minzoom: 8 });
 
 		const [, tunnelCasing] = designs.tunnelMotorway
 			.id('t')
 			.source('protomaps', 'roads')
-			.render();
+			.render(light);
 		expect(
 			tunnelCasing?.type === 'line' && tunnelCasing.paint?.['line-gap-width'],
 		).toBeTruthy();
@@ -74,7 +75,7 @@ describe('designs', () => {
 		const layers = designs.roadService
 			.id('s')
 			.source('protomaps', 'roads')
-			.render();
+			.render(light);
 		expect(layers.map((l) => l.id)).toEqual(['s-casing']);
 	});
 });
@@ -109,7 +110,7 @@ const methodsOf = (mark: Loose): string[] => {
 				Object.keys(methods).map((name) => `${group}.${name}`),
 			);
 		})
-		.render();
+		.render(light);
 	return names;
 };
 const methods = [...new Set(marks.flatMap(([, mark]) => methodsOf(mark)))];
@@ -125,9 +126,9 @@ test.each(methods)('%s changes the GL', (method) => {
 		.filter((mark) => {
 			const layers = mark
 				.style(({ tools }) => tools[group]?.[name]?.(...(args ?? [])))
-				.render();
+				.render(light);
 			expect(validate(layers)).toEqual([]);
-			return JSON.stringify(layers) !== JSON.stringify(mark.render());
+			return JSON.stringify(layers) !== JSON.stringify(mark.render(light));
 		});
 	expect(changed.length).toBeGreaterThan(0);
 });

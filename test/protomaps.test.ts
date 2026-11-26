@@ -4,6 +4,7 @@ import {
 } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, test } from 'vitest';
 import * as pm from '../template/guardian/protomaps/marks';
+import { light } from '../template/guardian/theme';
 
 const validate = (layers: LayerSpecification[]) =>
 	validateStyleMin({
@@ -20,7 +21,7 @@ const marks = Object.entries(pm);
 
 describe('protomaps marks', () => {
 	test.each(marks)('%s renders valid GL on the protomaps source', (_, mark) => {
-		const layers = mark.render();
+		const layers = mark.render(light);
 		expect(validate(layers)).toEqual([]);
 		expect(
 			layers.every(
@@ -33,7 +34,7 @@ describe('protomaps marks', () => {
 		const town = pm.labelPlaceCityMajor
 			.id('town')
 			.filter((f) => f.drop('capital', 'min_zoom').kindDetail('town'));
-		const [layer] = town.render();
+		const [layer] = town.render(light);
 		expect(layer && 'filter' in layer && layer.filter).toEqual([
 			'all',
 			['==', ['geometry-type'], 'Point'],

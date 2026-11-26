@@ -1,6 +1,4 @@
-import { zoom, type ColorKey } from '../../../src/core';
-import { design, layer } from '../theme';
-import type { Guardian } from '../theme';
+import { type ColorKey, design, layer, zoom } from '../../../src/core';
 import { fills, visibility } from '../tools';
 
 const clear = 'rgba(0, 0, 0, 0)';
@@ -47,7 +45,7 @@ export const landIce = design(
 );
 
 // Vegetation fades in as the map zooms in.
-const vegetation = (role: ColorKey<Guardian>) =>
+const vegetation = (role: ColorKey) =>
 	design(
 		{ visibility, fills },
 		({ tools: { visibility }, theme: { color } }) => [

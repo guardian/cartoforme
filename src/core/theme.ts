@@ -1,8 +1,3 @@
-import { designFor, type DesignFactory } from './design';
-import { groupFor, type GroupFactory } from './group';
-import { layerFor, type LayerFactory } from './layer';
-import { tool, type ToolFactory } from './tool';
-
 export type Palette = Readonly<Record<string, `#${string}`>>;
 
 export interface FaceSpec {
@@ -13,14 +8,24 @@ export interface FaceSpec {
 	};
 }
 
-/** The values of the tokens. The types of a theme come from these values. */
-export interface Spec {
+/** What the values of the tokens must satisfy. Write the values with `satisfies SpecShape`. */
+export interface SpecShape {
 	readonly palette: Palette;
 	readonly colors: Readonly<Record<string, string>>;
 	readonly faces: Readonly<Record<string, FaceSpec>>;
 	readonly sizes: Readonly<Record<string, number>>;
 	readonly options: object;
 }
+
+/**
+ * The project gives the type of its tokens with `declare module`. Without it, a token key is any string.
+ * Give the type of the values (`typeof spec`), not the type of a theme. The type of a theme depends on this.
+ */
+export interface Register {}
+
+export type Spec = Register extends { spec: infer S extends SpecShape }
+	? S
+	: SpecShape;
 
 type Keys<T> = keyof T & string;
 
@@ -31,25 +36,25 @@ type Keys<T> = keyof T & string;
 export const isRawColor = (value: string): boolean =>
 	value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl');
 
-export type ColorKey<S extends Spec> = Keys<S['colors']>;
-export type SizeKey<S extends Spec> = Keys<S['sizes']>;
+export type ColorKey = Keys<Spec['colors']>;
+export type SizeKey = Keys<Spec['sizes']>;
 /** A family, then an optional weight: `'sans.bold'`. The weight is `regular` by default. */
-export type FaceKey<S extends Spec> = {
-	[F in Keys<S['faces']>]: F | `${F}.${Keys<S['faces'][F]['weights']>}`;
-}[Keys<S['faces']>];
+export type FaceKey = {
+	[F in Keys<Spec['faces']>]: F | `${F}.${Keys<Spec['faces'][F]['weights']>}`;
+}[Keys<Spec['faces']>];
 
 /** Changes to the values of a theme. A face can change one weight and keep the others. */
-export interface ThemeChanges<S extends Spec> {
+export interface ThemeChanges {
 	readonly palette?: Palette;
-	readonly colors?: { readonly [K in keyof S['colors']]?: string };
+	readonly colors?: { readonly [K in keyof Spec['colors']]?: string };
 	readonly faces?: {
-		readonly [F in keyof S['faces']]?: {
+		readonly [F in keyof Spec['faces']]?: {
 			readonly letterSpacing?: number;
-			readonly weights?: Partial<S['faces'][F]['weights']>;
+			readonly weights?: Partial<Spec['faces'][F]['weights']>;
 		};
 	};
-	readonly sizes?: { readonly [K in keyof S['sizes']]?: number };
-	readonly options?: Partial<S['options']>;
+	readonly sizes?: { readonly [K in keyof Spec['sizes']]?: number };
+	readonly options?: Partial<Spec['options']>;
 }
 
 export interface FaceFont {
@@ -57,28 +62,20 @@ export interface FaceFont {
 	readonly letterSpacing: number;
 }
 
-/**
- * The tokens of a map, and the factories of everything that reads them. Make the root theme first.
- * Make each other theme with `extend`, so that it has the same tokens.
- */
-export class Theme<S extends Spec> {
+/** The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens. */
+export class Theme {
 	/** The values that made this theme. */
-	readonly spec: S;
-	readonly options: S['options'];
+	readonly spec: Spec;
+	readonly options: Spec['options'];
 	// The members are properties, not methods, so that a destructured `color` keeps its theme.
 	/** The colour of a role, as a hex or `rgba()` string. */
-	readonly color: (key: ColorKey<S>) => string;
+	readonly color: (key: ColorKey) => string;
 	/** The font and the letter spacing of a face. */
-	readonly face: (key: FaceKey<S>) => FaceFont;
+	readonly face: (key: FaceKey) => FaceFont;
 	/** A text size in px. */
-	readonly size: (key: SizeKey<S>) => number;
+	readonly size: (key: SizeKey) => number;
 
-	readonly design: DesignFactory<S>;
-	readonly group: GroupFactory<S>;
-	readonly tool: ToolFactory<S> = tool;
-	readonly layer: LayerFactory<S>;
-
-	constructor(spec: S) {
+	constructor(spec: Spec) {
 		this.spec = spec;
 		this.options = spec.options;
 
@@ -112,28 +109,31 @@ export class Theme<S extends Spec> {
 			}
 			return size;
 		};
-		this.design = designFor(this);
-		this.group = groupFor(this);
-		this.layer = layerFor(this);
 	}
 
 	/** A new theme with some values changed. A colour can use a palette key that the same changes add. */
-	extend(changes: ThemeChanges<S>): Theme<S> {
+	extend(changes: ThemeChanges): Theme {
 		return new Theme(merge(this.spec, changes));
 	}
 }
 
 /** Makes the root theme. It must give a value to each token. */
-export const theme = <S extends Spec>(spec: S): Theme<S> => new Theme(spec);
+export const theme = (spec: Spec): Theme => new Theme(spec);
 
-function merge<S extends Spec>(spec: S, changes: ThemeChanges<S>): S {
+function merge(spec: Spec, changes: ThemeChanges): Spec {
 	const faces: Record<string, FaceSpec> = { ...spec.faces };
 	for (const [family, change] of Object.entries(changes.faces ?? {})) {
 		const face = faces[family];
 		if (face !== undefined && change !== undefined) {
+			const weights: Record<string, string> = {};
+			for (const [weight, font] of Object.entries(change.weights ?? {})) {
+				if (font !== undefined) {
+					weights[weight] = font;
+				}
+			}
 			faces[family] = {
 				letterSpacing: change.letterSpacing ?? face.letterSpacing,
-				weights: { ...face.weights, ...change.weights },
+				weights: { ...face.weights, ...weights },
 			};
 		}
 	}
@@ -145,7 +145,7 @@ function merge<S extends Spec>(spec: S, changes: ThemeChanges<S>): S {
 		faces,
 		sizes: { ...spec.sizes, ...changes.sizes },
 		options: { ...spec.options, ...changes.options },
-	} as unknown as S;
+	} as unknown as Spec;
 }
 
 function resolve(

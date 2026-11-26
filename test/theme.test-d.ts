@@ -1,6 +1,7 @@
 import { test } from 'vitest';
+import { design, tool } from '../src/core';
 import { basemap } from '../template/guardian/protomaps';
-import { design, light, tool } from '../template/guardian/theme';
+import { light } from '../template/guardian/theme';
 
 test('keys come from the theme value', () => {
 	light.color('road.fill');

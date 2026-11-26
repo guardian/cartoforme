@@ -1,6 +1,4 @@
-import { zoom, type LayerPart } from '../../../src/core';
-import { design } from '../theme';
-import type { GuardianTheme as Theme } from '../theme';
+import { type LayerPart, type Theme, design, zoom } from '../../../src/core';
 import { fills, lines, outline, visibility } from '../tools';
 
 const fill = ({ color }: Theme): LayerPart<'fill'> => ({

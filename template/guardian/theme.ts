@@ -1,5 +1,5 @@
 import type { SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { theme } from '../../src/core';
+import { theme, type SpecShape } from '../../src/core';
 
 export interface Options {
 	/** The text of every label. */
@@ -12,7 +12,7 @@ export interface Options {
 
 const options: Options = { textField: ['get', 'name'], fade: true };
 
-export const light = theme({
+const spec = {
 	// Steps measure darkness: (1 - HSL lightness) × 1000, rounded to the nearest 10.
 	palette: {
 		white: '#ffffff',
@@ -107,10 +107,13 @@ export const light = theme({
 	},
 	sizes: { sm: 12, md: 14, lg: 16, xl: 18 },
 	options,
-});
+} satisfies SpecShape;
 
-export type GuardianTheme = typeof light;
-/** The values of the tokens. */
-export type Guardian = typeof light.spec;
+// The type of the tokens is the type of `spec`, not of `light`. The type of `light` depends on it.
+declare module '../../src/core' {
+	interface Register {
+		spec: typeof spec;
+	}
+}
 
-export const { design, group, tool, layer } = light;
+export const light = theme(spec);

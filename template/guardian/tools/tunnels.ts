@@ -1,5 +1,4 @@
-import { mapOutputs, type Value } from '../../../src/core';
-import { tool } from '../theme';
+import { type Value, mapOutputs, tool } from '../../../src/core';
 
 // The methods know the layers of a tunnel by name: `casing` and `fill`.
 export const tunnels = tool({
