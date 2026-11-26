@@ -1,0 +1,7 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"paths": { "@guardian/cartoforme/core": ["./src/core.ts"] }
+	},
+	"include": ["src", "test"]
+}

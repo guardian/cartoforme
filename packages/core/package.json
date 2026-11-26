@@ -1,0 +1,16 @@
+{
+	"name": "cartoforme-core",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc"
+	},
+	"dependencies": {
+		"@maplibre/maplibre-gl-style-spec": "26.5.1",
+		"@types/geojson": "7946.0.16"
+	}
+}

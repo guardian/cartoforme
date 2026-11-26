@@ -1,32 +1,18 @@
 {
-	"name": "cartoforme",
+	"name": "cartoform",
 	"version": "0.0.0",
 	"private": true,
-	"files": [
-		"dist"
+	"workspaces": [
+		"packages/*"
 	],
 	"type": "module",
-	"exports": {
-		".": {
-			"types": "./dist/index.d.mts",
-			"default": "./dist/index.mjs"
-		},
-		"./protomaps": {
-			"types": "./dist/protomaps.d.mts",
-			"default": "./dist/protomaps.mjs"
-		}
-	},
 	"scripts": {
-		"build": "tsdown",
-		"check": "tsc",
+		"build": "npm run build --workspaces --if-present",
+		"check": "npm run check --workspaces --if-present",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "oxlint",
-		"test": "vitest run"
-	},
-	"dependencies": {
-		"@maplibre/maplibre-gl-style-spec": "26.5.1",
-		"@types/geojson": "7946.0.16"
+		"test": "npm run test --workspaces --if-present"
 	},
 	"devDependencies": {
 		"@guardian/prettier": "11.0.0",
@@ -35,7 +21,7 @@
 		"oxlint": "1.91.0",
 		"oxlint-tsgolint": "7.0.2005",
 		"tsdown": "0.23.5",
-		"typescript": "7.0.2",
+		"typescript": "7.1.0-beta",
 		"vitest": "5.1.0"
 	}
 }

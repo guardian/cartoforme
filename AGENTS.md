@@ -57,6 +57,19 @@ should be quick to write and easy to read, while still looking like GL.
 The units are map features (a road with its casing, a place label), not single GL layers. A
 feature's look is kept separate from the data it draws.
 
+## Repository
+
+- `packages/core` is the toolkit. It is private and has no public name. The published package
+  bundles it.
+- `packages/guardian` is the Guardian implementer, published as `@guardian/cartoforme`. Its `/core`
+  subpath re-exports the toolkit for consumers who customise.
+- The `Register` augmentation in `theme.ts` names `@guardian/cartoforme/core`, not `cartoforme-core`.
+  Consumers do not have `cartoforme-core`, so TypeScript would ignore the augmentation without
+  an error. Colour keys would then be any string.
+- tsdown makes the declaration files with `packages/guardian/tsconfig.build.json`. It includes the source of
+  core and maps `cartoforme-core` to it, so that the declarations of core are in the bundle. This needs
+  TypeScript 7.1 or later: the 7.0 generator uses the folder of the tsconfig as `rootDir`.
+
 ## How we work
 
 - One tier at a time. Each tier's API is agreed from the consumer's side, by
