@@ -33,11 +33,15 @@ const strongFill = ({ color }: Theme, until: number) =>
 
 export const roadPath = design(
 	{ visibility, lines, roads },
-	({ tools: { visibility }, theme: { color } }) => [
-		{ type: 'line', minzoom: 14, paint: { 'line-color': color('path.fill') } },
+	({ tools, theme }) => [
+		{
+			type: 'line',
+			minzoom: 14,
+			paint: { 'line-color': theme.color('path.fill') },
+		},
 		round,
-		roads.width(width.path),
-		visibility.opacity(zoom({ 15: 0.5, 16: 1 })),
+		tools.roads.width(width.path),
+		tools.visibility.opacity(zoom({ 15: 0.5, 16: 1 })),
 	],
 );
 
@@ -45,23 +49,23 @@ export const roadPath = design(
 export const roadMinor = design(
 	{ visibility, lines, roads },
 	{
-		casing: ({ tools: { roads } }) => [
+		casing: ({ tools }) => [
 			{ type: 'line', minzoom: 5, paint: { 'line-color': clear } },
 			round,
-			roads.width(width.minor),
+			tools.roads.width(width.minor),
 		],
-		fill: ({ tools: { visibility }, theme: { color } }) => [
+		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
 				minzoom: 12,
 				paint: {
-					'line-color': color('road.fill'),
+					'line-color': theme.color('road.fill'),
 					'line-translate-anchor': 'map',
 				},
 			},
 			round,
-			roads.width(width.minor),
-			visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
+			tools.roads.width(width.minor),
+			tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 		],
 	},
 );
@@ -78,20 +82,20 @@ const majorRoad = (
 	return design(
 		{ visibility, lines, roads },
 		{
-			casing: (args) => [
+			casing: ({ tools, theme }) => [
 				{
 					type: 'line',
 					minzoom: 12,
-					paint: { 'line-color': majorCasing(args.theme) },
+					paint: { 'line-color': majorCasing(theme) },
 				},
 				round,
-				roads.width(size),
+				tools.roads.width(size),
 			],
-			fill: ({ tools: { visibility }, theme }) => [
+			fill: ({ tools, theme }) => [
 				{ type: 'line', paint: { 'line-color': fill(theme) } },
 				round,
-				roads.width(size),
-				visibility.opacity(zoom({ [from]: min, [to]: 1 })),
+				tools.roads.width(size),
+				tools.visibility.opacity(zoom({ [from]: min, [to]: 1 })),
 				{ minzoom: from },
 			],
 		},
@@ -122,23 +126,23 @@ export const roadMotorway = majorRoad(
 export const roadMotorwayRamp = design(
 	{ lines, roads },
 	{
-		casing: ({ theme }) => [
+		casing: ({ tools, theme }) => [
 			{
 				type: 'line',
 				minzoom: 12,
 				paint: { 'line-color': majorCasing(theme) },
 			},
 			round,
-			roads.width(width.ramp),
+			tools.roads.width(width.ramp),
 		],
-		fill: ({ theme }) => [
+		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
 				minzoom: 12,
 				paint: { 'line-color': strongFill(theme, 13) },
 			},
 			round,
-			roads.width(width.ramp),
+			tools.roads.width(width.ramp),
 		],
 	},
 );
@@ -153,24 +157,27 @@ const tunnel = (
 	return design(
 		{ visibility, lines, tunnels },
 		{
-			fill: ({ tools: { visibility }, theme: { color } }) => [
-				{ type: 'line', paint: { 'line-color': color('road.tunnel.fill') } },
+			fill: ({ tools, theme }) => [
+				{
+					type: 'line',
+					paint: { 'line-color': theme.color('road.tunnel.fill') },
+				},
 				miter,
-				tunnels.width(size),
-				visibility.opacity(zoom({ [from]: min.fill, [to]: 0.5 })),
+				tools.tunnels.width(size),
+				tools.visibility.opacity(zoom({ [from]: min.fill, [to]: 0.5 })),
 				{ minzoom: from },
 			],
-			casing: ({ tools: { visibility }, theme: { color } }) => [
+			casing: ({ tools, theme }) => [
 				{
 					type: 'line',
 					paint: {
-						'line-color': color('road.casing'),
+						'line-color': theme.color('road.casing'),
 						'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }, 'step'),
 					},
 				},
 				miter,
-				tunnels.width(size),
-				visibility.opacity(zoom({ [from]: min.casing, [to]: 1 })),
+				tools.tunnels.width(size),
+				tools.visibility.opacity(zoom({ [from]: min.casing, [to]: 1 })),
 				{ minzoom: from },
 			],
 		},
@@ -196,23 +203,23 @@ const railway = [visibility.opacity(zoom({ 13: 0.5, 14: 1 })), { minzoom: 13 }];
 export const rail = design(
 	{ visibility, lines },
 	{
-		dash: ({ tools: { lines }, theme: { color } }) => [
+		dash: ({ tools, theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': color('rail.line'),
+					'line-color': theme.color('rail.line'),
 					'line-width': zoom({ 0: 3, 15: 4.5 }, 'step'),
 					'line-dasharray': [0.3, 4],
 				},
 			},
-			lines.joins('miter'),
+			tools.lines.joins('miter'),
 			railway,
 		],
-		line: ({ theme: { color } }) => [
+		line: ({ theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': color('rail.line'),
+					'line-color': theme.color('rail.line'),
 					'line-width': zoom({ 0: 0.6, 15: 1 }, 'step'),
 				},
 			},
@@ -224,21 +231,21 @@ export const rail = design(
 export const bridgeWaterway = design(
 	{ lines },
 	{
-		casing: ({ theme: { color } }) => [
+		casing: ({ theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': color('bridge.casing'),
+					'line-color': theme.color('bridge.casing'),
 					'line-width': zoom({ 4: 0.25, 20: 40 }, 1.55),
 				},
 			},
 			miter,
 		],
-		fill: ({ theme: { color } }) => [
+		fill: ({ theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': color('water.fill'),
+					'line-color': theme.color('water.fill'),
 					'line-width': zoom({ 4: 0.25, 20: 30 }, 1.55),
 				},
 			},
@@ -247,49 +254,46 @@ export const bridgeWaterway = design(
 	},
 );
 
-export const aerowayArea = design(
-	{ visibility },
-	({ tools: { visibility }, theme: { color } }) => [
-		{
-			type: 'fill',
-			paint: {
-				'fill-color': color('aeroway.fill'),
-				'fill-outline-color': color('aeroway.stroke'),
-			},
+export const aerowayArea = design({ visibility }, ({ tools, theme }) => [
+	{
+		type: 'fill',
+		paint: {
+			'fill-color': theme.color('aeroway.fill'),
+			'fill-outline-color': theme.color('aeroway.stroke'),
 		},
-		visibility.opacity(zoom({ 9: 0.5, 10: 1 })),
-		{ minzoom: 9 },
-	],
-);
+	},
+	tools.visibility.opacity(zoom({ 9: 0.5, 10: 1 })),
+	{ minzoom: 9 },
+]);
 
 export const aerowayTaxiway = design(
 	{ visibility, lines },
-	({ tools: { visibility }, theme: { color } }) => [
+	({ tools, theme }) => [
 		{
 			type: 'line',
 			paint: {
-				'line-color': color('road.fill'),
+				'line-color': theme.color('road.fill'),
 				'line-width': zoom({ 12: 1, 17: 10 }, 1.5),
 			},
 		},
 		round,
-		visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
+		tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 		{ minzoom: 12 },
 	],
 );
 
 export const aerowayRunway = design(
 	{ visibility, lines },
-	({ tools: { visibility }, theme: { color } }) => [
+	({ tools, theme }) => [
 		{
 			type: 'line',
 			paint: {
-				'line-color': color('road.fill'),
+				'line-color': theme.color('road.fill'),
 				'line-width': zoom({ 11: 4, 17: 50 }, 1.5),
 			},
 		},
 		miter,
-		visibility.opacity(zoom({ 11: 0.5, 12: 1 })),
+		tools.visibility.opacity(zoom({ 11: 0.5, 12: 1 })),
 		{ minzoom: 11 },
 	],
 );

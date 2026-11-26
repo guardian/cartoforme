@@ -6,10 +6,14 @@ import {
 
 const { isExpression } = expression;
 
-/** `'step'`, `'linear'`, or the base of an exponential curve. */
+/**
+ * `'step'`, `'linear'`, or the base of an exponential curve.
+ */
 export type Curve = 'step' | 'linear' | number;
 
-/** A GL value: a constant, or any GL expression. */
+/**
+ * A GL value: a constant, or any GL expression.
+ */
 export type Value<T> = T | ExpressionSpecification;
 
 /**
@@ -21,6 +25,7 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 	const entries = Object.entries(stops)
 		.map(([z, value]): [number, T] => [Number(z), value])
 		.sort(([a], [b]) => a - b);
+
 	const [first] = entries;
 
 	if (first === undefined) {
@@ -38,8 +43,10 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 		// Below the first stop, `step` gives its first output. So the zoom of the first stop is not used.
 		return ['step', ['zoom'], literal(first[1]), ...pairs.slice(1).flat()];
 	}
+
 	const interpolation: InterpolationSpecification =
 		resolved === 'linear' ? ['linear'] : ['exponential', resolved];
+
 	return ['interpolate', interpolation, ['zoom'], ...pairs.flat()];
 }
 
@@ -63,13 +70,17 @@ export function mapOutputs(
 	if (!Array.isArray(value) || !isExpression(value)) {
 		return fn(value);
 	}
+
 	if (value[0] === 'literal') {
 		return fn(value[1]);
 	}
+
 	const positions = outputs(value);
+
 	if (positions === undefined) {
 		return fn(value);
 	}
+
 	return value.map((item: unknown, i) =>
 		positions(i) ? literal(mapOutputs(item, fn)) : item,
 	);
@@ -80,6 +91,7 @@ function outputs(
 	expression: readonly unknown[],
 ): ((i: number) => boolean) | undefined {
 	const last = expression.length - 1;
+
 	switch (expression[0]) {
 		case 'step':
 			return (i) => i >= 2 && i % 2 === 0;

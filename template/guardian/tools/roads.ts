@@ -2,7 +2,9 @@ import { type Value, mapOutputs, tool } from '../../../src/core';
 
 // The methods know the layers of a road by name: `casing` and `fill`.
 export const roads = tool({
-	/** The width of the road in px. The casing is wider by `extra` px, or by the default amount. */
+	/**
+	 * The width of the road in px. The casing is wider by `extra` px, or by the default amount.
+	 */
 	width:
 		(width: Value<number>, extra?: number) =>
 		({ name }) => ({
@@ -16,6 +18,7 @@ const wider = (width: Value<number>, extra?: number) =>
 		if (typeof w === 'number') {
 			return w + (extra ?? (3.2 * w) / (w + 6.4));
 		}
+
 		return extra === undefined
 			? ['+', w, ['/', ['*', 3.2, w], ['+', w, 6.4]]]
 			: ['+', w, extra];

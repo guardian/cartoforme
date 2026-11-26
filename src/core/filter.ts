@@ -7,10 +7,14 @@ type GL = ExpressionFilterSpecification;
 
 export type FilterValue = string | number | boolean;
 
-/** The values of `['geometry-type']`. Multi geometries give the single type. */
+/**
+ * The values of `['geometry-type']`. Multi geometries give the single type.
+ */
 export type GeometryType = 'Point' | 'LineString' | 'Polygon';
 
-/** The filter methods of a source layer, by name. Each method gets its arguments, then edits a filter. */
+/**
+ * The filter methods of a source layer, by name. Each method gets its arguments, then edits a filter.
+ */
 export interface Vocabulary {
 	[name: string]: (...args: never[]) => (filter: Filter) => Filter;
 }
@@ -21,27 +25,49 @@ export interface Vocabulary {
  * Each method returns a new filter.
  */
 export interface FilterMethods<V extends Vocabulary> {
-	/** The filter as GL, or `undefined` when there is no filter. */
+	/**
+	 * The filter as GL, or `undefined` when there is no filter.
+	 */
 	readonly value: GL | undefined;
-	/** Shows only features where `key` is one of `values`. This replaces the clauses that test `key`. */
+	/**
+	 * Shows only features where `key` is one of `values`. This replaces the clauses that test `key`.
+	 */
 	is(key: string, ...values: [FilterValue, ...FilterValue[]]): Filter<V>;
-	/** Hides features where `key` is one of `values`. This replaces the clauses that test `key`. */
+	/**
+	 * Hides features where `key` is one of `values`. This replaces the clauses that test `key`.
+	 */
 	isNot(key: string, ...values: [FilterValue, ...FilterValue[]]): Filter<V>;
-	/** Shows only features that have `key`. This replaces the clauses that test `key`. */
+	/**
+	 * Shows only features that have `key`. This replaces the clauses that test `key`.
+	 */
 	has(key: string): Filter<V>;
-	/** Hides features that have `key`. This replaces the clauses that test `key`. */
+	/**
+	 * Hides features that have `key`. This replaces the clauses that test `key`.
+	 */
 	hasNot(key: string): Filter<V>;
-	/** Removes the clauses that test these properties. */
+	/**
+	 * Removes the clauses that test these properties.
+	 */
 	drop(...keys: [string, ...string[]]): Filter<V>;
-	/** Shows only features of these geometry types. This replaces the clauses that test the geometry type. */
+	/**
+	 * Shows only features of these geometry types. This replaces the clauses that test the geometry type.
+	 */
 	geometry(...types: [GeometryType, ...GeometryType[]]): Filter<V>;
-	/** Shows only features that also pass `filter`. */
+	/**
+	 * Shows only features that also pass `filter`.
+	 */
 	and(filter: GL): Filter<V>;
-	/** Also shows the features that pass `filter`. */
+	/**
+	 * Also shows the features that pass `filter`.
+	 */
 	or(filter: GL): Filter<V>;
-	/** Gives the filter as GL, and uses the GL that `fn` returns. `undefined` is no filter. */
+	/**
+	 * Gives the filter as GL, and uses the GL that `fn` returns. `undefined` is no filter.
+	 */
 	map(fn: (filter: GL | undefined) => GL | undefined): Filter<V>;
-	/** Removes all clauses. The filter methods stay. */
+	/**
+	 * Removes all clauses. The filter methods stay.
+	 */
 	clear(): Filter<V>;
 }
 

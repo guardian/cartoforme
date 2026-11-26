@@ -3,12 +3,16 @@ import { drawKey, type Renderable, type Rendered } from './renderable';
 import type { Theme } from './theme';
 export type LayerType = LayerSpecification['type'];
 
-/** Part of a GL layer. */
+/**
+ * Part of a GL layer.
+ */
 export type LayerPart<T extends LayerType = LayerType> = Partial<
 	Extract<LayerSpecification, { type: T }>
 >;
 
-/** A whole layer before render. */
+/**
+ * A whole layer before render.
+ */
 export interface LayerGL {
 	readonly type: LayerType;
 	readonly paint: Readonly<Record<string, unknown>>;
@@ -16,7 +20,9 @@ export interface LayerGL {
 	readonly [key: string]: unknown;
 }
 
-/** Makes a raw layer: GL, or GL made from the theme of the render. */
+/**
+ * Makes a raw layer: GL, or GL made from the theme of the render.
+ */
 export function layer(
 	gl: LayerSpecification | ((theme: Theme) => LayerSpecification),
 ): Renderable {
@@ -28,6 +34,7 @@ export function layer(
 			layout: spec.layout ?? {},
 		});
 	};
+
 	const raw = {
 		render: (theme: Theme) => [make(theme)],
 		// A group draws its children with its own theme.
@@ -35,6 +42,7 @@ export function layer(
 			{ gl: make(theme), name: undefined, path: '' },
 		],
 	};
+
 	return raw;
 }
 
@@ -57,18 +65,23 @@ export function compile(gl: LayerGL): LayerSpecification {
 			result[key] = rest[key];
 		}
 	}
+
 	result.type = type;
+
 	for (const [key, value] of Object.entries(rest)) {
 		if (!order.includes(key)) {
 			result[key] = value;
 		}
 	}
+
 	if (Object.keys(layout).length > 0) {
 		result.layout = layout;
 	}
+
 	if (Object.keys(paint).length > 0) {
 		result.paint = paint;
 	}
+
 	if (metadata !== undefined) {
 		result.metadata = metadata;
 	}

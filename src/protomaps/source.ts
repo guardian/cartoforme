@@ -18,7 +18,9 @@ const minZoomLte = (zoom: number) => (f: Filter) =>
 const minZoomGte = (zoom: number) => (f: Filter) =>
 	f.and(['all', ['>=', ['get', 'min_zoom'], zoom], ['has', 'min_zoom']]);
 
-/** The layers of a Protomaps tileset, with the filter methods of each. */
+/**
+ * The layers of a Protomaps tileset, with the filter methods of each.
+ */
 export const protomaps = source('protomaps', {
 	boundaries: { line, kind },
 	buildings: { polygon, kind },

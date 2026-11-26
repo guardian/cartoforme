@@ -75,7 +75,9 @@ const labels = group({
 	}),
 });
 
-/** The Protomaps basemap. Each group can render alone, or with the others. */
+/**
+ * The Protomaps basemap. Each group can render alone, or with the others.
+ */
 export const basemap = group({
 	background,
 	land,

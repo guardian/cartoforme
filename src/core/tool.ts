@@ -7,22 +7,35 @@ import type { Theme } from './theme';
  */
 export type Change = LayerPart | Modify | false | undefined | readonly Change[];
 
-/** One layer of a style, as a method sees it. */
+/**
+ * One layer of a style, as a method sees it.
+ */
 export interface LayerView {
 	readonly name: string | undefined;
+
 	readonly type: LayerType;
-	/** The theme of the render. */
+
+	/**
+	 * The theme of the render.
+	 */
 	readonly theme: Theme;
-	/** The GL of the layer, as the changes before the method made it. Paint and layout values can be `zoom` values. */
+
+	/**
+	 * The GL of the layer, as the changes before the method made it. Paint and layout values can be `zoom` values.
+	 */
 	readonly gl: LayerGL;
 }
 
-/** A method with its arguments. */
+/**
+ * A method with its arguments.
+ */
 export type Modify = (layer: LayerView) => Change;
 
 export type Methods = Record<string, (...args: never[]) => Modify>;
 
-/** The methods of a tool. Each keeps its arguments and gives a `Modify`. */
+/**
+ * The methods of a tool. Each keeps its arguments and gives a `Modify`.
+ */
 export type Tool<M> = {
 	readonly [K in keyof M]: M[K] extends (...args: infer A) => unknown
 		? (...args: A) => Modify

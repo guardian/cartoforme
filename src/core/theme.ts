@@ -2,13 +2,18 @@ export type Palette = Readonly<Record<string, `#${string}`>>;
 
 export interface FaceSpec {
 	readonly letterSpacing: number;
-	/** The font of each weight. `regular` is the default weight. */
+
+	/**
+	 * The font of each weight. `regular` is the default weight.
+	 */
 	readonly weights: Readonly<Record<string, string>> & {
 		readonly regular: string;
 	};
 }
 
-/** What the values of the tokens must satisfy. Write the values with `satisfies SpecShape`. */
+/**
+ * What the values of the tokens must satisfy. Write the values with `satisfies SpecShape`.
+ */
 export interface SpecShape {
 	readonly palette: Palette;
 	readonly colors: Readonly<Record<string, string>>;
@@ -38,12 +43,17 @@ export const isRawColor = (value: string): boolean =>
 
 export type ColorKey = Keys<Spec['colors']>;
 export type SizeKey = Keys<Spec['sizes']>;
-/** A family, then an optional weight: `'sans.bold'`. The weight is `regular` by default. */
+
+/**
+ * A family, then an optional weight: `'sans.bold'`. The weight is `regular` by default.
+ */
 export type FaceKey = {
 	[F in Keys<Spec['faces']>]: F | `${F}.${Keys<Spec['faces'][F]['weights']>}`;
 }[Keys<Spec['faces']>];
 
-/** Changes to the values of a theme. A face can change one weight and keep the others. */
+/**
+ * Changes to the values of a theme. A face can change one weight and keep the others.
+ */
 export interface ThemeChanges {
 	readonly palette?: Palette;
 	readonly colors?: { readonly [K in keyof Spec['colors']]?: string };
@@ -62,17 +72,32 @@ export interface FaceFont {
 	readonly letterSpacing: number;
 }
 
-/** The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens. */
+/**
+ * The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens.
+ */
 export class Theme {
-	/** The values that made this theme. */
+	/**
+	 * The values that made this theme.
+	 */
 	readonly spec: Spec;
+
 	readonly options: Spec['options'];
-	// The members are properties, not methods, so that a destructured `color` keeps its theme.
-	/** The colour of a role, as a hex or `rgba()` string. */
+
+	// The members are properties, not methods, so that a destructured `color` keeps its theme...
+
+	/**
+	 * The colour of a role, as a hex or `rgba()` string.
+	 */
 	readonly color: (key: ColorKey) => string;
-	/** The font and the letter spacing of a face. */
+
+	/**
+	 * The font and the letter spacing of a face.
+	 */
 	readonly face: (key: FaceKey) => FaceFont;
-	/** A text size in px. */
+
+	/**
+	 * A text size in px.
+	 */
 	readonly size: (key: SizeKey) => number;
 
 	constructor(spec: Spec) {
@@ -80,9 +105,11 @@ export class Theme {
 		this.options = spec.options;
 
 		const colors = new Map<string, string>();
+
 		for (const [role, input] of Object.entries(spec.colors)) {
 			colors.set(role, resolve(input, spec.palette, role));
 		}
+
 		const faces: Readonly<Record<string, FaceSpec | undefined>> = spec.faces;
 		const sizes: Readonly<Record<string, number | undefined>> = spec.sizes;
 
@@ -93,6 +120,7 @@ export class Theme {
 			}
 			return color;
 		};
+
 		this.face = (key) => {
 			const [family = '', weight = 'regular'] = key.split('.');
 			const face = faces[family];
@@ -102,6 +130,7 @@ export class Theme {
 			}
 			return { font, letterSpacing: face.letterSpacing };
 		};
+
 		this.size = (key) => {
 			const size = sizes[key];
 			if (size === undefined) {
@@ -111,32 +140,41 @@ export class Theme {
 		};
 	}
 
-	/** A new theme with some values changed. A colour can use a palette key that the same changes add. */
+	/**
+	 * A new theme with some values changed. A colour can use a palette key that the same changes add.
+	 */
 	extend(changes: ThemeChanges): Theme {
 		return new Theme(merge(this.spec, changes));
 	}
 }
 
-/** Makes the root theme. It must give a value to each token. */
+/**
+ * Makes the root theme. It must give a value to each token.
+ */
 export const theme = (spec: Spec): Theme => new Theme(spec);
 
 function merge(spec: Spec, changes: ThemeChanges): Spec {
 	const faces: Record<string, FaceSpec> = { ...spec.faces };
+
 	for (const [family, change] of Object.entries(changes.faces ?? {})) {
 		const face = faces[family];
+
 		if (face !== undefined && change !== undefined) {
 			const weights: Record<string, string> = {};
+
 			for (const [weight, font] of Object.entries(change.weights ?? {})) {
 				if (font !== undefined) {
 					weights[weight] = font;
 				}
 			}
+
 			faces[family] = {
 				letterSpacing: change.letterSpacing ?? face.letterSpacing,
 				weights: { ...face.weights, ...weights },
 			};
 		}
 	}
+
 	// `changes` can only change values, so the result has the keys of `spec`.
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return {
@@ -156,16 +194,21 @@ function resolve(
 	if (isRawColor(input)) {
 		return input;
 	}
+
 	const [key = '', percent] = input.split('/');
 	const hex = palette[key];
+
 	if (hex === undefined) {
 		throw new Error(
 			`The colour "${role}" uses "${key}", which is not in the palette.`,
 		);
 	}
+
 	if (percent === undefined) {
 		return hex;
 	}
+
 	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
 	return `rgba(${r}, ${g}, ${b}, ${Number(percent) / 100})`;
 }

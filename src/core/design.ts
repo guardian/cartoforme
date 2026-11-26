@@ -11,20 +11,32 @@ import { Stack } from './stack';
 import type { Theme } from './theme';
 import type { Change, Methods } from './tool';
 
-/** A change to the filter of a mark. GL replaces the filter. A function gets the filter and returns a new one. */
+/**
+ * A change to the filter of a mark. GL replaces the filter. A function gets the filter and returns a new one.
+ */
 export type FilterEdit<V extends Vocabulary = {}> =
 	| ExpressionFilterSpecification
 	| ((filter: Filter<V>) => Filter<V>);
 
-/** The tools of a design, by name. */
+/**
+ * The tools of a design, by name.
+ */
 export type Tools = Record<string, Methods>;
 
-/** What `style` gives to its function: the tools of the design, and the layer. */
+/**
+ * What `style` gives to its function: the tools of the design, and the layer.
+ */
 export interface StyleArgs<M = {}, L extends string = string> {
-	/** A design with one layer has no layer name. */
+	/**
+	 * A design with one layer has no layer name.
+	 */
 	readonly layer: { readonly name: L | undefined; readonly type: LayerType };
+
 	readonly tools: M;
-	/** The theme of the render. */
+
+	/**
+	 * The theme of the render.
+	 */
 	readonly theme: Theme;
 }
 
@@ -36,7 +48,9 @@ export type StyleEdit<M = {}, L extends string = string> = (
 	args: StyleArgs<M, L>,
 ) => Change;
 
-/** The look of a map feature, with no data. A design draws nothing. `source` makes it a mark. */
+/**
+ * The look of a map feature, with no data. A design draws nothing. `source` makes it a mark.
+ */
 export class Design<M, L extends string> {
 	readonly #look: Look;
 
@@ -44,19 +58,27 @@ export class Design<M, L extends string> {
 		this.#look = look;
 	}
 
-	/** Changes the look of each layer. To change only some layers, test `layer` in the function. */
+	/**
+	 * Changes the look of each layer. To change only some layers, test `layer` in the function.
+	 */
 	style(fn: StyleEdit<M, L>): Design<M, L> {
 		return new Design(withOp(this.#look, { style: fn }));
 	}
 
-	/** The GL id, or the prefix of the GL ids of a design with named layers. */
+	/**
+	 * The GL id, or the prefix of the GL ids of a design with named layers.
+	 */
 	id(id: string): Design<M, L> {
 		return new Design({ ...this.#look, id });
 	}
 
-	/** Makes a mark that draws a layer of a `source`. */
+	/**
+	 * Makes a mark that draws a layer of a `source`.
+	 */
 	source<V extends Vocabulary>(layer: SourceLayer<V>): Mark<M, L, V>;
-	/** Makes a mark that draws a source, and a source layer if the source has layers. These are GL names. */
+	/**
+	 * Makes a mark that draws a source, and a source layer if the source has layers. These are GL names.
+	 */
 	source(name: string, sourceLayer?: string): Mark<M, L, {}>;
 	source(
 		layer: SourceLayer | string,
@@ -65,13 +87,17 @@ export class Design<M, L extends string> {
 		return bindSource(this.#look, layer, sourceLayer);
 	}
 
-	/** Keeps only these layers. */
+	/**
+	 * Keeps only these layers.
+	 */
 	pick<const P extends L>(...names: [P, ...P[]]): Design<M, P> {
 		return new Design(withOp(this.#look, { pick: names }));
 	}
 }
 
-/** A design with data: the look of a map feature, and the data that it draws. */
+/**
+ * A design with data: the look of a map feature, and the data that it draws.
+ */
 export class Mark<
 	M,
 	L extends string,
@@ -85,19 +111,27 @@ export class Mark<
 		this.#vocabulary = vocabulary;
 	}
 
-	/** Changes the look of each layer. To change only some layers, test `layer` in the function. */
+	/**
+	 * Changes the look of each layer. To change only some layers, test `layer` in the function.
+	 */
 	style(fn: StyleEdit<M, L>): Mark<M, L, V> {
 		return new Mark(withOp(this.#bound, { style: fn }), this.#vocabulary);
 	}
 
-	/** The GL id, or the prefix of the GL ids of a mark with named layers. */
+	/**
+	 * The GL id, or the prefix of the GL ids of a mark with named layers.
+	 */
 	id(id: string): Mark<M, L, V> {
 		return new Mark({ ...this.#bound, id }, this.#vocabulary);
 	}
 
-	/** Changes the data to a layer of a `source`. This removes the filter. */
+	/**
+	 * Changes the data to a layer of a `source`. This removes the filter.
+	 */
 	source<W extends Vocabulary>(layer: SourceLayer<W>): Mark<M, L, W>;
-	/** Changes the data to a source, and a source layer if the source has layers. These are GL names. This removes the filter. */
+	/**
+	 * Changes the data to a source, and a source layer if the source has layers. These are GL names. This removes the filter.
+	 */
 	source(name: string, sourceLayer?: string): Mark<M, L, {}>;
 	source(
 		layer: SourceLayer | string,
@@ -106,7 +140,9 @@ export class Mark<
 		return bindSource(this.#bound, layer, sourceLayer);
 	}
 
-	/** Changes which features the mark draws. The filter of each layer, if it has one, applies after this filter. */
+	/**
+	 * Changes which features the mark draws. The filter of each layer, if it has one, applies after this filter.
+	 */
 	filter(edit: FilterEdit<V>): Mark<M, L, V> {
 		const filter =
 			typeof edit === 'function'
@@ -115,12 +151,16 @@ export class Mark<
 		return new Mark({ ...this.#bound, filter }, this.#vocabulary);
 	}
 
-	/** Keeps only these layers. */
+	/**
+	 * Keeps only these layers.
+	 */
 	pick<const P extends L>(...names: [P, ...P[]]): Mark<M, P, V> {
 		return new Mark(withOp(this.#bound, { pick: names }), this.#vocabulary);
 	}
 
-	/** Makes the GL layers in a theme. The mark must have an `id`. */
+	/**
+	 * Makes the GL layers in a theme. The mark must have an `id`.
+	 */
 	render(theme: Theme): LayerSpecification[] {
 		return draw(this.#bound, theme).map(({ gl }) => gl);
 	}
@@ -130,12 +170,17 @@ export class Mark<
 	}
 }
 
-/** Makes a design from its tools and its layer. The first GL of the layer must give its `type`. */
+/**
+ * Makes a design from its tools and its layer. The first GL of the layer must give its `type`.
+ */
 export function design<M extends Tools>(
 	tools: M,
 	layer: StyleEdit<M>,
 ): Design<M, never>;
-/** The layers are in the order of their names. The GL id of each is the id of the mark, then `-`, then the name. */
+
+/**
+ * The layers are in the order of their names. The GL id of each is the id of the mark, then `-`, then the name.
+ */
 export function design<M extends Tools, N extends string>(
 	tools: M,
 	layers: Record<N, StyleEdit<M>>,
@@ -148,6 +193,7 @@ export function design(
 		typeof layers === 'function'
 			? [[undefined, layers]]
 			: Object.entries(layers);
+
 	return new Design({ tools, layers: entries, ops: [] });
 }
 
@@ -174,7 +220,9 @@ interface Bound extends Look {
 	filter?: ExpressionFilterSpecification;
 }
 
-/** A renderable that can change its look: a mark or a group. */
+/**
+ * A renderable that can change its look: a mark or a group.
+ */
 export interface Styleable extends Renderable {
 	style(fn: AnyEdit): Renderable;
 }
@@ -197,15 +245,18 @@ function bindSource<M, L extends string>(
 		const data = { source: layer, 'source-layer': sourceLayer };
 		return new Mark({ ...look, data, filter: undefined }, {});
 	}
+
 	const data = { source: layer.source, 'source-layer': layer['source-layer'] };
 	return new Mark({ ...look, data, filter: undefined }, vocabularyOf(layer));
 }
 
 function draw(bound: Bound, theme: Theme): Rendered[] {
 	const { id, tools } = bound;
+
 	if (id === undefined) {
 		throw new Error('A mark has no `id`. Give it with `id`.');
 	}
+
 	const style = (stack: Stack, fn: AnyEdit) => {
 		// The type is read late, because the first GL of a new layer gives it.
 		const layer = {
@@ -214,6 +265,7 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 				return stack.type;
 			},
 		};
+
 		// The tools are the tools that this edit was written for.
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		stack.apply(fn({ layer, tools, theme } as StyleArgs<never, never>));
@@ -224,6 +276,7 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 		style(stack, fn);
 		return stack;
 	});
+
 	for (const op of bound.ops) {
 		if ('pick' in op) {
 			stacks = stacks.filter(
@@ -235,6 +288,7 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 			}
 		}
 	}
+
 	return stacks.map((stack) => ({
 		gl: compile(bind(stack.gl, stack.name, id, bound)),
 		name: stack.name,

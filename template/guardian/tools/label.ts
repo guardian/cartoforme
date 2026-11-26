@@ -10,9 +10,14 @@ import { colorOf, type Color } from './color';
 const haloWidths = { thin: 1, medium: 1.4, thick: 2 } as const;
 
 export const label = tool({
-	/** The text of the label: a GL expression. By default, the `textField` option of the theme. */
+	/**
+	 * The text of the label: a GL expression. By default, the `textField` option of the theme.
+	 */
 	text: (field: Value<string>) => () => ({ layout: { 'text-field': field } }),
-	/** A family, then an optional weight: `'sans.bold'`. A GL expression gives a face key at each output. */
+
+	/**
+	 * A family, then an optional weight: `'sans.bold'`. A GL expression gives a face key at each output.
+	 */
 	typeface:
 		(face: Value<FaceKey>) =>
 		({ theme }) => {
@@ -24,7 +29,10 @@ export const label = tool({
 				},
 			};
 		},
-	/** A size key such as `'lg'`, or px: a number, a `zoom()` ramp, or any GL expression. */
+
+	/**
+	 * A size key such as `'lg'`, or px: a number, a `zoom()` ramp, or any GL expression.
+	 */
 	size:
 		(size: Value<number | SizeKey>) =>
 		({ theme }) => ({
@@ -34,11 +42,17 @@ export const label = tool({
 				),
 			},
 		}),
-	/** A colour role, such as `'place.label.strong'`, or a colour. */
+
+	/**
+	 * A colour role, such as `'place.label.strong'`, or a colour.
+	 */
 	color:
 		(value: Value<Color>) =>
 		({ theme }) => ({ paint: { 'text-color': colorOf(theme, value) } }),
-	/** The outline around the text, in the `halo` colour. `thin` 1px, `medium` 1.4px, `thick` 2px. */
+
+	/**
+	 * The outline around the text, in the `halo` colour. `thin` 1px, `medium` 1.4px, `thick` 2px.
+	 */
 	halo:
 		(width: keyof typeof haloWidths = 'medium') =>
 		({ theme }) => ({
@@ -48,7 +62,10 @@ export const label = tool({
 				'text-halo-blur': 1,
 			},
 		}),
-	/** Removes the outline around the text. */
+
+	/**
+	 * Removes the outline around the text.
+	 */
 	hideHalo: () => () => ({ paint: { 'text-halo-width': 0 } }),
 });
 
@@ -58,6 +75,7 @@ function faceKey(output: unknown): FaceKey {
 			'Each output of a face must be a face key, such as "sans.bold".',
 		);
 	}
+
 	// The theme checks the key.
 	return output as FaceKey;
 }

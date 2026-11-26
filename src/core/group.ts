@@ -6,26 +6,37 @@ import type { Theme, ThemeChanges } from './theme';
 const childrenKey: unique symbol = Symbol('children');
 const stateKey: unique symbol = Symbol('state');
 
-/** The children of a group, by name. The order of the keys is the order in which they draw. */
+/**
+ * The children of a group, by name. The order of the keys is the order in which they draw.
+ */
 export type Children = Readonly<Record<string, Renderable>>;
 
-/** Changes the rendered layers of a group. It runs after the edits, and sees only the layers of its group. */
+/**
+ * Changes the rendered layers of a group. It runs after the edits, and sees only the layers of its group.
+ */
 export type Post = (layers: Rendered[], theme: Theme) => Rendered[];
 
 export interface GroupOptions {
-	/** Changes to the theme of the render, for the children of the group. */
+	/**
+	 * Changes to the theme of the render, for the children of the group.
+	 */
 	readonly theme?: ThemeChanges;
+
 	readonly post?: Post;
 }
 
-/** The paths of the children of a group at every depth: `'labels.places.town'`. A group has its own path. */
+/**
+ * The paths of the children of a group at every depth: `'labels.places.town'`. A group has its own path.
+ */
 type Paths<T> = {
 	[K in keyof T & string]: T[K] extends Group<infer U>
 		? K | `${K}.${Paths<U>}`
 		: K;
 }[keyof T & string];
 
-/** The child at a path. */
+/**
+ * The child at a path.
+ */
 type Get<T, P extends string> = P extends `${infer H}.${infer R}`
 	? T[H & keyof T] extends Group<infer U>
 		? Get<U, R>
@@ -50,10 +61,14 @@ type GroupTools<U> = {
 		: never;
 };
 
-/** A position next to a child of a group. New children go into the same group as that child. */
+/**
+ * A position next to a child of a group. New children go into the same group as that child.
+ */
 export type Position<P extends string> = { before: P } | { after: P };
 
-/** A nestable collection of marks, raw layers and other groups. */
+/**
+ * A nestable collection of marks, raw layers and other groups.
+ */
 export class Group<T> implements Renderable {
 	// The type carries the children. There is no value at run time.
 	declare readonly [childrenKey]?: T;
@@ -63,7 +78,9 @@ export class Group<T> implements Renderable {
 		this[stateKey] = state;
 	}
 
-	/** Replaces the child at `path` with what `fn` returns. The paths of the group do not change. */
+	/**
+	 * Replaces the child at `path` with what `fn` returns. The paths of the group do not change.
+	 */
 	edit<P extends Paths<T>>(
 		path: P,
 		fn: (child: Get<T, P>) => Renderable,
@@ -71,22 +88,30 @@ export class Group<T> implements Renderable {
 		return new Group(edit(this[stateKey], path, segments(path), fn));
 	}
 
-	/** Adds children before or after the child at a path. New children go into the same group as that child. */
+	/**
+	 * Adds children before or after the child at a path. New children go into the same group as that child.
+	 */
 	insert(at: Position<Paths<T>>, children: Children): Group<T> {
 		return new Group(insert(this[stateKey], at, children));
 	}
 
-	/** Keeps only the children at these paths. The groups around them stay, with their themes and `post` functions. */
+	/**
+	 * Keeps only the children at these paths. The groups around them stay, with their themes and `post` functions.
+	 */
 	pick(...paths: [Paths<T>, ...Paths<T>[]]): Group<T> {
 		return new Group(pick(this[stateKey], paths));
 	}
 
-	/** Removes the children at these paths. */
+	/**
+	 * Removes the children at these paths.
+	 */
 	omit(...paths: [Paths<T>, ...Paths<T>[]]): Group<T> {
 		return new Group(omit(this[stateKey], paths));
 	}
 
-	/** Changes the look of each mark in the group, at any depth. */
+	/**
+	 * Changes the look of each mark in the group, at any depth.
+	 */
 	style(
 		fn: StyleEdit<GroupTools<ToolsOf<Marks<T>>>, NamesOf<Marks<T>>>,
 	): Group<T> {
@@ -96,17 +121,23 @@ export class Group<T> implements Renderable {
 		});
 	}
 
-	/** Changes the theme for the children. The changes apply after the changes of the groups around it. */
+	/**
+	 * Changes the theme for the children. The changes apply after the changes of the groups around it.
+	 */
 	theme(changes: ThemeChanges): Group<T> {
 		return this.#with({ themes: [...this[stateKey].themes, changes] });
 	}
 
-	/** Adds a function that changes the rendered layers. It runs after the `post` functions that the group has. */
+	/**
+	 * Adds a function that changes the rendered layers. It runs after the `post` functions that the group has.
+	 */
 	post(fn: Post): Group<T> {
 		return this.#with({ posts: [...this[stateKey].posts, fn] });
 	}
 
-	/** Makes the GL layers in a theme. Each id must be unique. */
+	/**
+	 * Makes the GL layers in a theme. Each id must be unique.
+	 */
 	render(theme: Theme): LayerSpecification[] {
 		return unique(draw(this[stateKey], theme).map(({ gl }) => gl));
 	}
@@ -131,7 +162,9 @@ interface State {
 const isGroup = (item: Renderable): item is Group<Children> =>
 	item instanceof Group;
 
-/** Makes a group. A group renders with the theme of the outermost group. */
+/**
+ * Makes a group. A group renders with the theme of the outermost group.
+ */
 export function group<C extends Children>(
 	children: C,
 	options: GroupOptions = {},
@@ -141,6 +174,7 @@ export function group<C extends Children>(
 			throw new Error(`The name "${key}" of a child of a group has a ".".`);
 		}
 	}
+
 	return new Group({
 		children: Object.entries(children),
 		themes: options.theme === undefined ? [] : [options.theme],
@@ -150,23 +184,27 @@ export function group<C extends Children>(
 
 function draw(state: State, theme: Theme): Rendered[] {
 	const own = state.themes.reduce((t, changes) => t.extend(changes), theme);
+
 	const layers = state.children.flatMap(([key, child]) =>
 		drawOf(child, own).map((layer) => ({
 			...layer,
 			path: layer.path === '' ? key : `${key}.${layer.path}`,
 		})),
 	);
+
 	return state.posts.reduce((result, post) => post(result, own), layers);
 }
 
 function unique(layers: LayerSpecification[]): LayerSpecification[] {
 	const ids = new Set<string>();
+
 	for (const { id } of layers) {
 		if (ids.has(id)) {
 			throw new Error(`More than one layer has the id "${id}".`);
 		}
 		ids.add(id);
 	}
+
 	return layers;
 }
 
@@ -177,17 +215,21 @@ const segments = (path: string) => path.split('.');
 
 function childAt(state: State, path: string, key: string): Renderable {
 	const entry = state.children.find(([k]) => k === key);
+
 	if (entry === undefined) {
 		throw new Error(`The group has no child at "${path}".`);
 	}
+
 	return entry[1];
 }
 
 function groupAt(state: State, path: string, key: string): State {
 	const child = childAt(state, path, key);
+
 	if (!isGroup(child)) {
 		throw new Error(`The child "${key}" in "${path}" is not a group.`);
 	}
+
 	return child[stateKey];
 }
 
@@ -201,7 +243,9 @@ function within(
 	if (rest.length === 0) {
 		return fn(state, key);
 	}
+
 	const inner = within(groupAt(state, path, key), path, rest, fn);
+
 	return {
 		...state,
 		children: state.children.map(([k, c]) => [
@@ -221,6 +265,7 @@ function edit<C>(
 	return within(state, path, keys, (parent, key) => {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		const child = childAt(parent, path, key) as C;
+
 		return {
 			...parent,
 			children: parent.children.map(([k, c]) => [k, k === key ? fn(child) : c]),
@@ -230,9 +275,12 @@ function edit<C>(
 
 function insert(state: State, at: Position<string>, children: Children): State {
 	const path = 'before' in at ? at.before : at.after;
+
 	return within(state, path, segments(path), (parent, key) => {
 		childAt(parent, path, key);
+
 		const added = Object.entries(children);
+
 		for (const [name] of added) {
 			if (name.includes('.')) {
 				throw new Error(`The name "${name}" of a child of a group has a ".".`);
@@ -241,8 +289,10 @@ function insert(state: State, at: Position<string>, children: Children): State {
 				throw new Error(`The group already has a child "${name}".`);
 			}
 		}
+
 		const index = parent.children.findIndex(([k]) => k === key);
 		const start = 'before' in at ? index : index + 1;
+
 		return {
 			...parent,
 			children: [
@@ -269,32 +319,40 @@ function under(paths: readonly string[], key: string): string[] | undefined {
 	if (paths.includes(key)) {
 		return [];
 	}
+
 	const inner = paths
 		.filter((p) => p.startsWith(`${key}.`))
 		.map((p) => p.slice(key.length + 1));
+
 	return inner.length === 0 ? undefined : inner;
 }
 
 function pick(state: State, paths: readonly string[]): State {
 	check(state, paths);
+
 	const select = (s: State, ps: readonly string[]): State => ({
 		...s,
 		children: s.children.flatMap(([key, child]): Entry[] => {
 			const inner = under(ps, key);
+
 			if (inner === undefined) {
 				return [];
 			}
+
 			if (inner.length === 0 || !isGroup(child)) {
 				return [[key, child]];
 			}
+
 			return [[key, new Group(select(child[stateKey], inner))]];
 		}),
 	});
+
 	return select(state, paths);
 }
 
 function omit(state: State, paths: readonly string[]): State {
 	check(state, paths);
+
 	const remove = (s: State, ps: readonly string[]): State => ({
 		...s,
 		children: s.children.flatMap(([key, child]): Entry[] => {
@@ -311,5 +369,6 @@ function omit(state: State, paths: readonly string[]): State {
 			return [[key, new Group(remove(child[stateKey], inner))]];
 		}),
 	});
+
 	return remove(state, paths);
 }

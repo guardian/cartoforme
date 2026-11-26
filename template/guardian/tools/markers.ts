@@ -7,17 +7,25 @@ import {
 } from '../../../src/core';
 
 export const markers = tool({
-	/** The name of an icon in the sprite, or `null` for no icon. Without an icon, the text is centred. */
+	/**
+	 * The name of an icon in the sprite, or `null` for no icon. Without an icon, the text is centred.
+	 */
 	icon:
 		(icon: Value<string | null>) =>
 		({ gl }) =>
 			marker(icon, sizeOf(gl)),
-	/** Removes the icon. The text moves to the centre. */
+
+	/**
+	 * Removes the icon. The text moves to the centre.
+	 */
 	hide:
 		() =>
 		({ gl }) =>
 			marker(null, sizeOf(gl)),
-	/** The size of the icon, as a multiple of its size in the sprite. The text moves to match. */
+
+	/**
+	 * The size of the icon, as a multiple of its size in the sprite. The text moves to match.
+	 */
 	size:
 		(size: number) =>
 		({ gl }) =>
@@ -41,9 +49,11 @@ function marker(icon: Value<string | null>, size: number): LayerPart<'symbol'> {
 
 function sizeOf(gl: LayerGL): number {
 	const size = gl.layout['icon-size'] ?? 0.5;
+
 	if (typeof size !== 'number') {
 		throw new Error('The marker methods need an `icon-size` that is a number.');
 	}
+
 	return size;
 }
 

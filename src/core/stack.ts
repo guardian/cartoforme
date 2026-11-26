@@ -2,7 +2,9 @@ import type { LayerGL, LayerPart, LayerType } from './layer';
 import type { Theme } from './theme';
 import type { Change, LayerView } from './tool';
 
-/** One layer while it is made. Each change puts its GL on top, in order. */
+/**
+ * One layer while it is made. Each change puts its GL on top, in order.
+ */
 export class Stack {
 	private kind: LayerType | undefined;
 	private readonly result: Record<string, unknown> = {};
@@ -20,6 +22,7 @@ export class Stack {
 				`The layer "${this.name ?? ''}" has no \`type\`. Give it in the first GL of the layer.`,
 			);
 		}
+
 		return this.kind;
 	}
 
@@ -41,28 +44,34 @@ export class Stack {
 		if (change === undefined || change === false) {
 			return;
 		}
+
 		if (typeof change === 'function') {
 			this.apply(change(this.view()));
 			return;
 		}
+
 		if (isChangeList(change)) {
 			for (const item of change) {
 				this.apply(item);
 			}
 			return;
 		}
+
 		this.merge(change);
 	}
 
 	// `undefined` removes a property.
 	private merge(gl: LayerPart): void {
 		const { type, paint = {}, layout = {}, ...rest } = gl;
+
 		if (type !== undefined && this.kind !== undefined && type !== this.kind) {
 			throw new Error(
 				`A change cannot make the "${this.kind}" layer "${this.name ?? ''}" a "${type}" layer.`,
 			);
 		}
+
 		this.kind = type ?? this.kind;
+
 		setAll(this.result, rest);
 		setAll(this.paint, paint);
 		setAll(this.layout, layout);

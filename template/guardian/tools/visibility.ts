@@ -19,7 +19,10 @@ export const visibility = tool({
 			...zoomRange(value, gl),
 			paint: each(type, () => (theme.options.fade ? value : peak(value))),
 		}),
-	/** Multiplies the opacity, whatever its form. */
+
+	/**
+	 * Multiplies the opacity, whatever its form.
+	 */
 	dim:
 		(factor: number) =>
 		({ type, gl }) => ({
@@ -51,9 +54,11 @@ const scale = (value: unknown, factor: number) =>
 function peak(value: Value<number>): Value<number> {
 	const values = rampOf(value)?.stops.map(([, v]) => v) ?? [];
 	const numbers = values.filter((v): v is number => typeof v === 'number');
+
 	if (values.length === 0 || numbers.length !== values.length) {
 		return value;
 	}
+
 	return Math.max(...numbers);
 }
 
@@ -66,12 +71,15 @@ function zoomRange(
 	const stops = ramp?.stops ?? [];
 	const zero = stops.map(([, v]) => v === 0);
 	const first = zero.indexOf(false);
+
 	if (stops.length < 2 || first === -1) {
 		return {};
 	}
+
 	const last = zero.lastIndexOf(false);
 	const leading = ramp?.step === true ? stops[first] : stops[first - 1];
 	const trailing = stops[last + 1];
+
 	return {
 		...(first === 0 || leading === undefined || gl.minzoom !== undefined
 			? {}
@@ -92,14 +100,18 @@ function rampOf(value: Value<number>): Ramp | undefined {
 	if (!Array.isArray(value)) {
 		return undefined;
 	}
+
 	const [operator, ...rest] = value as unknown[];
+
 	if (operator === 'step' && isZoom(rest[0])) {
 		const [, base, ...pairs] = rest;
 		return { stops: [[0, base], ...pairsOf(pairs)], step: true };
 	}
+
 	if (operator === 'interpolate' && isZoom(rest[1])) {
 		return { stops: pairsOf(rest.slice(2)), step: false };
 	}
+
 	return undefined;
 }
 
@@ -107,8 +119,10 @@ const isZoom = (input: unknown) => Array.isArray(input) && input[0] === 'zoom';
 
 function pairsOf(flat: unknown[]): [number, unknown][] {
 	const pairs: [number, unknown][] = [];
+
 	for (let i = 0; i < flat.length; i += 2) {
 		pairs.push([Number(flat[i]), flat[i + 1]]);
 	}
+
 	return pairs;
 }

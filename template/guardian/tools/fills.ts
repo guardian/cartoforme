@@ -2,7 +2,9 @@ import { type Value, tool } from '../../../src/core';
 import { colorOf, type Color } from './color';
 
 export const fills = tool({
-	/** A colour role, such as `'water.fill'`, or a colour. */
+	/**
+	 * A colour role, such as `'water.fill'`, or a colour.
+	 */
 	color:
 		(value: Value<Color>) =>
 		({ type, theme }) => {

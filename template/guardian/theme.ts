@@ -2,11 +2,16 @@ import type { SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec'
 import { theme, type SpecShape } from '../../src/core';
 
 export interface Options {
-	/** The text of every label. */
+	/**
+	 * The text of every label.
+	 */
 	textField: NonNullable<
 		NonNullable<SymbolLayerSpecification['layout']>['text-field']
 	>;
-	/** When `false`, each ramp of `visibility.opacity` becomes its highest value. */
+
+	/**
+	 * When `false`, each ramp of `visibility.opacity` becomes its highest value.
+	 */
 	fade: boolean;
 }
 
@@ -41,6 +46,7 @@ const spec = {
 		'taupe.150': '#dddad4',
 		'taupe.480': '#908b78',
 	},
+
 	colors: {
 		halo: 'gray.20',
 
@@ -81,6 +87,7 @@ const spec = {
 		'place.label': 'gray.560',
 		'place.label.strong': 'gray.930',
 	},
+
 	faces: {
 		sans: {
 			letterSpacing: 0.05,
@@ -105,7 +112,9 @@ const spec = {
 			},
 		},
 	},
+
 	sizes: { sm: 12, md: 14, lg: 16, xl: 18 },
+
 	options,
 } satisfies SpecShape;
 

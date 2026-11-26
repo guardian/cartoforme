@@ -2,7 +2,9 @@ import { genericMethods, type Vocabulary } from './filter';
 
 const vocabularyKey: unique symbol = Symbol('vocabulary');
 
-/** A layer of a vector source, with its filter methods. */
+/**
+ * A layer of a vector source, with its filter methods.
+ */
 export interface SourceLayer<V extends Vocabulary = Vocabulary> {
 	readonly source: string;
 	readonly 'source-layer': string;
@@ -21,16 +23,19 @@ export function source<S extends Record<string, Vocabulary>>(
 		const clash = Object.keys(vocabulary).find((method) =>
 			genericMethods.includes(method),
 		);
+
 		if (clash !== undefined) {
 			throw new Error(
 				`The filter method "${clash}" of "${layer}" has the name of a generic filter method.`,
 			);
 		}
+
 		return [
 			layer,
 			{ source: name, 'source-layer': layer, [vocabularyKey]: vocabulary },
 		];
 	});
+
 	// The entries are made from the keys of `layers`.
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return Object.fromEntries(entries) as {
