@@ -1,16 +1,12 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { GuardianTheme as Theme } from '../themes';
+import type { Renderable } from './renderable';
 export type LayerType = LayerSpecification['type'];
 
-type Spec<T extends LayerType> = Extract<LayerSpecification, { type: T }>;
-
 /** Part of a GL layer. */
-export type LayerPart<T extends LayerType = LayerType> = T extends LayerType
-	? Partial<Omit<Spec<T>, 'paint' | 'layout'>> & {
-			paint?: NonNullable<Spec<T>['paint']>;
-			layout?: NonNullable<Spec<T>['layout']>;
-		}
-	: never;
+export type LayerPart<T extends LayerType = LayerType> = Partial<
+	Extract<LayerSpecification, { type: T }>
+>;
 
 /** A whole layer before render. */
 export interface LayerGL {
@@ -20,15 +16,10 @@ export interface LayerGL {
 	readonly [key: string]: unknown;
 }
 
-export interface Layer {
-	/** Makes the GL layer in a theme. */
-	render(theme: Theme): LayerSpecification[];
-}
-
 /** A layer of the consumer's own: GL, or GL made from the theme of the render. */
 export function layer(
 	gl: LayerSpecification | ((theme: Theme) => LayerSpecification),
-): Layer {
+): Renderable {
 	return {
 		render: (theme) => {
 			const spec = typeof gl === 'function' ? gl(theme) : gl;

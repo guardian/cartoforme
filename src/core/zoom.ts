@@ -1,6 +1,7 @@
 import {
 	expression,
 	type ExpressionSpecification,
+	type InterpolationSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
 
 const { isExpression } = expression;
@@ -35,24 +36,16 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 
 	if (resolved === 'step') {
 		// Below the first stop, `step` gives its first output. So the zoom of the first stop is not used.
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		return [
-			'step',
-			['zoom'],
-			literal(first[1]),
-			...pairs.slice(1).flat(),
-		] as ExpressionSpecification;
+		return ['step', ['zoom'], literal(first[1]), ...pairs.slice(1).flat()];
 	}
-	const interpolation =
+	const interpolation: InterpolationSpecification =
 		resolved === 'linear' ? ['linear'] : ['exponential', resolved];
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	return [
-		'interpolate',
-		interpolation,
-		['zoom'],
-		...pairs.flat(),
-	] as ExpressionSpecification;
+	return ['interpolate', interpolation, ['zoom'], ...pairs.flat()];
 }
+
+// Checking nested GL against `ExpressionSpecification` is very slow, so this tuple stands in for an expression.
+type Output = string | number | ExpressionSpecification;
+type Expr = readonly [string, ...unknown[]];
 
 /**
  * Calls `fn` on each output of `value`, and puts the result in its place. The outputs are: a
@@ -61,8 +54,8 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
  */
 export function mapOutputs<T, U>(
 	value: Value<T>,
-	fn: (output: T | ExpressionSpecification) => U | ExpressionSpecification,
-): Value<U>;
+	fn: (output: T | ExpressionSpecification) => U | Expr,
+): Value<Exclude<U, Expr>>;
 export function mapOutputs(
 	value: unknown,
 	fn: (output: unknown) => unknown,
@@ -106,5 +99,9 @@ function outputs(
 }
 
 // In an expression, an array value must be wrapped, or GL reads it as an expression.
-const literal = (value: unknown): unknown =>
-	Array.isArray(value) && !isExpression(value) ? ['literal', value] : value;
+const literal = (value: unknown): Output =>
+	Array.isArray(value) && !isExpression(value)
+		? ['literal', value]
+		: // A stop value is a GL constant or a GL expression, but `T` cannot say so.
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+			(value as Output);

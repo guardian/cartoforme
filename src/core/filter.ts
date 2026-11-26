@@ -49,19 +49,21 @@ export type Filter<V extends Vocabulary = {}> = FilterMethods<V> & {
 	readonly [K in keyof V]: (...args: Parameters<V[K]>) => Filter<V>;
 };
 
-export const genericMethods: readonly string[] = [
-	'value',
-	'is',
-	'isNot',
-	'has',
-	'hasNot',
-	'drop',
-	'geometry',
-	'and',
-	'or',
-	'map',
-	'clear',
-] satisfies (keyof FilterMethods<{}>)[];
+const generic: Record<keyof FilterMethods<{}>, true> = {
+	value: true,
+	is: true,
+	isNot: true,
+	has: true,
+	hasNot: true,
+	drop: true,
+	geometry: true,
+	and: true,
+	or: true,
+	map: true,
+	clear: true,
+};
+
+export const genericMethods: readonly string[] = Object.keys(generic);
 
 export function filterOf<V extends Vocabulary>(
 	value: GL | undefined,
@@ -80,8 +82,7 @@ function make<V extends Vocabulary>(
 		if (first === undefined || rest.length === 0) {
 			return first;
 		}
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		return ['all', ...clauses] as ExpressionSpecification;
+		return ['all', ...clauses];
 	};
 
 	const methods: FilterMethods<V> = {
@@ -125,8 +126,7 @@ function make<V extends Vocabulary>(
 			if (current === undefined) {
 				return next(clausesOf(filter));
 			}
-			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-			return next([['any', current, filter] as ExpressionSpecification]);
+			return next([['any', current, filter]]);
 		},
 		map: (fn) => next(clausesOf(fn(value()))),
 		clear: () => next([]),
@@ -165,8 +165,7 @@ function oneOf(
 	if (value !== undefined && more.length === 0) {
 		return ['==', ['get', key], value];
 	}
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	return ['in', ['get', key], ['literal', values]] as ExpressionSpecification;
+	return ['in', ['get', key], ['literal', values]];
 }
 
 // A clause that reads `key` and other values cannot change safely. A new clause next to it can hide all features.

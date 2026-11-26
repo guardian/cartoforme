@@ -5,7 +5,8 @@ import type {
 } from '@maplibre/maplibre-gl-style-spec';
 import type { GuardianTheme as Theme } from '../themes';
 import { filterOf, type Filter, type Vocabulary } from './filter';
-import { compile, type Layer, type LayerGL, type LayerType } from './layer';
+import { compile, type LayerGL, type LayerType } from './layer';
+import { drawKey, type Renderable, type Rendered } from './renderable';
 import { vocabularyOf, type SourceLayer } from './source';
 import { Stack } from './stack';
 import type { Change, Methods } from './tool';
@@ -18,14 +19,10 @@ export type FilterEdit<V extends Vocabulary = {}> =
 /** The tools of a design, by name. */
 export type Tools = Record<string, Methods>;
 
-/** The layer that a `style` function runs for. A design with one layer has no layer name. */
-export type LayerInfo<L extends string = string> = [L] extends [never]
-	? { readonly type: LayerType }
-	: { readonly name: L; readonly type: LayerType };
-
 /** What `style` gives to its function: the tools of the design, and the layer. */
 export interface StyleArgs<M = {}, L extends string = string> {
-	readonly layer: LayerInfo<L>;
+	/** A design with one layer has no layer name. */
+	readonly layer: { readonly name: L | undefined; readonly type: LayerType };
 	readonly tools: M;
 	/** The theme of the render. */
 	readonly theme: Theme;
@@ -58,7 +55,7 @@ export interface Mark<
 	M,
 	L extends string,
 	V extends Vocabulary = {},
-> extends Layer {
+> extends Renderable {
 	/** Changes the look of each layer. To change only some layers, test `layer` in the function. */
 	style(fn: StyleEdit<M, L>): Mark<M, L, V>;
 	/** The GL id, or the prefix of the GL ids of a mark with named layers. */
@@ -119,6 +116,14 @@ interface Bound extends Look {
 type AnyDesign = Design<Tools, string>;
 type AnyMark = Mark<Tools, string, Vocabulary>;
 
+/** A renderable that can change its look: a mark or a group. */
+export interface Styleable extends Renderable {
+	style(fn: StyleEdit<Tools>): Renderable;
+}
+
+export const isStyleable = (item: Renderable): item is Styleable =>
+	'style' in item;
+
 const withOp = <S extends Look>(state: S, op: Op): S => ({
 	...state,
 	ops: [...state.ops, op],
@@ -152,9 +157,7 @@ function designOf(look: Look): AnyDesign {
 	return {
 		style: (fn) => designOf(withOp(look, { style: fn })),
 		id: (id) => designOf({ ...look, id }),
-		// The overloads of `source` change the type of the filter methods. Inside, that changes nothing.
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		source: sourceOf(look) as AnyDesign['source'],
+		source: sourceOf(look),
 		// After `pick`, the design has fewer layers. Inside, that changes no type.
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		pick: <P extends string>(...names: [P, ...P[]]) =>
@@ -163,11 +166,10 @@ function designOf(look: Look): AnyDesign {
 }
 
 function markOf(bound: Bound): AnyMark {
-	return {
+	const mark: AnyMark = {
 		style: (fn) => markOf(withOp(bound, { style: fn })),
 		id: (id) => markOf({ ...bound, id }),
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		source: sourceOf(bound) as AnyMark['source'],
+		source: sourceOf(bound),
 		filter: (edit) => {
 			const value =
 				typeof edit === 'function'
@@ -182,11 +184,14 @@ function markOf(bound: Bound): AnyMark {
 				P,
 				Vocabulary
 			>,
-		render: (theme) => render(bound, theme),
+		render: (theme) => draw(bound, theme).map(({ gl }) => gl),
 	};
+	return Object.assign(mark, {
+		[drawKey]: (theme: Theme) => draw(bound, theme),
+	});
 }
 
-function render(bound: Bound, theme: Theme): LayerSpecification[] {
+function draw(bound: Bound, theme: Theme): Rendered[] {
 	const { id, tools } = bound;
 	if (id === undefined) {
 		throw new Error('A mark has no `id`. Give it with `id`.');
@@ -199,9 +204,7 @@ function render(bound: Bound, theme: Theme): LayerSpecification[] {
 				return stack.type;
 			},
 		};
-		// A design with one layer has no layer name, but the types of `StyleArgs` cannot show this inside.
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		stack.apply(fn({ layer, tools, theme } as StyleArgs<Tools>));
+		stack.apply(fn({ layer, tools, theme }));
 	};
 
 	let stacks = bound.layers.map(([name, fn]) => {
@@ -220,7 +223,11 @@ function render(bound: Bound, theme: Theme): LayerSpecification[] {
 			}
 		}
 	}
-	return stacks.map((stack) => compile(bind(stack.gl, stack.name, id, bound)));
+	return stacks.map((stack) => ({
+		gl: compile(bind(stack.gl, stack.name, id, bound)),
+		name: stack.name,
+		path: '',
+	}));
 }
 
 function bind(

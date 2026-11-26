@@ -13,9 +13,9 @@ test('extend changes a copy, and can use the palette keys that it adds', () => {
 		faces: { sans: { letterSpacing: 0 } },
 	});
 	expect(theme.color('land.fill')).toBe('#c70000');
-	expect(theme.face('sans.bold').layout).toEqual({
-		'text-font': ['Gdn Text Sans TS3Bold'],
-		'text-letter-spacing': 0,
+	expect(theme.face('sans.bold')).toEqual({
+		font: 'Gdn Text Sans TS3Bold',
+		letterSpacing: 0,
 	});
 	expect(light.color('land.fill')).toBe('#f8f8f8');
 });

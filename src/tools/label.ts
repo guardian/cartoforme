@@ -15,14 +15,11 @@ export const label = tool({
 	typeface:
 		(face: Value<FaceKey>) =>
 		({ theme }) => {
-			const of = (output: unknown) => theme.face(faceKey(output)).layout;
+			const of = (output: unknown) => theme.face(faceKey(output));
 			return {
 				layout: {
-					'text-font': mapOutputs(face, (f) => of(f)['text-font']),
-					'text-letter-spacing': mapOutputs(
-						face,
-						(f) => of(f)['text-letter-spacing'],
-					),
+					'text-font': mapOutputs(face, (f) => [of(f).font]),
+					'text-letter-spacing': mapOutputs(face, (f) => of(f).letterSpacing),
 				},
 			};
 		},

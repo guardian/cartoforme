@@ -23,10 +23,21 @@ export type Modify = (layer: LayerView) => Change;
 export type Method = (...args: never[]) => Modify;
 export type Methods = Record<string, Method>;
 
+/** The methods of a tool, by the arguments of each. */
+export type Tool<A extends Record<keyof A, unknown[]>> = {
+	readonly [K in keyof A]: (...args: A[K]) => Modify;
+};
+
+type Arguments<M extends Methods> = { [K in keyof M]: Parameters<M[K]> };
+
 /**
  * Makes a tool: a group of methods that designs can use. Each method gets its arguments, then is called
  * one time for each layer that it can change. It returns `methods` as they are.
  */
-export function tool<M extends Methods>(methods: M): M {
-	return methods;
+// The type keeps only the arguments of each method. With the exact GL that each method returns, the
+// types of marks and groups become too large for a declaration file.
+export function tool<M extends Methods>(methods: M): Tool<Arguments<M>> {
+	// Each method of `M` takes the arguments that `Arguments` gives, and returns a `Modify`.
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	return methods as unknown as Tool<Arguments<M>>;
 }

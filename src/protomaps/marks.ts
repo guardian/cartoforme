@@ -1,5 +1,5 @@
 import type { ExpressionFilterSpecification } from '@maplibre/maplibre-gl-style-spec';
-import type { Filter, Vocabulary } from '../core';
+import { type Filter, type Vocabulary } from '../core';
 import * as designs from '../designs';
 import { protomaps } from './source';
 
@@ -12,9 +12,10 @@ function anyOf<V extends Vocabulary>(
 	filter: Filter<V>,
 	...branches: ((f: Filter<V>) => Filter<V>)[]
 ): ExpressionFilterSpecification {
-	const values = branches.map((branch) => branch(filter.clear()).value);
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	return ['any', ...values] as ExpressionFilterSpecification;
+	const values = branches
+		.map((branch) => branch(filter.clear()).value)
+		.filter((value) => value !== undefined);
+	return ['any', ...values];
 }
 
 export const landResidential = designs.landResidential
