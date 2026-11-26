@@ -2,7 +2,7 @@ import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { Theme } from './theme';
 
 /**
- * A thing that makes GL layers: a mark, a group, or a raw layer.
+ * A thing that makes GL layers: a plate, a group, or a raw layer.
  */
 export interface Renderable {
 	/**
@@ -23,7 +23,7 @@ export interface Rendered {
 	readonly name: string | undefined;
 
 	/**
-	 * The path of the mark in the group, such as `'surface.minor'`.
+	 * The path of the plate in the group, such as `'surface.minor'`.
 	 */
 	readonly path: string;
 }

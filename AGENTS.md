@@ -57,6 +57,15 @@ should be quick to write and easy to read, while still looking like GL.
 The units are map features (a road with its casing, a place label), not single GL layers. A
 feature's look is kept separate from the data it draws.
 
+## Vocabulary
+
+- **spec**: the declared values of the tokens, and their shape.
+- **theme**: a resolved spec. Light and dark are two themes of one spec.
+- **design**: a look with no data.
+- **plate**: a design bound to a source.
+- **group**: a nestable collection of plates, raw layers and other groups.
+- **forme**: the planned top tier: the root group, ready for consumers. It is not built yet.
+
 ## Repository
 
 - `packages/core` is the toolkit. It is private and has no public name. The published package

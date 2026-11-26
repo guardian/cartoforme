@@ -12,7 +12,7 @@ export interface SourceLayer<V extends Vocabulary = Vocabulary> {
 }
 
 /**
- * Makes a source. Each source layer has filter methods, by name. A mark on the source layer can
+ * Makes a source. Each source layer has filter methods, by name. A plate on the source layer can
  * use them in `filter`, next to the generic filter methods.
  */
 export function source<S extends Record<string, Vocabulary>>(

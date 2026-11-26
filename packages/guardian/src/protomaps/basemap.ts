@@ -1,6 +1,6 @@
 import { type Post, group } from 'cartoforme-core';
 import { background } from '../designs';
-import * as m from './marks';
+import * as p from './plates';
 
 // A road casing must not draw over the fill of an earlier road, or the roads do not join at junctions.
 const casingsFirst: Post = (layers) => [
@@ -9,69 +9,69 @@ const casingsFirst: Post = (layers) => [
 ];
 
 const land = group({
-	residential: m.landResidential,
-	ice: m.landIce,
-	grass: m.landGrass,
-	grassPark: m.landGrassPark,
-	wood: m.landWood,
+	residential: p.landResidential,
+	ice: p.landIce,
+	grass: p.landGrass,
+	grassPark: p.landGrassPark,
+	wood: p.landWood,
 });
 
 const water = group({
-	waterway: m.waterWaterway,
-	body: m.waterBody,
-	ocean: m.waterOcean,
+	waterway: p.waterWaterway,
+	body: p.waterBody,
+	ocean: p.waterOcean,
 });
 
 const roads = group({
-	pedestrian: m.landPedestrian,
-	path: m.roadPath,
-	aerowayArea: m.aerowayArea,
-	taxiway: m.aerowayTaxiway,
-	runway: m.aerowayRunway,
+	pedestrian: p.landPedestrian,
+	path: p.roadPath,
+	aerowayArea: p.aerowayArea,
+	taxiway: p.aerowayTaxiway,
+	runway: p.aerowayRunway,
 	tunnels: group({
-		minor: m.tunnelMinor,
-		major: m.tunnelMajor,
-		motorway: m.tunnelMotorway,
+		minor: p.tunnelMinor,
+		major: p.tunnelMajor,
+		motorway: p.tunnelMotorway,
 	}),
 	surface: group(
 		{
-			service: m.roadService,
-			minor: m.roadMinor,
-			secondaryTertiary: m.roadSecondaryTertiary,
-			primary: m.roadPrimary,
-			trunk: m.roadTrunk,
-			ramp: m.roadMotorwayRamp,
-			motorway: m.roadMotorway,
+			service: p.roadService,
+			minor: p.roadMinor,
+			secondaryTertiary: p.roadSecondaryTertiary,
+			primary: p.roadPrimary,
+			trunk: p.roadTrunk,
+			ramp: p.roadMotorwayRamp,
+			motorway: p.roadMotorway,
 		},
 		{ post: casingsFirst },
 	),
-	rail: group({ transit: m.railTransit, rail: m.rail }),
-	bridgeWaterway: m.bridgeWaterway,
+	rail: group({ transit: p.railTransit, rail: p.rail }),
+	bridgeWaterway: p.bridgeWaterway,
 });
 
 const boundaries = group({
-	state: m.boundaryState,
-	country: m.boundaryCountry,
+	state: p.boundaryState,
+	country: p.boundaryCountry,
 });
 
 const labels = group({
 	water: group({
-		lineMajor: m.labelWaterLineMajor,
-		lineMinor: m.labelWaterLineMinor,
-		point: m.labelWaterPoint,
+		lineMajor: p.labelWaterLineMajor,
+		lineMinor: p.labelWaterLineMinor,
+		point: p.labelWaterPoint,
 	}),
-	roads: group({ other: m.labelRoadOther, motorway: m.labelRoadMotorway }),
+	roads: group({ other: p.labelRoadOther, motorway: p.labelRoadMotorway }),
 	places: group({
-		suburb: m.labelPlaceSuburb,
-		other: m.labelPlaceOther,
-		village: m.labelPlaceVillage,
-		town: m.labelPlaceTown,
-		cityMinor: m.labelPlaceCityMinor,
-		capital: m.labelPlaceCapital,
-		cityMajor: m.labelPlaceCityMajor,
-		state: m.labelPlaceState,
-		countryMinor: m.labelPlaceCountryMinor,
-		countryMajor: m.labelPlaceCountryMajor,
+		suburb: p.labelPlaceSuburb,
+		other: p.labelPlaceOther,
+		village: p.labelPlaceVillage,
+		town: p.labelPlaceTown,
+		cityMinor: p.labelPlaceCityMinor,
+		capital: p.labelPlaceCapital,
+		cityMajor: p.labelPlaceCityMajor,
+		state: p.labelPlaceState,
+		countryMinor: p.labelPlaceCountryMinor,
+		countryMajor: p.labelPlaceCountryMajor,
 	}),
 });
 
@@ -83,7 +83,7 @@ export const basemap = group({
 	land,
 	water,
 	roads,
-	buildings: m.building,
+	buildings: p.building,
 	boundaries,
 	labels,
 });

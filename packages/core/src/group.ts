@@ -1,5 +1,10 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { isStyleable, type AnyEdit, type Mark, type StyleEdit } from './design';
+import {
+	isRedesignable,
+	type AnyEdit,
+	type Plate,
+	type RedesignEdit,
+} from './design';
 import { drawKey, drawOf, type Renderable, type Rendered } from './renderable';
 import type { Theme, ThemeChanges } from './theme';
 
@@ -44,14 +49,14 @@ type Get<T, P extends string> = P extends `${infer H}.${infer R}`
 	: T[P & keyof T];
 
 // The children that are not groups, at every depth.
-type Marks<T> = {
-	[K in keyof T]: T[K] extends Group<infer U> ? Marks<U> : T[K];
+type Plates<T> = {
+	[K in keyof T]: T[K] extends Group<infer U> ? Plates<U> : T[K];
 }[keyof T];
 
-type ToolsOf<R> = R extends Mark<infer M, infer _L, infer _V> ? M : never;
-type NamesOf<R> = R extends Mark<infer _M, infer L, infer _V> ? L : never;
+type ToolsOf<R> = R extends Plate<infer M, infer _L, infer _V> ? M : never;
+type NamesOf<R> = R extends Plate<infer _M, infer L, infer _V> ? L : never;
 
-// Each tool of any mark. A tool that only some marks have can be `undefined`.
+// Each tool of any plate. A tool that only some plates have can be `undefined`.
 type GroupTools<U> = {
 	readonly [K in U extends unknown ? keyof U : never]?: U extends Record<
 		K,
@@ -67,7 +72,7 @@ type GroupTools<U> = {
 export type Position<P extends string> = { before: P } | { after: P };
 
 /**
- * A nestable collection of marks, raw layers and other groups.
+ * A nestable collection of plates, raw layers and other groups.
  */
 export class Group<T> implements Renderable {
 	// The type carries the children. There is no value at run time.
@@ -110,14 +115,14 @@ export class Group<T> implements Renderable {
 	}
 
 	/**
-	 * Changes the look of each mark in the group, at any depth.
+	 * Changes the look of each plate in the group, at any depth.
 	 */
-	style(
-		fn: StyleEdit<GroupTools<ToolsOf<Marks<T>>>, NamesOf<Marks<T>>>,
+	redesign(
+		fn: RedesignEdit<GroupTools<ToolsOf<Plates<T>>>, NamesOf<Plates<T>>>,
 	): Group<T> {
 		const { children } = this[stateKey];
 		return this.#with({
-			children: children.map(([k, c]) => [k, styled(c, fn)]),
+			children: children.map(([k, c]) => [k, redesigned(c, fn)]),
 		});
 	}
 
@@ -208,8 +213,8 @@ function unique(layers: LayerSpecification[]): LayerSpecification[] {
 	return layers;
 }
 
-const styled = (child: Renderable, fn: AnyEdit): Renderable =>
-	isStyleable(child) ? child.style(fn) : child;
+const redesigned = (child: Renderable, fn: AnyEdit): Renderable =>
+	isRedesignable(child) ? child.redesign(fn) : child;
 
 const segments = (path: string) => path.split('.');
 

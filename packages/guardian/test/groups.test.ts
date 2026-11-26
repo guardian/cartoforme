@@ -64,10 +64,10 @@ test('a consumer changes stock pieces where they sit', () => {
 			options: { textField: ['coalesce', ['get', 'name:en'], ['get', 'name']] },
 		})
 		.insert({ after: 'background' }, { landMass })
-		.edit('labels.places.cityMajor', (mark) =>
-			mark
+		.edit('labels.places.cityMajor', (plate) =>
+			plate
 				.filter((f) => f.drop('capital', 'min_zoom').is('name', ...cities))
-				.style(({ tools: { label } }) => [label.size(13), { minzoom: 0 }]),
+				.redesign(({ tools: { label } }) => [label.size(13), { minzoom: 0 }]),
 		);
 
 	const layers = map.render(light);
@@ -109,7 +109,7 @@ test('a consumer draws data between the basemap and its labels', () => {
 	const base = basemap
 		.omit('labels')
 		.edit('roads', (roads) =>
-			roads.style(({ tools }) => tools.visibility?.dim(0.5)),
+			roads.redesign(({ tools }) => tools.visibility?.dim(0.5)),
 		);
 	const labels = basemap
 		.pick('labels.places')

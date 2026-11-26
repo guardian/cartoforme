@@ -1,3 +1,3 @@
 export { basemap } from './basemap';
-export * from './marks';
+export * from './plates';
 export { protomaps } from './source';

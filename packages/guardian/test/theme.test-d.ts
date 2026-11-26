@@ -37,8 +37,8 @@ test('callbacks are typed by the theme', () => {
 				return undefined;
 			},
 	});
-	basemap.edit('roads.path', (m) =>
-		m.style(({ theme }) => {
+	basemap.edit('roads.path', (plate) =>
+		plate.redesign(({ theme }) => {
 			// @ts-expect-error no such size
 			theme.size('nope');
 			return undefined;

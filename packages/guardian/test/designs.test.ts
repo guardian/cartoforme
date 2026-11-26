@@ -20,7 +20,7 @@ const validate = (layers: LayerSpecification[]) =>
 
 type ToolSet = Record<string, Record<string, (...args: unknown[]) => void>>;
 interface Loose {
-	style(fn: (args: { tools: ToolSet }) => void): Loose;
+	redesign(fn: (args: { tools: ToolSet }) => void): Loose;
 	id(id: string): Loose;
 	source(name: string, sourceLayer: string): Loose;
 	render(theme: Theme): LayerSpecification[];
@@ -31,7 +31,7 @@ const entries = Object.entries(designs).filter(
 	([, value]) => 'source' in value,
 );
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-const marks = entries.map(
+const plates = entries.map(
 	([name, design]) =>
 		[
 			name,
@@ -40,8 +40,8 @@ const marks = entries.map(
 );
 
 describe('designs', () => {
-	test.each(marks)('%s renders valid GL', (_, mark) => {
-		expect(validate(mark.render(light))).toEqual([]);
+	test.each(plates)('%s renders valid GL', (_, plate) => {
+		expect(validate(plate.render(light))).toEqual([]);
 	});
 
 	test('the background is a layer without a source', () => {
@@ -102,10 +102,10 @@ const examples: Record<string, unknown[]> = {
 	'outline.width': [5],
 };
 
-const methodsOf = (mark: Loose): string[] => {
+const methodsOf = (plate: Loose): string[] => {
 	let names: string[] = [];
-	mark
-		.style(({ tools }) => {
+	plate
+		.redesign(({ tools }) => {
 			names = Object.entries(tools).flatMap(([group, methods]) =>
 				Object.keys(methods).map((name) => `${group}.${name}`),
 			);
@@ -113,22 +113,22 @@ const methodsOf = (mark: Loose): string[] => {
 		.render(light);
 	return names;
 };
-const methods = [...new Set(marks.flatMap(([, mark]) => methodsOf(mark)))];
+const methods = [...new Set(plates.flatMap(([, plate]) => methodsOf(plate)))];
 
 test.each(methods)('%s changes the GL', (method) => {
 	const args = examples[method];
 	expect(args, `add an example for "${method}"`).toBeDefined();
 	const [group = '', name = ''] = method.split('.');
 
-	const changed = marks
-		.map(([, mark]) => mark)
-		.filter((mark) => methodsOf(mark).includes(method))
-		.filter((mark) => {
-			const layers = mark
-				.style(({ tools }) => tools[group]?.[name]?.(...(args ?? [])))
+	const changed = plates
+		.map(([, plate]) => plate)
+		.filter((plate) => methodsOf(plate).includes(method))
+		.filter((plate) => {
+			const layers = plate
+				.redesign(({ tools }) => tools[group]?.[name]?.(...(args ?? [])))
 				.render(light);
 			expect(validate(layers)).toEqual([]);
-			return JSON.stringify(layers) !== JSON.stringify(mark.render(light));
+			return JSON.stringify(layers) !== JSON.stringify(plate.render(light));
 		});
 	expect(changed.length).toBeGreaterThan(0);
 });

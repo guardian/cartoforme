@@ -3,7 +3,7 @@ import {
 	type LayerSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, test } from 'vitest';
-import * as pm from '../src/protomaps/marks';
+import * as pm from '../src/protomaps/plates';
 import { light } from '../src/theme';
 
 const validate = (layers: LayerSpecification[]) =>
@@ -17,18 +17,21 @@ const validate = (layers: LayerSpecification[]) =>
 		layers,
 	});
 
-const marks = Object.entries(pm);
+const plates = Object.entries(pm);
 
-describe('protomaps marks', () => {
-	test.each(marks)('%s renders valid GL on the protomaps source', (_, mark) => {
-		const layers = mark.render(light);
-		expect(validate(layers)).toEqual([]);
-		expect(
-			layers.every(
-				(layer) => 'source-layer' in layer && layer.filter !== undefined,
-			),
-		).toBe(true);
-	});
+describe('protomaps plates', () => {
+	test.each(plates)(
+		'%s renders valid GL on the protomaps source',
+		(_, plate) => {
+			const layers = plate.render(light);
+			expect(validate(layers)).toEqual([]);
+			expect(
+				layers.every(
+					(layer) => 'source-layer' in layer && layer.filter !== undefined,
+				),
+			).toBe(true);
+		},
+	);
 
 	test('a stock filter can change where it sits', () => {
 		const town = pm.labelPlaceCityMajor

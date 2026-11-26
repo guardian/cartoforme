@@ -32,6 +32,6 @@ const country = design({ visibility, lines }, ({ tools, theme }) => [
 
 export const boundaryCountry = country;
 
-export const boundaryDisputed = country.style(() => ({
+export const boundaryDisputed = country.redesign(() => ({
 	paint: { 'line-dasharray': zoom({ 0: [4, 4], 12: [6, 6] }, 'step') },
 }));

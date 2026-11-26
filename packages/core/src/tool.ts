@@ -47,7 +47,7 @@ export type Tool<M> = {
  * one time for each layer that it can change. It returns `methods` as they are.
  */
 // The type keeps only the arguments of each method. With the exact GL that each method returns, the
-// types of marks and groups become too large for a declaration file.
+// types of plates and groups become too large for a declaration file.
 export function tool<M extends Methods>(methods: M): Tool<M> {
 	// Each method of `M` returns a `Modify`, and `Tool` only keeps the arguments.
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion

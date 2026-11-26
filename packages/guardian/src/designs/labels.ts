@@ -251,6 +251,6 @@ const country = (base: number) =>
 
 export const labelPlaceCountryMinor = country(1.6);
 
-export const labelPlaceCountryMajor = country(1.2).style(() => ({
+export const labelPlaceCountryMajor = country(1.2).redesign(() => ({
 	layout: { 'text-allow-overlap': true },
 }));
