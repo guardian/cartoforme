@@ -1,10 +1,7 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import {
-	isRedesignable,
-	type AnyEdit,
-	type Plate,
-	type RedesignEdit,
-} from './design';
+import type { RedesignEdit } from './design/design';
+import type { AnyEdit } from './design/look';
+import { isRedesignable, type Plate } from './plate/plate';
 import {
 	drawKey,
 	drawOf,

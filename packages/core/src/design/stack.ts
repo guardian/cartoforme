@@ -1,5 +1,5 @@
-import type { LayerGL, LayerPart, LayerType } from './layer';
-import type { Theme } from './theme';
+import type { LayerGL, LayerPart, LayerType } from '../gl/layer';
+import type { Theme } from '../theme';
 import type { Change, LayerView } from './tool';
 
 /**

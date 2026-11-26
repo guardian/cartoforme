@@ -1,8 +1,14 @@
-export { type Filter, type Vocabulary } from './filter';
-export { layer, type LayerGL, type LayerPart, type LayerType } from './layer';
+export { type Filter, type Vocabulary } from './plate/filter';
+export {
+	layer,
+	type LayerGL,
+	type LayerPart,
+	type LayerType,
+} from './gl/layer';
 export { type Renderable, type Rendered } from './renderable';
 export { group, type Group, type Post } from './group';
-export { design, type Design, type Plate, type RedesignEdit } from './design';
+export { design, type Design, type RedesignEdit } from './design/design';
+export { type Plate } from './plate/plate';
 export {
 	maplibre,
 	type MapLike,
@@ -10,9 +16,9 @@ export {
 	type MountOptions,
 	type SourceChanges,
 	type StyleOptions,
-} from './maplibre';
-export { tool, type LayerView, type Modify, type Tool } from './tool';
-export { source, type SourceLayer } from './source';
+} from './formes/maplibre';
+export { tool, type LayerView, type Modify, type Tool } from './design/tool';
+export { source, type SourceLayer } from './plate/source';
 export {
 	theme,
 	isRawColor,
@@ -26,4 +32,4 @@ export {
 	type Theme,
 	type ThemeChanges,
 } from './theme';
-export { mapOutputs, zoom, type Value } from './zoom';
+export { mapOutputs, zoom, type Value } from './gl/zoom';

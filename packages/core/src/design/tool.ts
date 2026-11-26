@@ -1,5 +1,5 @@
-import type { LayerGL, LayerPart, LayerType } from './layer';
-import type { Theme } from './theme';
+import type { LayerGL, LayerPart, LayerType } from '../gl/layer';
+import type { Theme } from '../theme';
 
 /**
  * A change to one layer: GL to put on top, a method with its arguments, a list of these, or nothing.

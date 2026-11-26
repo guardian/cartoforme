@@ -11,8 +11,8 @@ import {
 	unique,
 	type Renderable,
 	type Rendered,
-} from './renderable';
-import type { Theme } from './theme';
+} from '../renderable';
+import type { Theme } from '../theme';
 
 /**
  * Changes to sources, by name. A change keeps the values that it does not give.

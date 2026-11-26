@@ -1,6 +1,6 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { drawKey, type Renderable, type Rendered } from './renderable';
-import type { Theme } from './theme';
+import { drawKey, type Renderable, type Rendered } from '../renderable';
+import type { Theme } from '../theme';
 export type LayerType = LayerSpecification['type'];
 
 /**
