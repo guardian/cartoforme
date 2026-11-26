@@ -6,7 +6,7 @@ export {
 	type LayerType,
 } from './gl/layer';
 export { type Renderable, type Rendered } from './renderable';
-export { group, type Group, type Post } from './group';
+export { group, type Group, type Finish } from './group';
 export { design, type Design, type RedesignEdit } from './design/design';
 export { type Plate } from './plate/plate';
 export {

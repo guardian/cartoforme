@@ -1,12 +1,8 @@
-import { type Post, group } from 'cartoforme-core';
+import { group } from 'cartoforme-core';
 import { background } from '../designs';
 import * as p from './plates';
 
 // A road casing must not draw over the fill of an earlier road, or the roads do not join at junctions.
-const casingsFirst: Post = (layers) => [
-	...layers.filter((layer) => layer.name === 'casing'),
-	...layers.filter((layer) => layer.name !== 'casing'),
-];
 
 const land = group({
 	residential: p.landResidential,
@@ -43,7 +39,12 @@ const roads = group({
 			ramp: p.roadMotorwayRamp,
 			motorway: p.roadMotorway,
 		},
-		{ post: casingsFirst },
+		{
+			finish: (layers) => [
+				...layers.filter((layer) => layer.name === 'casing'),
+				...layers.filter((layer) => layer.name !== 'casing'),
+			],
+		},
 	),
 	rail: group({ transit: p.railTransit, rail: p.rail }),
 	bridgeWaterway: p.bridgeWaterway,

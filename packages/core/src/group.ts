@@ -23,7 +23,7 @@ export type Children = Readonly<Record<string, Renderable>>;
 /**
  * Changes the rendered layers of a group. It runs after the edits, and sees only the layers of its group.
  */
-export type Post = (layers: Rendered[], theme: Theme) => Rendered[];
+export type Finish = (layers: Rendered[], theme: Theme) => Rendered[];
 
 export interface GroupOptions {
 	/**
@@ -31,7 +31,7 @@ export interface GroupOptions {
 	 */
 	readonly theme?: ThemeChanges;
 
-	readonly post?: Post;
+	readonly finish?: Finish;
 }
 
 /**
@@ -105,7 +105,7 @@ export class Group<T> implements Renderable {
 	}
 
 	/**
-	 * Keeps only the children at these paths. The groups around them stay, with their themes and `post` functions.
+	 * Keeps only the children at these paths. The groups around them stay, with their themes and `finish` functions.
 	 */
 	pick(...paths: [Paths<T>, ...Paths<T>[]]): Group<T> {
 		return new Group(pick(this[stateKey], paths));
@@ -138,10 +138,10 @@ export class Group<T> implements Renderable {
 	}
 
 	/**
-	 * Adds a function that changes the rendered layers. It runs after the `post` functions that the group has.
+	 * Adds a function that changes the rendered layers. It runs after the `finish` functions that the group has.
 	 */
-	post(fn: Post): Group<T> {
-		return this.#with({ posts: [...this[stateKey].posts, fn] });
+	finish(fn: Finish): Group<T> {
+		return this.#with({ finishes: [...this[stateKey].finishes, fn] });
 	}
 
 	/**
@@ -165,7 +165,7 @@ type Entry = readonly [string, Renderable];
 interface State {
 	readonly children: readonly Entry[];
 	readonly themes: readonly ThemeChanges[];
-	readonly posts: readonly Post[];
+	readonly finishes: readonly Finish[];
 }
 
 const isGroup = (item: Renderable): item is Group<Children> =>
@@ -187,7 +187,7 @@ export function group<C extends Children>(
 	return new Group({
 		children: Object.entries(children),
 		themes: options.theme === undefined ? [] : [options.theme],
-		posts: options.post === undefined ? [] : [options.post],
+		finishes: options.finish === undefined ? [] : [options.finish],
 	});
 }
 
@@ -201,7 +201,7 @@ function draw(state: State, theme: Theme): Rendered[] {
 		})),
 	);
 
-	return state.posts.reduce((result, post) => post(result, own), layers);
+	return state.finishes.reduce((result, finish) => finish(result, own), layers);
 }
 
 const redesigned = (child: Renderable, fn: AnyEdit): Renderable =>

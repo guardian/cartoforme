@@ -15,7 +15,7 @@ export interface Renderable {
 }
 
 /**
- * One GL layer, as a `post` function of a group sees it.
+ * One GL layer, as a `finish` function of a group sees it.
  */
 export interface Rendered {
 	readonly gl: LayerSpecification;
