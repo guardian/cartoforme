@@ -1,16 +1,26 @@
-/** The token names that the designs of a system can use. */
-export interface Contract {
-	/** The colour roles. */
-	readonly colors: object;
-	/** The font families, each with the names of its weights. */
-	readonly faces: object;
-	/** The text sizes. */
-	readonly sizes: object;
-	/** Settings that the designs and tools of the system read. */
-	readonly options: object;
-}
+import { designFor, type DesignFactory } from './design';
+import { groupFor, type GroupFactory } from './group';
+import { layerFor, type LayerFactory } from './layer';
+import { tool, type ToolFactory } from './tool';
 
 export type Palette = Readonly<Record<string, `#${string}`>>;
+
+export interface FaceSpec {
+	readonly letterSpacing: number;
+	/** The font of each weight. `regular` is the default weight. */
+	readonly weights: Readonly<Record<string, string>> & {
+		readonly regular: string;
+	};
+}
+
+/** The values of the tokens. The types of a theme come from these values. */
+export interface Spec {
+	readonly palette: Palette;
+	readonly colors: Readonly<Record<string, string>>;
+	readonly faces: Readonly<Record<string, FaceSpec>>;
+	readonly sizes: Readonly<Record<string, number>>;
+	readonly options: object;
+}
 
 type Keys<T> = keyof T & string;
 
@@ -21,150 +31,103 @@ type Keys<T> = keyof T & string;
 export const isRawColor = (value: string): boolean =>
 	value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl');
 
-export type ColorKey<C extends Contract> = Keys<C['colors']>;
-export type SizeKey<C extends Contract> = Keys<C['sizes']>;
+export type ColorKey<S extends Spec> = Keys<S['colors']>;
+export type SizeKey<S extends Spec> = Keys<S['sizes']>;
 /** A family, then an optional weight: `'sans.bold'`. The weight is `regular` by default. */
-export type FaceKey<C extends Contract> = {
-	[F in Keys<C['faces']>]: F | `${F}.${C['faces'][F] & string}`;
-}[Keys<C['faces']>];
-
-export interface Face<W extends string = string> {
-	readonly letterSpacing: number;
-	/** The font of each weight. */
-	readonly weights: Readonly<Record<W | 'regular', string>>;
-}
-
-/** The values of the tokens of a contract. */
-export interface ThemeSpec<C extends Contract> {
-	readonly palette: Palette;
-	readonly colors: { readonly [R in keyof C['colors']]: string };
-	readonly faces: {
-		readonly [F in keyof C['faces']]: Face<C['faces'][F] & string>;
-	};
-	readonly sizes: { readonly [S in keyof C['sizes']]: number };
-	readonly options: C['options'];
-}
-
-type Changes<T> = { readonly [K in keyof T]?: Partial<T[K]> };
+export type FaceKey<S extends Spec> = {
+	[F in Keys<S['faces']>]: F | `${F}.${Keys<S['faces'][F]['weights']>}`;
+}[Keys<S['faces']>];
 
 /** Changes to the values of a theme. A face can change one weight and keep the others. */
-export type ThemeChanges<C extends Contract> = Omit<
-	Changes<ThemeSpec<C>>,
-	'faces'
-> & {
+export interface ThemeChanges<S extends Spec> {
+	readonly palette?: Palette;
+	readonly colors?: { readonly [K in keyof S['colors']]?: string };
 	readonly faces?: {
-		readonly [F in keyof C['faces']]?: {
+		readonly [F in keyof S['faces']]?: {
 			readonly letterSpacing?: number;
-			readonly weights?: Partial<Face<C['faces'][F] & string>['weights']>;
+			readonly weights?: Partial<S['faces'][F]['weights']>;
 		};
 	};
-};
+	readonly sizes?: { readonly [K in keyof S['sizes']]?: number };
+	readonly options?: Partial<S['options']>;
+}
 
 export interface FaceFont {
 	readonly font: string;
 	readonly letterSpacing: number;
 }
 
-// The key-taking members are properties, not methods. Thus a theme with more tokens can stand in for a theme with fewer.
-/** The token values of a contract. */
-export interface Theme<C extends Contract> {
-	/** The values that made this theme. Use them to make a related theme. */
-	readonly spec: ThemeSpec<C>;
-	readonly options: Readonly<C['options']>;
-	/** The colour of a role, as a hex or `rgba()` string. */
-	readonly color: (key: ColorKey<C>) => string;
-	/** The font and the letter spacing of a face. */
-	readonly face: (key: FaceKey<C>) => FaceFont;
-	/** A text size in px. */
-	readonly size: (key: SizeKey<C>) => number;
-	/** A new theme with some values changed. A colour can use a palette key that the same changes add. */
-	extend(changes: ThemeChanges<C>): Theme<C>;
-}
-
 /**
- * Binds a contract. The factories that it gives are typed by the contract.
+ * The tokens of a map, and the factories of everything that reads them. Make the root theme first.
+ * Make each other theme with `extend`, so that it has the same tokens.
  */
-export function system<C extends Contract>() {
-	return {
-		/** Makes a theme. It must give a value to each token of the contract. */
-		// The code of `make` reads the values by name. TypeScript cannot follow the types of the contract into it.
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		theme: make as unknown as (spec: ThemeSpec<C>) => Theme<C>,
-	};
-}
+export class Theme<S extends Spec> {
+	/** The values that made this theme. */
+	readonly spec: S;
+	readonly options: S['options'];
+	// The members are properties, not methods, so that a destructured `color` keeps its theme.
+	/** The colour of a role, as a hex or `rgba()` string. */
+	readonly color: (key: ColorKey<S>) => string;
+	/** The font and the letter spacing of a face. */
+	readonly face: (key: FaceKey<S>) => FaceFont;
+	/** A text size in px. */
+	readonly size: (key: SizeKey<S>) => number;
 
-type Table<V> = Readonly<Record<string, V | undefined>>;
+	readonly design: DesignFactory<S>;
+	readonly group: GroupFactory<S>;
+	readonly tool: ToolFactory<S> = tool;
+	readonly layer: LayerFactory<S>;
 
-interface LooseFace {
-	letterSpacing: number;
-	weights: Table<string>;
-}
+	constructor(spec: S) {
+		this.spec = spec;
+		this.options = spec.options;
 
-interface Loose {
-	readonly palette: Table<string>;
-	readonly colors: Table<string>;
-	readonly faces: Table<LooseFace>;
-	readonly sizes: Table<number>;
-	readonly options: object;
-}
-
-interface LooseChanges {
-	readonly palette?: Table<string>;
-	readonly colors?: Table<string>;
-	readonly faces?: Table<Partial<LooseFace>>;
-	readonly sizes?: Table<number>;
-	readonly options?: object;
-}
-
-interface LooseTheme {
-	readonly spec: Loose;
-	readonly options: object;
-	color(key: string): string;
-	face(key: string): FaceFont;
-	size(key: string): number;
-	extend(changes: LooseChanges): LooseTheme;
-}
-
-function make(spec: Loose): LooseTheme {
-	const colors = new Map<string, string>();
-	for (const [role, input] of Object.entries(spec.colors)) {
-		if (input !== undefined) {
+		const colors = new Map<string, string>();
+		for (const [role, input] of Object.entries(spec.colors)) {
 			colors.set(role, resolve(input, spec.palette, role));
 		}
-	}
+		const faces: Readonly<Record<string, FaceSpec | undefined>> = spec.faces;
+		const sizes: Readonly<Record<string, number | undefined>> = spec.sizes;
 
-	return {
-		spec,
-		options: spec.options,
-		color: (key) => {
+		this.color = (key) => {
 			const color = colors.get(key);
 			if (color === undefined) {
 				throw new Error(`The theme has no colour "${key}".`);
 			}
 			return color;
-		},
-		face: (key) => {
+		};
+		this.face = (key) => {
 			const [family = '', weight = 'regular'] = key.split('.');
-			const face = spec.faces[family];
+			const face = faces[family];
 			const font = face?.weights[weight];
 			if (face === undefined || font === undefined) {
 				throw new Error(`The theme has no face "${key}".`);
 			}
 			return { font, letterSpacing: face.letterSpacing };
-		},
-		size: (key) => {
-			const size = spec.sizes[key];
+		};
+		this.size = (key) => {
+			const size = sizes[key];
 			if (size === undefined) {
 				throw new Error(`The theme has no size "${key}".`);
 			}
 			return size;
-		},
-		extend: (changes) => make(merge(spec, changes)),
-	};
+		};
+		this.design = designFor(this);
+		this.group = groupFor(this);
+		this.layer = layerFor(this);
+	}
+
+	/** A new theme with some values changed. A colour can use a palette key that the same changes add. */
+	extend(changes: ThemeChanges<S>): Theme<S> {
+		return new Theme(merge(this.spec, changes));
+	}
 }
 
-function merge(spec: Loose, changes: LooseChanges): Loose {
-	const faces = { ...spec.faces };
+/** Makes the root theme. It must give a value to each token. */
+export const theme = <S extends Spec>(spec: S): Theme<S> => new Theme(spec);
+
+function merge<S extends Spec>(spec: S, changes: ThemeChanges<S>): S {
+	const faces: Record<string, FaceSpec> = { ...spec.faces };
 	for (const [family, change] of Object.entries(changes.faces ?? {})) {
 		const face = faces[family];
 		if (face !== undefined && change !== undefined) {
@@ -174,16 +137,22 @@ function merge(spec: Loose, changes: LooseChanges): Loose {
 			};
 		}
 	}
+	// `changes` can only change values, so the result has the keys of `spec`.
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return {
 		palette: { ...spec.palette, ...changes.palette },
 		colors: { ...spec.colors, ...changes.colors },
 		faces,
 		sizes: { ...spec.sizes, ...changes.sizes },
 		options: { ...spec.options, ...changes.options },
-	};
+	} as unknown as S;
 }
 
-function resolve(input: string, palette: Table<string>, role: string): string {
+function resolve(
+	input: string,
+	palette: Readonly<Record<string, string | undefined>>,
+	role: string,
+): string {
 	if (isRawColor(input)) {
 		return input;
 	}

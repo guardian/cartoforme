@@ -1,6 +1,7 @@
-import { mapOutputs, tool, type Value } from '../core';
-import type { FaceKey as Faces, SizeKey as Sizes } from '../core';
-import type { Guardian } from '../themes';
+import { mapOutputs, type Value } from '../../../src/core';
+import type { FaceKey as Faces, SizeKey as Sizes } from '../../../src/core';
+import { tool } from '../theme';
+import type { Guardian } from '../theme';
 import { colorOf, type Color } from './color';
 
 type FaceKey = Faces<Guardian>;

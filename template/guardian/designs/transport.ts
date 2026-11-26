@@ -1,5 +1,6 @@
-import { design, zoom, type Value } from '../core';
-import type { GuardianTheme as Theme } from '../themes';
+import { zoom, type Value } from '../../../src/core';
+import { design } from '../theme';
+import type { GuardianTheme as Theme } from '../theme';
 import { lines, roads, tunnels, visibility } from '../tools';
 
 const round = lines.joins('round');

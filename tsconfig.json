@@ -6,5 +6,5 @@
 		"types": ["geojson"],
 		"verbatimModuleSyntax": true
 	},
-	"include": ["src", "test"]
+	"include": ["src", "test", "template"]
 }

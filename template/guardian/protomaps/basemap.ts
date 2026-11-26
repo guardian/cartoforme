@@ -1,9 +1,10 @@
-import { group, type Post } from '../core';
+import { type Post } from '../../../src/core';
 import { background } from '../designs';
+import { group, type Guardian } from '../theme';
 import * as m from './marks';
 
 // A road casing must not draw over the fill of an earlier road, or the roads do not join at junctions.
-const casingsFirst: Post = (layers) => [
+const casingsFirst: Post<Guardian> = (layers) => [
 	...layers.filter((layer) => layer.name === 'casing'),
 	...layers.filter((layer) => layer.name !== 'casing'),
 ];

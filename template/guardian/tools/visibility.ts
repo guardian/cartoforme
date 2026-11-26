@@ -1,11 +1,11 @@
 import { latest } from '@maplibre/maplibre-gl-style-spec';
 import {
 	mapOutputs,
-	tool,
 	type LayerGL,
 	type LayerType,
 	type Value,
-} from '../core';
+} from '../../../src/core';
+import { tool } from '../theme';
 
 export const visibility = tool({
 	/**

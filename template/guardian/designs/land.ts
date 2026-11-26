@@ -1,5 +1,6 @@
-import { design, layer, zoom, type ColorKey } from '../core';
-import type { Guardian } from '../themes';
+import { zoom, type ColorKey } from '../../../src/core';
+import { design, layer } from '../theme';
+import type { Guardian } from '../theme';
 import { fills, visibility } from '../tools';
 
 const clear = 'rgba(0, 0, 0, 0)';

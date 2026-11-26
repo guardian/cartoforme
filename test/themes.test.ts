@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { guardian, light } from '../src/themes';
+import { theme } from '../src/core';
+import { light } from '../template/guardian/theme';
 
 test('a colour role gives its palette colour, with the opacity after the slash', () => {
 	expect(light.color('land.fill')).toBe('#f8f8f8');
@@ -7,13 +8,13 @@ test('a colour role gives its palette colour, with the opacity after the slash',
 });
 
 test('extend changes a copy, and can use the palette keys that it adds', () => {
-	const theme = light.extend({
+	const dark = light.extend({
 		palette: { 'brand.500': '#c70000' },
 		colors: { 'land.fill': 'brand.500' },
 		faces: { sans: { letterSpacing: 0 } },
 	});
-	expect(theme.color('land.fill')).toBe('#c70000');
-	expect(theme.face('sans.bold')).toEqual({
+	expect(dark.color('land.fill')).toBe('#c70000');
+	expect(dark.face('sans.bold')).toEqual({
 		font: 'Gdn Text Sans TS3Bold',
 		letterSpacing: 0,
 	});
@@ -22,7 +23,7 @@ test('extend changes a copy, and can use the palette keys that it adds', () => {
 
 test('a theme checks its colours when it is made', () => {
 	expect(() =>
-		guardian.theme({
+		theme({
 			...light.spec,
 			colors: { ...light.spec.colors, halo: 'gray.999' },
 		}),

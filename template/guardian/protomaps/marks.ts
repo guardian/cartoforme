@@ -1,7 +1,7 @@
 import type { ExpressionFilterSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { type Filter, type Vocabulary } from '../core';
+import { type Filter, type Vocabulary } from '../../../src/core';
+import { protomaps } from '../../../src/protomaps';
 import * as designs from '../designs';
-import { protomaps } from './source';
 
 const oceanKinds = ['ocean', 'sea', 'bay', 'strait', 'fjord'] as const;
 const waterwayKinds = ['river', 'stream', 'canal', 'ditch', 'drain'] as const;

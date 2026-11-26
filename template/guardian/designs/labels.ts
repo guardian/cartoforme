@@ -1,5 +1,6 @@
-import { design, zoom, type ColorKey, type LayerPart } from '../core';
-import type { Guardian, GuardianTheme as Theme } from '../themes';
+import { zoom, type ColorKey, type LayerPart } from '../../../src/core';
+import { design } from '../theme';
+import type { Guardian, GuardianTheme as Theme } from '../theme';
 import { label, markers, visibility } from '../tools';
 
 // Settings that all place labels share.

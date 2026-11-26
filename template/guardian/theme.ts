@@ -1,6 +1,18 @@
-import { guardian } from './contract';
+import type { SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { theme } from '../../src/core';
 
-export const light = guardian.theme({
+export interface Options {
+	/** The text of every label. */
+	textField: NonNullable<
+		NonNullable<SymbolLayerSpecification['layout']>['text-field']
+	>;
+	/** When `false`, each ramp of `visibility.opacity` becomes its highest value. */
+	fade: boolean;
+}
+
+const options: Options = { textField: ['get', 'name'], fade: true };
+
+export const light = theme({
 	// Steps measure darkness: (1 - HSL lightness) × 1000, rounded to the nearest 10.
 	palette: {
 		white: '#ffffff',
@@ -94,5 +106,11 @@ export const light = guardian.theme({
 		},
 	},
 	sizes: { sm: 12, md: 14, lg: 16, xl: 18 },
-	options: { textField: ['get', 'name'], fade: true },
+	options,
 });
+
+export type GuardianTheme = typeof light;
+/** The values of the tokens. */
+export type Guardian = typeof light.spec;
+
+export const { design, group, tool, layer } = light;

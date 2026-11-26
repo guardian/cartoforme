@@ -1,4 +1,5 @@
-import { tool, type Value } from '../core';
+import { type Value } from '../../../src/core';
+import { tool } from '../theme';
 
 // The methods know the outline by its layer name: `outline`.
 export const outline = tool({

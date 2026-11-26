@@ -1,10 +1,10 @@
 import {
 	mapOutputs,
-	tool,
 	type LayerGL,
 	type LayerPart,
 	type Value,
-} from '../core';
+} from '../../../src/core';
+import { tool } from '../theme';
 
 export const markers = tool({
 	/** The name of an icon in the sprite, or `null` for no icon. Without an icon, the text is centred. */

@@ -1,17 +1,17 @@
 export { type Filter, type Vocabulary } from './filter';
-export { layer, type LayerGL, type LayerPart, type LayerType } from './layer';
+export { type LayerGL, type LayerPart, type LayerType } from './layer';
 export { type Renderable, type Rendered } from './renderable';
-export { group, type Group, type Post } from './group';
-export { design, type Design, type Mark, type StyleEdit } from './design';
-export { tool, type Modify } from './tool';
+export { type Group, type Post } from './group';
+export { type Design, type Mark, type StyleEdit } from './design';
+export { type Modify } from './tool';
 export { source, type SourceLayer } from './source';
 export {
-	system,
+	theme,
 	isRawColor,
 	type ColorKey,
-	type Contract,
 	type FaceKey,
 	type SizeKey,
+	type Spec,
 	type Theme,
 	type ThemeChanges,
 } from './theme';

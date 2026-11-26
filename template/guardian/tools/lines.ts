@@ -1,4 +1,5 @@
-import { tool, type Value } from '../core';
+import { type Value } from '../../../src/core';
+import { tool } from '../theme';
 import { colorOf, type Color } from './color';
 
 export type Join = 'round' | 'miter';

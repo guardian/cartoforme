@@ -1,5 +1,10 @@
-import { isRawColor, mapOutputs, type ColorKey, type Value } from '../core';
-import type { Guardian, GuardianTheme as Theme } from '../themes';
+import {
+	isRawColor,
+	mapOutputs,
+	type ColorKey,
+	type Value,
+} from '../../../src/core';
+import type { Guardian, GuardianTheme as Theme } from '../theme';
 
 /** A colour role, or a colour that is the same in all themes. */
 export type Color =

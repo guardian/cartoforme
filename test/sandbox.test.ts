@@ -1,4 +1,4 @@
-import { light } from '../src/themes';
+import { light } from '../template/guardian/theme';
 
 // TODO:
 
