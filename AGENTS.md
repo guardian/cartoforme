@@ -64,7 +64,19 @@ feature's look is kept separate from the data it draws.
 - **design**: a look with no data.
 - **plate**: a design bound to a source.
 - **group**: a nestable collection of plates, raw layers and other groups.
-- **forme**: the planned top tier: the root group, ready for consumers. It is not built yet.
+- **forme**: the top tier. It is not a class: it is a format module, such as `maplibre`, that turns
+  a plate or a group into something a map tool can use. `style` makes a document and `mount` adds
+  layers to a live map. After that, consumers change the map with the map tool's own API.
+  `maplibre` is built in. Other formats are separate modules with the same shape.
+- **resources**: plates carry their source definitions. The theme gives the glyphs and sprite URLs.
+  A format adds only what the rendered layers use.
+
+## Bundle size
+
+Do not import runtime values from `@maplibre/maplibre-gl-style-spec` in library code. Its
+`expression` and `latest` exports bring in the expression engine or the full reference (tens of kB).
+Copy the small parts that are needed, as `expressions.ts` and `opacityKeys` do. A test compares each
+copy with the reference.
 
 ## Repository
 

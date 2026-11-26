@@ -12,6 +12,22 @@ export interface FaceSpec {
 }
 
 /**
+ * The URLs that give the fonts and the icons of the layers. A format adds them to its output
+ * when a layer uses them.
+ */
+export interface Resources {
+	/**
+	 * The GL glyphs URL, with `{fontstack}` and `{range}`.
+	 */
+	readonly glyphs?: string;
+
+	/**
+	 * The URL of each sprite, by id. In GL, an icon of a sprite is `id:name`, such as `'guardian:circle-12'`.
+	 */
+	readonly sprites?: Readonly<Record<string, string>>;
+}
+
+/**
  * What the values of the tokens must satisfy. Write the values with `satisfies SpecShape`.
  */
 export interface SpecShape {
@@ -20,6 +36,7 @@ export interface SpecShape {
 	readonly faces: Readonly<Record<string, FaceSpec>>;
 	readonly sizes: Readonly<Record<string, number>>;
 	readonly options: object;
+	readonly resources?: Resources;
 }
 
 /**
@@ -65,6 +82,11 @@ export interface ThemeChanges {
 	};
 	readonly sizes?: { readonly [K in keyof Spec['sizes']]?: number };
 	readonly options?: Partial<Spec['options']>;
+
+	/**
+	 * Changes to the URLs. A sprite changes by its id, and the other sprites stay.
+	 */
+	readonly resources?: Resources;
 }
 
 export interface FaceFont {
@@ -82,6 +104,8 @@ export class Theme {
 	readonly spec: Spec;
 
 	readonly options: Spec['options'];
+
+	readonly resources: Resources;
 
 	// The members are properties, not methods, so that a destructured `color` keeps its theme...
 
@@ -103,6 +127,7 @@ export class Theme {
 	constructor(spec: Spec) {
 		this.spec = spec;
 		this.options = spec.options;
+		this.resources = spec.resources ?? {};
 
 		const colors = new Map<string, string>();
 
@@ -183,6 +208,10 @@ function merge(spec: Spec, changes: ThemeChanges): Spec {
 		faces,
 		sizes: { ...spec.sizes, ...changes.sizes },
 		options: { ...spec.options, ...changes.options },
+		resources: {
+			glyphs: changes.resources?.glyphs ?? spec.resources?.glyphs,
+			sprites: { ...spec.resources?.sprites, ...changes.resources?.sprites },
+		},
 	} as unknown as Spec;
 }
 

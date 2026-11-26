@@ -1,4 +1,3 @@
-import { latest } from '@maplibre/maplibre-gl-style-spec';
 import {
 	type LayerGL,
 	type LayerType,
@@ -31,20 +30,23 @@ export const visibility = tool({
 });
 
 const each = (type: LayerType, fn: (key: string) => unknown) =>
-	Object.fromEntries(opacityKeys(type).map((key) => [key, fn(key)]));
+	Object.fromEntries(opacityKeys[type].map((key) => [key, fn(key)]));
 
-// The sections of the reference that this file reads are records of properties.
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-const reference = latest as unknown as Readonly<
-	Record<string, Readonly<Record<string, unknown>> | undefined>
->;
-
+// The opacity paint properties of each layer type, from the reference of the style spec.
+// The reference is large, so this list is used. A test makes sure that it stays the same as the reference.
 // `fill-layer-opacity` and `line-layer-opacity` multiply the other opacities, so they are not used.
-function opacityKeys(type: LayerType): string[] {
-	return Object.keys(reference[`paint_${type}`] ?? {}).filter(
-		(key) => key.endsWith('-opacity') && !key.endsWith('-layer-opacity'),
-	);
-}
+export const opacityKeys: Readonly<Record<LayerType, readonly string[]>> = {
+	fill: ['fill-opacity'],
+	line: ['line-opacity'],
+	symbol: ['icon-opacity', 'text-opacity'],
+	circle: ['circle-opacity', 'circle-stroke-opacity'],
+	heatmap: ['heatmap-opacity'],
+	'fill-extrusion': ['fill-extrusion-opacity'],
+	raster: ['raster-opacity'],
+	hillshade: [],
+	'color-relief': ['color-relief-opacity'],
+	background: ['background-opacity'],
+};
 
 const scale = (value: unknown, factor: number) =>
 	mapOutputs<number, number>(value as Value<number>, (v) =>

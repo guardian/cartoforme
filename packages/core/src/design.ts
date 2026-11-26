@@ -2,10 +2,11 @@ import type {
 	ExpressionFilterSpecification,
 	FilterSpecification,
 	LayerSpecification,
+	SourceSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
 import { filterOf, type Filter, type Vocabulary } from './filter';
 import { compile, type LayerGL, type LayerType } from './layer';
-import { drawKey, type Renderable, type Rendered } from './renderable';
+import { drawKey, stamp, type Renderable, type Rendered } from './renderable';
 import { vocabularyOf, type SourceLayer } from './source';
 import { Stack } from './stack';
 import type { Theme } from './theme';
@@ -162,7 +163,7 @@ export class Plate<
 	 * Makes the GL layers in a theme. The plate must have an `id`.
 	 */
 	render(theme: Theme): LayerSpecification[] {
-		return draw(this.#bound, theme).map(({ gl }) => gl);
+		return draw(this.#bound, theme).map(stamp);
 	}
 
 	[drawKey](theme: Theme): Rendered[] {
@@ -206,6 +207,7 @@ type Op = { redesign: AnyEdit } | { pick: readonly string[] };
 interface Data {
 	source: string;
 	'source-layer'?: string;
+	definition?: SourceSpecification;
 }
 
 interface Look {
@@ -246,7 +248,11 @@ function bindSource<M, L extends string>(
 		return new Plate({ ...look, data, filter: undefined }, {});
 	}
 
-	const data = { source: layer.source, 'source-layer': layer['source-layer'] };
+	const data = {
+		source: layer.source,
+		'source-layer': layer['source-layer'],
+		definition: layer.definition,
+	};
 	return new Plate({ ...look, data, filter: undefined }, vocabularyOf(layer));
 }
 
@@ -293,6 +299,8 @@ function draw(bound: Bound, theme: Theme): Rendered[] {
 		gl: compile(bind(stack.gl, stack.name, id, bound)),
 		name: stack.name,
 		path: '',
+		theme,
+		source: bound.data.definition,
 	}));
 }
 

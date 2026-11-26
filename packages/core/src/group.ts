@@ -5,7 +5,14 @@ import {
 	type Plate,
 	type RedesignEdit,
 } from './design';
-import { drawKey, drawOf, type Renderable, type Rendered } from './renderable';
+import {
+	drawKey,
+	drawOf,
+	stamp,
+	unique,
+	type Renderable,
+	type Rendered,
+} from './renderable';
 import type { Theme, ThemeChanges } from './theme';
 
 const childrenKey: unique symbol = Symbol('children');
@@ -144,7 +151,7 @@ export class Group<T> implements Renderable {
 	 * Makes the GL layers in a theme. Each id must be unique.
 	 */
 	render(theme: Theme): LayerSpecification[] {
-		return unique(draw(this[stateKey], theme).map(({ gl }) => gl));
+		return unique(draw(this[stateKey], theme)).map(stamp);
 	}
 
 	[drawKey](theme: Theme): Rendered[] {
@@ -198,19 +205,6 @@ function draw(state: State, theme: Theme): Rendered[] {
 	);
 
 	return state.posts.reduce((result, post) => post(result, own), layers);
-}
-
-function unique(layers: LayerSpecification[]): LayerSpecification[] {
-	const ids = new Set<string>();
-
-	for (const { id } of layers) {
-		if (ids.has(id)) {
-			throw new Error(`More than one layer has the id "${id}".`);
-		}
-		ids.add(id);
-	}
-
-	return layers;
 }
 
 const redesigned = (child: Renderable, fn: AnyEdit): Renderable =>

@@ -1,10 +1,8 @@
-import {
-	expression,
-	type ExpressionSpecification,
-	type InterpolationSpecification,
+import type {
+	ExpressionSpecification,
+	InterpolationSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
-
-const { isExpression } = expression;
+import { isExpression } from './expressions';
 
 /**
  * `'step'`, `'linear'`, or the base of an exponential curve.

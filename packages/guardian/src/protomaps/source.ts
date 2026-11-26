@@ -21,13 +21,21 @@ const minZoomGte = (zoom: number) => (f: Filter) =>
 /**
  * The layers of a Protomaps tileset, with the filter methods of each.
  */
-export const protomaps = source('protomaps', {
-	boundaries: { line, kind },
-	buildings: { polygon, kind },
-	earth: { polygon },
-	landcover: { polygon, kind },
-	landuse: { polygon, kind },
-	places: { point, kind, kindDetail, minZoomLte, minZoomGte },
-	roads: { line, kind, kindDetail },
-	water: { point, line, polygon, kind },
-});
+export const protomaps = source(
+	'protomaps',
+	{
+		type: 'vector',
+		url: 'pmtiles://https://gdn-cdn.s3.amazonaws.com/maptiles/pmtiles/2025/20251208.pmtiles',
+		attribution: '© OpenStreetMap',
+	},
+	{
+		boundaries: { line, kind },
+		buildings: { polygon, kind },
+		earth: { polygon },
+		landcover: { polygon, kind },
+		landuse: { polygon, kind },
+		places: { point, kind, kindDetail, minZoomLte, minZoomGte },
+		roads: { line, kind, kindDetail },
+		water: { point, line, polygon, kind },
+	},
+);

@@ -116,6 +116,12 @@ const spec = {
 	sizes: { sm: 12, md: 14, lg: 16, xl: 18 },
 
 	options,
+
+	resources: {
+		glyphs:
+			'https://interactive.guim.co.uk/maptiles/fonts/{fontstack}/{range}.pbf',
+		sprites: { guardian: 'https://tiles.dwcdn.net/sprites/dwsprites' },
+	},
 } satisfies SpecShape;
 
 // The type of the tokens is the type of `spec`, not of `light`. The type of `light` depends on it.

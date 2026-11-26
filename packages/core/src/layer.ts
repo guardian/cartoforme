@@ -39,7 +39,7 @@ export function layer(
 		render: (theme: Theme) => [make(theme)],
 		// A group draws its children with its own theme.
 		[drawKey]: (theme: Theme): Rendered[] => [
-			{ gl: make(theme), name: undefined, path: '' },
+			{ gl: make(theme), name: undefined, path: '', theme },
 		],
 	};
 
