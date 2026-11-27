@@ -132,3 +132,5 @@ declare module '@guardian/cartoforme/core' {
 }
 
 export const light = theme(spec);
+
+export const themes = { light };
