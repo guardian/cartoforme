@@ -22,7 +22,9 @@
 		"./graphics": {
 			"types": "./dist/graphics.d.mts",
 			"default": "./dist/graphics.mjs"
-		}
+		},
+		"./protomaps.light.json": "./dist/protomaps.light.json",
+		"./graphics.light.json": "./dist/graphics.light.json"
 	},
 	"scripts": {
 		"build": "tsdown",
