@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Proof</title>
+	</head>
+	<body>
+		<header>
+			<div id="tabs" role="tablist">
+				<button class="tab" role="tab" data-view="single" aria-selected="false">
+					single
+				</button>
+				<button class="tab" role="tab" data-view="compare" aria-selected="true">
+					compare
+				</button>
+			</div>
+			<div id="center-controls">
+				<button id="randomise">randomise view</button>
+				<button id="inspect-toggle" data-mode="data">inspect data</button>
+				<button id="debug-toggle" data-on="false">debug</button>
+				<button id="diff-toggle" data-on="true">diff</button>
+				<span id="size-controls">
+					<label for="size-w">w</label>
+					<input
+						id="size-w"
+						type="number"
+						min="0"
+						step="1"
+						placeholder="auto"
+					/>
+					<label for="size-h">h</label>
+					<input
+						id="size-h"
+						type="number"
+						min="0"
+						step="1"
+						placeholder="auto"
+					/>
+				</span>
+			</div>
+			<div id="zoom-readout">z —</div>
+		</header>
+		<div id="maps" data-view="compare">
+			<div class="panel" data-panel="a">
+				<div class="map" id="map-a"></div>
+				<div class="feature-tooltip" data-tooltip hidden></div>
+				<div class="cursor-marker" data-cursor hidden></div>
+			</div>
+			<div class="panel" data-panel="b">
+				<div class="map" id="map-b"></div>
+				<div class="feature-tooltip" data-tooltip hidden></div>
+				<div class="cursor-marker" data-cursor hidden></div>
+			</div>
+			<div class="panel" data-panel="single">
+				<div class="map" id="map-single"></div>
+				<div class="feature-tooltip" data-tooltip hidden></div>
+				<div class="cursor-marker" data-cursor hidden></div>
+			</div>
+		</div>
+		<div id="style-controls">
+			<div class="style-overlay" data-panel="a">
+				<label for="style-a">left</label>
+				<select id="style-a"></select>
+			</div>
+			<div class="style-overlay" data-panel="b">
+				<label for="style-b">right</label>
+				<select id="style-b"></select>
+			</div>
+			<div class="style-overlay" data-panel="single">
+				<label for="style-single">style</label>
+				<select id="style-single"></select>
+			</div>
+		</div>
+		<div id="diff-panel">
+			<div class="title">
+				<span>pixel diff overlay</span>
+				<span id="diff-stat">
+					<span class="swatch" id="diff-swatch"></span>
+					<span id="diff-match">no comparison yet</span>
+				</span>
+			</div>
+			<canvas id="diff-canvas"></canvas>
+		</div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
+</html>

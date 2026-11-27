@@ -1,0 +1,14 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"types": ["geojson", "node", "vite/client"],
+		"paths": {
+			"@guardian/cartoforme": ["../guardian/src/index.ts"],
+			"@guardian/cartoforme/core": ["../guardian/src/core.ts"],
+			"@guardian/cartoforme/graphics": ["../guardian/src/graphics/index.ts"],
+			"@guardian/cartoforme/protomaps": ["../guardian/src/protomaps/index.ts"]
+		}
+	},
+	"include": ["src", "vite.config.ts", "../guardian/src/core.ts"]
+}

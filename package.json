@@ -12,7 +12,8 @@
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "oxlint",
-		"test": "npm run test --workspaces --if-present"
+		"test": "npm run test --workspaces --if-present",
+		"proof": "npm run dev -w proof"
 	},
 	"devDependencies": {
 		"@guardian/prettier": "11.0.0",
