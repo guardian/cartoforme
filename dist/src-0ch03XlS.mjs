@@ -1,151 +1,3 @@
-// ../core/src/renderable.ts
-const drawKey = Symbol("draw");
-const isDrawable = (item) => drawKey in item;
-function drawOf(item, theme) {
-	if (isDrawable(item)) return item[drawKey](theme);
-	return item.render(theme).map((gl) => ({
-		gl,
-		name: void 0,
-		path: "",
-		theme
-	}));
-}
-const pathKey = "cartoform:path";
-const nameKey = "cartoform:name";
-/**
-* The GL of a layer, with its path and its name in `metadata`.
-*/
-function stamp({ gl, name, path }) {
-	const marks = {};
-	if (path !== "") marks[pathKey] = path;
-	if (name !== void 0) marks[nameKey] = name;
-	if (Object.keys(marks).length === 0) return gl;
-	const metadata = typeof gl.metadata === "object" && gl.metadata !== null ? gl.metadata : {};
-	return {
-		...gl,
-		metadata: {
-			...metadata,
-			...marks
-		}
-	};
-}
-function unique(layers) {
-	const ids = /* @__PURE__ */ new Set();
-	for (const { gl } of layers) {
-		if (ids.has(gl.id)) throw new Error(`More than one layer has the id "${gl.id}".`);
-		ids.add(gl.id);
-	}
-	return layers;
-}
-// ../core/src/gl/layer.ts
-/**
-* Makes a raw layer: GL, or GL made from the theme of the render.
-*/
-function layer(gl) {
-	const make = (theme) => {
-		const spec = typeof gl === "function" ? gl(theme) : gl;
-		return compile({
-			...spec,
-			paint: spec.paint ?? {},
-			layout: spec.layout ?? {}
-		});
-	};
-	return {
-		render: (theme) => [make(theme)],
-		[drawKey]: (theme) => [{
-			gl: make(theme),
-			name: void 0,
-			path: "",
-			theme
-		}]
-	};
-}
-const order = [
-	"id",
-	"type",
-	"source",
-	"source-layer",
-	"filter",
-	"minzoom",
-	"maxzoom"
-];
-function compile(gl) {
-	const { type, paint, layout, metadata, ...rest } = gl;
-	const result = {};
-	for (const key of order) if (rest[key] !== void 0) result[key] = rest[key];
-	result.type = type;
-	for (const [key, value] of Object.entries(rest)) if (!order.includes(key)) result[key] = value;
-	if (Object.keys(layout).length > 0) result.layout = layout;
-	if (Object.keys(paint).length > 0) result.paint = paint;
-	if (metadata !== void 0) result.metadata = metadata;
-	return result;
-}
-// ../core/src/design/look.ts
-const withOp = (state, op) => ({
-	...state,
-	ops: [...state.ops, op]
-});
-// ../core/src/design/stack.ts
-/**
-* One layer while it is made. Each change puts its GL on top, in order.
-*/
-var Stack = class {
-	name;
-	theme;
-	kind;
-	result = {};
-	paint = {};
-	layout = {};
-	constructor(name, theme) {
-		this.name = name;
-		this.theme = theme;
-	}
-	get type() {
-		if (this.kind === void 0) throw new Error(`The layer "${this.name ?? ""}" has no \`type\`. Give it in the first GL of the layer.`);
-		return this.kind;
-	}
-	get gl() {
-		return {
-			...this.result,
-			type: this.type,
-			paint: { ...this.paint },
-			layout: { ...this.layout }
-		};
-	}
-	view() {
-		return {
-			name: this.name,
-			type: this.type,
-			theme: this.theme,
-			gl: this.gl
-		};
-	}
-	apply(change) {
-		if (change === void 0 || change === false) return;
-		if (typeof change === "function") {
-			this.apply(change(this.view()));
-			return;
-		}
-		if (isChangeList(change)) {
-			for (const item of change) this.apply(item);
-			return;
-		}
-		this.merge(change);
-	}
-	merge(gl) {
-		const { type, paint = {}, layout = {}, ...rest } = gl;
-		if (type !== void 0 && this.kind !== void 0 && type !== this.kind) throw new Error(`A change cannot make the "${this.kind}" layer "${this.name ?? ""}" a "${type}" layer.`);
-		this.kind = type ?? this.kind;
-		setAll(this.result, rest);
-		setAll(this.paint, paint);
-		setAll(this.layout, layout);
-	}
-};
-const isChangeList = (change) => Array.isArray(change);
-function setAll(target, values) {
-	for (const [key, value] of Object.entries(values)) if (value === void 0) delete target[key];
-	else target[key] = value;
-}
 const genericMethods = Object.keys({
 	value: true,
 	is: true,
@@ -310,6 +162,174 @@ function source(name, definition, layers) {
 	return Object.fromEntries(entries);
 }
 const vocabularyOf = (layer) => layer[vocabularyKey];
+// ../core/src/renderable.ts
+const drawKey = Symbol("draw");
+const isDrawable = (item) => drawKey in item;
+function drawOf(item, theme) {
+	if (isDrawable(item)) return item[drawKey](theme);
+	return item.render(theme).map((gl) => ({
+		gl,
+		name: void 0,
+		path: "",
+		theme
+	}));
+}
+const pathKey = "cartoform:path";
+const nameKey = "cartoform:name";
+/**
+* The GL of a layer, with its path and its name in `metadata`.
+*/
+function stamp({ gl, name, path }) {
+	const marks = {};
+	if (path !== "") marks[pathKey] = path;
+	if (name !== void 0) marks[nameKey] = name;
+	if (Object.keys(marks).length === 0) return gl;
+	const metadata = typeof gl.metadata === "object" && gl.metadata !== null ? gl.metadata : {};
+	return {
+		...gl,
+		metadata: {
+			...metadata,
+			...marks
+		}
+	};
+}
+function unique(layers) {
+	const ids = /* @__PURE__ */ new Set();
+	for (const { gl } of layers) {
+		if (ids.has(gl.id)) throw new Error(`More than one layer has the id "${gl.id}".`);
+		ids.add(gl.id);
+	}
+	return layers;
+}
+// ../core/src/gl/layer.ts
+/**
+* Makes a raw layer: GL, or GL made from the theme of the render. `source` can be a
+* `SourceLayer`, and `filter` can be a function of the filter of that source layer.
+*/
+function layer(gl) {
+	const make = (theme) => {
+		const { spec, definition } = resolve$1(typeof gl === "function" ? gl(theme) : gl);
+		return {
+			gl: compile({
+				...spec,
+				paint: spec.paint ?? {},
+				layout: spec.layout ?? {}
+			}),
+			name: void 0,
+			path: "",
+			theme,
+			source: definition
+		};
+	};
+	return {
+		render: (theme) => [make(theme).gl],
+		[drawKey]: (theme) => [make(theme)]
+	};
+}
+function resolve$1(input) {
+	const { source, filter, ...rest } = input;
+	const spec = { ...rest };
+	let definition;
+	let vocabulary = {};
+	if (typeof source === "object") {
+		spec.source = source.source;
+		if (source["source-layer"] !== void 0) spec["source-layer"] = source["source-layer"];
+		definition = source.definition;
+		vocabulary = vocabularyOf(source);
+	} else if (source !== void 0) spec.source = source;
+	if (typeof filter === "function") spec.filter = filter(filterOf(void 0, vocabulary)).value;
+	else if (filter !== void 0) spec.filter = filter;
+	return {
+		spec,
+		definition
+	};
+}
+const order = [
+	"id",
+	"type",
+	"source",
+	"source-layer",
+	"filter",
+	"minzoom",
+	"maxzoom"
+];
+function compile(gl) {
+	const { type, paint, layout, metadata, ...rest } = gl;
+	const result = {};
+	for (const key of order) if (rest[key] !== void 0) result[key] = rest[key];
+	result.type = type;
+	for (const [key, value] of Object.entries(rest)) if (!order.includes(key)) result[key] = value;
+	if (Object.keys(layout).length > 0) result.layout = layout;
+	if (Object.keys(paint).length > 0) result.paint = paint;
+	if (metadata !== void 0) result.metadata = metadata;
+	return result;
+}
+// ../core/src/design/look.ts
+const withOp = (state, op) => ({
+	...state,
+	ops: [...state.ops, op]
+});
+// ../core/src/design/stack.ts
+/**
+* One layer while it is made. Each change puts its GL on top, in order.
+*/
+var Stack = class {
+	name;
+	theme;
+	kind;
+	result = {};
+	paint = {};
+	layout = {};
+	constructor(name, theme) {
+		this.name = name;
+		this.theme = theme;
+	}
+	get type() {
+		if (this.kind === void 0) throw new Error(`The layer "${this.name ?? ""}" has no \`type\`. Give it in the first GL of the layer.`);
+		return this.kind;
+	}
+	get gl() {
+		return {
+			...this.result,
+			type: this.type,
+			paint: { ...this.paint },
+			layout: { ...this.layout }
+		};
+	}
+	view() {
+		return {
+			name: this.name,
+			type: this.type,
+			theme: this.theme,
+			gl: this.gl
+		};
+	}
+	apply(change) {
+		if (change === void 0 || change === false) return;
+		if (typeof change === "function") {
+			this.apply(change(this.view()));
+			return;
+		}
+		if (isChangeList(change)) {
+			for (const item of change) this.apply(item);
+			return;
+		}
+		this.merge(change);
+	}
+	merge(gl) {
+		const { type, paint = {}, layout = {}, ...rest } = gl;
+		if (type !== void 0 && this.kind !== void 0 && type !== this.kind) throw new Error(`A change cannot make the "${this.kind}" layer "${this.name ?? ""}" a "${type}" layer.`);
+		this.kind = type ?? this.kind;
+		setAll(this.result, rest);
+		setAll(this.paint, paint);
+		setAll(this.layout, layout);
+	}
+};
+const isChangeList = (change) => Array.isArray(change);
+function setAll(target, values) {
+	for (const [key, value] of Object.entries(values)) if (value === void 0) delete target[key];
+	else target[key] = value;
+}
 // ../core/src/plate/plate.ts
 /**
 * A design with data: the look of a map feature, and the data that it draws.
@@ -654,12 +674,143 @@ function design(tools, layers) {
 		ops: []
 	});
 }
-// ../core/src/printers/maplibre.ts
+// ../core/src/theme.ts
 /**
-* Makes a complete style document. It has only the sources that the layers use. It has glyphs only
-* when a layer has text, and sprites only when a layer has icons or patterns.
+* A colour role takes a palette key, a palette key with an opacity in percent after a slash
+* (`'gray.450/62.5'`), or a `#`, `rgb` or `hsl` colour. The theme checks palette keys when it is made.
 */
-function style(item, theme, options = {}) {
+const isRawColor = (value) => value.startsWith("#") || value.startsWith("rgb") || value.startsWith("hsl");
+/**
+* The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens.
+*/
+var Theme = class Theme {
+	/**
+	* The values that made this theme.
+	*/
+	spec;
+	options;
+	resources;
+	/**
+	* The colour of a role, as a hex or `rgba()` string.
+	*/
+	color;
+	/**
+	* The font and the letter spacing of a face.
+	*/
+	face;
+	/**
+	* A text size in px.
+	*/
+	size;
+	constructor(spec) {
+		this.spec = spec;
+		this.options = spec.options;
+		this.resources = spec.resources ?? {};
+		const colors = /* @__PURE__ */ new Map();
+		for (const [role, input] of Object.entries(spec.colors)) colors.set(role, resolve(input, spec.palette, role));
+		const faces = spec.faces;
+		const sizes = spec.sizes;
+		this.color = (key) => {
+			const color = colors.get(key);
+			if (color === void 0) throw new Error(`The theme has no colour "${key}".`);
+			return color;
+		};
+		this.face = (key) => {
+			const [family = "", weight = "regular"] = key.split(".");
+			const face = faces[family];
+			const font = face?.weights[weight];
+			if (face === void 0 || font === void 0) throw new Error(`The theme has no face "${key}".`);
+			return {
+				font,
+				letterSpacing: face.letterSpacing
+			};
+		};
+		this.size = (key) => {
+			const size = sizes[key];
+			if (size === void 0) throw new Error(`The theme has no size "${key}".`);
+			return size;
+		};
+	}
+	/**
+	* A new theme with some values changed. A colour can use a palette key that the same changes add.
+	*/
+	extend(changes) {
+		return new Theme(merge(this.spec, changes));
+	}
+};
+/**
+* Makes the root theme. It must give a value to each token.
+*/
+const theme = (spec) => new Theme(spec);
+/**
+* The theme of a render that is given none. It has no tokens, so a layer that asks for one fails.
+*/
+const bareTheme = new Theme({
+	palette: {},
+	colors: {},
+	faces: {},
+	sizes: {},
+	options: {}
+});
+function merge(spec, changes) {
+	const faces = { ...spec.faces };
+	for (const [family, change] of Object.entries(changes.faces ?? {})) {
+		const face = faces[family];
+		if (face !== void 0 && change !== void 0) {
+			const weights = {};
+			for (const [weight, font] of Object.entries(change.weights ?? {})) if (font !== void 0) weights[weight] = font;
+			faces[family] = {
+				letterSpacing: change.letterSpacing ?? face.letterSpacing,
+				weights: {
+					...face.weights,
+					...weights
+				}
+			};
+		}
+	}
+	return {
+		palette: {
+			...spec.palette,
+			...changes.palette
+		},
+		colors: {
+			...spec.colors,
+			...changes.colors
+		},
+		faces,
+		sizes: {
+			...spec.sizes,
+			...changes.sizes
+		},
+		options: {
+			...spec.options,
+			...changes.options
+		},
+		resources: {
+			glyphs: changes.resources?.glyphs ?? spec.resources?.glyphs,
+			sprites: {
+				...spec.resources?.sprites,
+				...changes.resources?.sprites
+			}
+		}
+	};
+}
+function resolve(input, palette, role) {
+	if (isRawColor(input)) return input;
+	const [key = "", percent] = input.split("/");
+	const hex = palette[key];
+	if (hex === void 0) throw new Error(`The colour "${role}" uses "${key}", which is not in the palette.`);
+	if (percent === void 0) return hex;
+	const [r, g, b] = [
+		1,
+		3,
+		5
+	].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	return `rgba(${r}, ${g}, ${b}, ${Number(percent) / 100})`;
+}
+// ../core/src/printers/maplibre.ts
+function style(item, themeOrOptions, more = {}) {
+	const [theme, options] = themeOrOptions instanceof Theme ? [themeOrOptions, more] : [bareTheme, themeOrOptions ?? {}];
 	const { sources: changes, glyphs, sprite, ...document } = options;
 	const layers = drawn(item, theme);
 	const sources = {};
@@ -675,11 +826,8 @@ function style(item, theme, options = {}) {
 		layers: layers.map(stamp)
 	};
 }
-/**
-* Adds the layers to a map that has loaded its style. It also adds the sources and the sprites
-* that the layers use, and the glyphs URL if the map has none. Nothing changes if the mount fails.
-*/
-function mount(map, item, theme, options = {}) {
+function mount(map, item, themeOrOptions, more = {}) {
+	const [theme, options] = themeOrOptions instanceof Theme ? [themeOrOptions, more] : [bareTheme, themeOrOptions ?? {}];
 	const { before, sources: changes } = options;
 	const layers = drawn(item, theme);
 	const gls = layers.map(stamp);
@@ -813,128 +961,4 @@ function complete(name, definition, change, hint) {
 	return result;
 }
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
-// ../core/src/theme.ts
-/**
-* A colour role takes a palette key, a palette key with an opacity in percent after a slash
-* (`'gray.450/62.5'`), or a `#`, `rgb` or `hsl` colour. The theme checks palette keys when it is made.
-*/
-const isRawColor = (value) => value.startsWith("#") || value.startsWith("rgb") || value.startsWith("hsl");
-/**
-* The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens.
-*/
-var Theme = class Theme {
-	/**
-	* The values that made this theme.
-	*/
-	spec;
-	options;
-	resources;
-	/**
-	* The colour of a role, as a hex or `rgba()` string.
-	*/
-	color;
-	/**
-	* The font and the letter spacing of a face.
-	*/
-	face;
-	/**
-	* A text size in px.
-	*/
-	size;
-	constructor(spec) {
-		this.spec = spec;
-		this.options = spec.options;
-		this.resources = spec.resources ?? {};
-		const colors = /* @__PURE__ */ new Map();
-		for (const [role, input] of Object.entries(spec.colors)) colors.set(role, resolve(input, spec.palette, role));
-		const faces = spec.faces;
-		const sizes = spec.sizes;
-		this.color = (key) => {
-			const color = colors.get(key);
-			if (color === void 0) throw new Error(`The theme has no colour "${key}".`);
-			return color;
-		};
-		this.face = (key) => {
-			const [family = "", weight = "regular"] = key.split(".");
-			const face = faces[family];
-			const font = face?.weights[weight];
-			if (face === void 0 || font === void 0) throw new Error(`The theme has no face "${key}".`);
-			return {
-				font,
-				letterSpacing: face.letterSpacing
-			};
-		};
-		this.size = (key) => {
-			const size = sizes[key];
-			if (size === void 0) throw new Error(`The theme has no size "${key}".`);
-			return size;
-		};
-	}
-	/**
-	* A new theme with some values changed. A colour can use a palette key that the same changes add.
-	*/
-	extend(changes) {
-		return new Theme(merge(this.spec, changes));
-	}
-};
-/**
-* Makes the root theme. It must give a value to each token.
-*/
-const theme = (spec) => new Theme(spec);
-function merge(spec, changes) {
-	const faces = { ...spec.faces };
-	for (const [family, change] of Object.entries(changes.faces ?? {})) {
-		const face = faces[family];
-		if (face !== void 0 && change !== void 0) {
-			const weights = {};
-			for (const [weight, font] of Object.entries(change.weights ?? {})) if (font !== void 0) weights[weight] = font;
-			faces[family] = {
-				letterSpacing: change.letterSpacing ?? face.letterSpacing,
-				weights: {
-					...face.weights,
-					...weights
-				}
-			};
-		}
-	}
-	return {
-		palette: {
-			...spec.palette,
-			...changes.palette
-		},
-		colors: {
-			...spec.colors,
-			...changes.colors
-		},
-		faces,
-		sizes: {
-			...spec.sizes,
-			...changes.sizes
-		},
-		options: {
-			...spec.options,
-			...changes.options
-		},
-		resources: {
-			glyphs: changes.resources?.glyphs ?? spec.resources?.glyphs,
-			sprites: {
-				...spec.resources?.sprites,
-				...changes.resources?.sprites
-			}
-		}
-	};
-}
-function resolve(input, palette, role) {
-	if (isRawColor(input)) return input;
-	const [key = "", percent] = input.split("/");
-	const hex = palette[key];
-	if (hex === void 0) throw new Error(`The colour "${role}" uses "${key}", which is not in the palette.`);
-	if (percent === void 0) return hex;
-	const [r, g, b] = [
-		1,
-		3,
-		5
-	].map((i) => parseInt(hex.slice(i, i + 2), 16));
-	return `rgba(${r}, ${g}, ${b}, ${Number(percent) / 100})`;
-}
-export { group as a, design as i, theme as n, source as o, maplibre as r, layer as s, isRawColor as t };
+export { group as a, design as i, isRawColor as n, layer as o, theme as r, source as s, maplibre as t };

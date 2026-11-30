@@ -63,6 +63,32 @@ interface FilterMethods<V extends Vocabulary> {
   clear(): Filter<V>;
 }
 type Filter<V extends Vocabulary = {}> = FilterMethods<V> & { readonly [K in keyof V]: (...args: Parameters<V[K]>) => Filter<V>; };
+/**
+ * A change to a filter. GL replaces the filter. A function gets the filter and returns a new one.
+ */
+type FilterEdit<V extends Vocabulary = {}> = GL | ((filter: Filter<V>) => Filter<V>);
+declare const vocabularyKey: unique symbol;
+/**
+ * The data of a plate: a source, a layer of the source if it has layers, and the filter methods of that data.
+ */
+interface SourceLayer<V extends Vocabulary = Vocabulary> {
+  readonly source: string;
+  readonly 'source-layer'?: string;
+  /**
+   * The GL definition of the source. The printers add it to their output.
+   */
+  readonly definition: SourceSpecification;
+  readonly [vocabularyKey]: V;
+}
+/**
+ * Makes a source with no layers, such as a GeoJSON source.
+ */
+declare function source(name: string, definition: SourceSpecification): SourceLayer<{}>;
+/**
+ * Makes a source with layers. Each source layer has filter methods, by name. A plate on the source
+ * layer can use them in `filter`, next to the generic filter methods.
+ */
+declare function source<S extends Record<string, Vocabulary>>(name: string, definition: SourceSpecification, layers: S): { readonly [K in keyof S]: SourceLayer<S[K]>; };
 type Palette = Readonly<Record<string, `#${string}`>>;
 interface FaceSpec {
   readonly letterSpacing: number;
@@ -220,9 +246,19 @@ interface LayerGL {
   readonly [key: string]: unknown;
 }
 /**
- * Makes a raw layer: GL, or GL made from the theme of the render.
+ * A GL layer where `source` can be a source made with `source`, and `filter` can be a function.
+ * A source gives the GL source and source layer, and the filter methods of its layer.
  */
-declare function layer(gl: LayerSpecification | ((theme: Theme) => LayerSpecification)): Renderable;
+type LayerInput<V extends Vocabulary = {}> = LayerSpecification extends (infer S) ? S extends unknown ? Omit<S, 'source' | 'filter'> & ('source' extends keyof S ? {
+  source: string | SourceLayer<V>;
+} : {}) & ('filter' extends keyof S ? {
+  filter?: FilterEdit<V>;
+} : {}) : never : never;
+/**
+ * Makes a raw layer: GL, or GL made from the theme of the render. `source` can be a
+ * `SourceLayer`, and `filter` can be a function of the filter of that source layer.
+ */
+declare function layer<V extends Vocabulary = {}>(gl: LayerInput<V> | ((theme: Theme) => LayerInput<V>)): Renderable;
 /**
  * A change to one layer: GL to put on top, a method with its arguments, a list of these, or nothing.
  * `false` is nothing, so `layer.name === 'casing' && change` changes only the casing.
@@ -273,32 +309,6 @@ interface Look {
   layers: readonly [string | undefined, AnyEdit][];
   ops: readonly Op[];
 }
-declare const vocabularyKey: unique symbol;
-/**
- * The data of a plate: a source, a layer of the source if it has layers, and the filter methods of that data.
- */
-interface SourceLayer<V extends Vocabulary = Vocabulary> {
-  readonly source: string;
-  readonly 'source-layer'?: string;
-  /**
-   * The GL definition of the source. The printers add it to their output.
-   */
-  readonly definition: SourceSpecification;
-  readonly [vocabularyKey]: V;
-}
-/**
- * Makes a source with no layers, such as a GeoJSON source.
- */
-declare function source(name: string, definition: SourceSpecification): SourceLayer<{}>;
-/**
- * Makes a source with layers. Each source layer has filter methods, by name. A plate on the source
- * layer can use them in `filter`, next to the generic filter methods.
- */
-declare function source<S extends Record<string, Vocabulary>>(name: string, definition: SourceSpecification, layers: S): { readonly [K in keyof S]: SourceLayer<S[K]>; };
-/**
- * A change to the filter of a plate. GL replaces the filter. A function gets the filter and returns a new one.
- */
-type FilterEdit<V extends Vocabulary = {}> = ExpressionFilterSpecification | ((filter: Filter<V>) => Filter<V>);
 /**
  * A design with data: the look of a map feature, and the data that it draws.
  */
@@ -554,11 +564,13 @@ interface MapView {
  * Makes a complete style document. It has only the sources that the layers use. It has glyphs only
  * when a layer has text, and sprites only when a layer has icons or patterns.
  */
+declare function style(item: Renderable, options?: StyleOptions): StyleSpecification;
 declare function style(item: Renderable, theme: Theme, options?: StyleOptions): StyleSpecification;
 /**
  * Adds the layers to a map that has loaded its style. It also adds the sources and the sprites
  * that the layers use, and the glyphs URL if the map has none. Nothing changes if the mount fails.
  */
+declare function mount(map: MapLike, item: Renderable, options?: MountOptions): MapView;
 declare function mount(map: MapLike, item: Renderable, theme: Theme, options?: MountOptions): MapView;
 /**
  * The ids of the layers of a map at `path`, and at each path in it. It reads the paths in the
@@ -593,4 +605,4 @@ type Expr = readonly [string, ...unknown[]];
  * depth. Each other GL expression is one output, and `fn` gets it.
  */
 declare function mapOutputs<T, U>(value: Value<T>, fn: (output: T | ExpressionSpecification) => U | Expr): Value<Exclude<U, Expr>>;
-export { FaceKey as A, Filter as B, LayerGL as C, Renderable as D, layer as E, SpecShape as F, Theme as I, ThemeChanges as L, Resources as M, SizeKey as N, Rendered as O, Spec as P, isRawColor as R, tool as S, LayerType as T, Vocabulary as V, SourceLayer as _, MapView as a, Modify as b, StyleOptions as c, Group as d, group as f, Plate as g, design as h, MapLike as i, Register as j, ColorKey as k, maplibre as l, RedesignEdit as m, mapOutputs as n, MountOptions as o, Design as p, zoom as r, SourceChanges as s, Value as t, Finish as u, source as v, LayerPart as w, Tool as x, LayerView as y, theme as z };
+export { Register as A, source as B, LayerPart as C, Rendered as D, Renderable as E, Theme as F, Vocabulary as H, ThemeChanges as I, isRawColor as L, SizeKey as M, Spec as N, ColorKey as O, SpecShape as P, theme as R, LayerInput as S, layer as T, Filter as V, LayerView as _, MapView as a, tool as b, StyleOptions as c, Group as d, group as f, Plate as g, design as h, MapLike as i, Resources as j, FaceKey as k, maplibre as l, RedesignEdit as m, mapOutputs as n, MountOptions as o, Design as p, zoom as r, SourceChanges as s, Value as t, Finish as u, Modify as v, LayerType as w, LayerGL as x, Tool as y, SourceLayer as z };

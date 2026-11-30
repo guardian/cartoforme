@@ -1,6 +1,6 @@
-import { A as FaceKey, B as Filter, D as Renderable, N as SizeKey, _ as SourceLayer, d as Group, g as Plate, l as maplibre, t as Value, x as Tool, y as LayerView } from "./index-C7JleZhu.mjs";
-import { t as themes } from "./theme-7y77HGvu.mjs";
-import { n as Color, t as Join } from "./index-BrG5H7lI.mjs";
+import { E as Renderable, F as Theme, M as SizeKey, S as LayerInput, V as Filter, _ as LayerView, d as Group, g as Plate, k as FaceKey, l as maplibre, t as Value, y as Tool, z as SourceLayer } from "./index-rPsOsuvF.mjs";
+import { t as themes } from "./theme-Ct-eJK-v.mjs";
+import { n as Color, t as Join } from "./index-1reT95J9.mjs";
 /**
  * The Protomaps basemap. Each group can render alone, or with the others.
  */
@@ -3987,4 +3987,18 @@ export declare const protomaps: {
     kind: typeof kind;
   }>;
 };
+type Layers = typeof protomaps;
+type VocabularyOf<K extends keyof Layers> = Layers[K] extends SourceLayer<infer V> ? V : never;
+type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+/**
+ * GL for a layer of the Protomaps tiles. `source` is set for you, and `filter` can be a function
+ * of the filter methods of the `source-layer`.
+ */
+type ProtomapsLayer<K extends keyof Layers> = Without<LayerInput<VocabularyOf<K>>, 'source' | 'source-layer'> & {
+  'source-layer': K;
+};
+/**
+ * Makes a layer of the Protomaps tiles, as `layer` of the toolkit does.
+ */
+export declare function layer<K extends keyof Layers>(gl: ProtomapsLayer<K> | ((theme: Theme) => ProtomapsLayer<K>)): Renderable;
 export { maplibre, themes };

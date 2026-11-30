@@ -1,6 +1,6 @@
-import { a as group, o as source, r as maplibre } from "./src-DhcmC2Jl.mjs";
-import { t as themes } from "./theme-BuaCVYa5.mjs";
-import { A as labelPlaceCapital$1, B as labelRoadMotorway$1, C as landGrass$1, D as landWood$1, E as landResidential$1, F as labelPlaceOther$1, G as boundaryCountry$1, H as labelWaterLineMajor$1, I as labelPlaceState$1, L as labelPlaceSuburb$1, M as labelPlaceCityMinor$1, N as labelPlaceCountryMajor$1, P as labelPlaceCountryMinor$1, R as labelPlaceTown$1, T as landPedestrian$1, U as labelWaterLineMinor$1, V as labelRoadOther$1, W as labelWaterPoint$1, _ as tunnelMajor$1, a as aerowayRunway$1, b as background, c as rail$1, d as roadMotorwayRamp$1, f as roadPath$1, g as roadTrunk$1, h as roadService$1, i as aerowayArea$1, j as labelPlaceCityMajor$1, l as roadMinor$1, m as roadSecondaryTertiary$1, n as waterOcean$1, o as aerowayTaxiway$1, p as roadPrimary$1, q as boundaryState$1, r as waterWaterway$1, s as bridgeWaterway$1, t as waterBody$1, u as roadMotorway$1, v as tunnelMinor$1, w as landIce$1, x as building$1, y as tunnelMotorway$1, z as labelPlaceVillage$1 } from "./designs-D0xzBE2p.mjs";
+import { a as group, o as layer$1, s as source, t as maplibre } from "./src-0ch03XlS.mjs";
+import { t as themes } from "./theme-BbAdHVN-.mjs";
+import { A as labelPlaceCapital$1, B as labelRoadMotorway$1, C as landGrass$1, D as landWood$1, E as landResidential$1, F as labelPlaceOther$1, G as boundaryCountry$1, H as labelWaterLineMajor$1, I as labelPlaceState$1, L as labelPlaceSuburb$1, M as labelPlaceCityMinor$1, N as labelPlaceCountryMajor$1, P as labelPlaceCountryMinor$1, R as labelPlaceTown$1, T as landPedestrian$1, U as labelWaterLineMinor$1, V as labelRoadOther$1, W as labelWaterPoint$1, _ as tunnelMajor$1, a as aerowayRunway$1, b as background, c as rail$1, d as roadMotorwayRamp$1, f as roadPath$1, g as roadTrunk$1, h as roadService$1, i as aerowayArea$1, j as labelPlaceCityMajor$1, l as roadMinor$1, m as roadSecondaryTertiary$1, n as waterOcean$1, o as aerowayTaxiway$1, p as roadPrimary$1, q as boundaryState$1, r as waterWaterway$1, s as bridgeWaterway$1, t as waterBody$1, u as roadMotorway$1, v as tunnelMinor$1, w as landIce$1, x as building$1, y as tunnelMotorway$1, z as labelPlaceVillage$1 } from "./designs-CLTNg2F6.mjs";
 // src/protomaps/source.ts
 const point = () => (f) => f.geometry("Point");
 const line = () => (f) => f.geometry("LineString");
@@ -215,4 +215,17 @@ const basemap = group({
 	boundaries,
 	labels
 });
-export { aerowayArea, aerowayRunway, aerowayTaxiway, basemap, boundaryCountry, boundaryState, bridgeWaterway, building, labelPlaceCapital, labelPlaceCityMajor, labelPlaceCityMinor, labelPlaceCountryMajor, labelPlaceCountryMinor, labelPlaceOther, labelPlaceState, labelPlaceSuburb, labelPlaceTown, labelPlaceVillage, labelRoadMotorway, labelRoadOther, labelWaterLineMajor, labelWaterLineMinor, labelWaterPoint, landGrass, landGrassPark, landIce, landPedestrian, landResidential, landWood, maplibre, protomaps, rail, railTransit, roadMinor, roadMotorway, roadMotorwayRamp, roadPath, roadPrimary, roadSecondaryTertiary, roadService, roadTrunk, themes, tunnelMajor, tunnelMinor, tunnelMotorway, waterBody, waterOcean, waterWaterway };
+// src/protomaps/layer.ts
+/**
+* Makes a layer of the Protomaps tiles, as `layer` of the toolkit does.
+*/
+function layer(gl) {
+	return layer$1((theme) => {
+		const { "source-layer": name, ...rest } = typeof gl === "function" ? gl(theme) : gl;
+		return {
+			...rest,
+			source: protomaps[name]
+		};
+	});
+}
+export { aerowayArea, aerowayRunway, aerowayTaxiway, basemap, boundaryCountry, boundaryState, bridgeWaterway, building, labelPlaceCapital, labelPlaceCityMajor, labelPlaceCityMinor, labelPlaceCountryMajor, labelPlaceCountryMinor, labelPlaceOther, labelPlaceState, labelPlaceSuburb, labelPlaceTown, labelPlaceVillage, labelRoadMotorway, labelRoadOther, labelWaterLineMajor, labelWaterLineMinor, labelWaterPoint, landGrass, landGrassPark, landIce, landPedestrian, landResidential, landWood, layer, maplibre, protomaps, rail, railTransit, roadMinor, roadMotorway, roadMotorwayRamp, roadPath, roadPrimary, roadSecondaryTertiary, roadService, roadTrunk, themes, tunnelMajor, tunnelMinor, tunnelMotorway, waterBody, waterOcean, waterWaterway };

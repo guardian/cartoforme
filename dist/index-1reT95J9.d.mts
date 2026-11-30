@@ -1,4 +1,4 @@
-import { k as ColorKey } from "./index-C7JleZhu.mjs";
+import { O as ColorKey } from "./index-rPsOsuvF.mjs";
 /**
  * A colour role, or a colour that is the same in all themes.
  */
