@@ -10,15 +10,8 @@ import { Stack } from '../design/stack';
 import { compile, type LayerGL } from '../gl/layer';
 import { drawKey, stamp, type Renderable, type Rendered } from '../renderable';
 import type { Theme } from '../theme';
-import { filterOf, type Filter, type Vocabulary } from './filter';
+import { filterOf, type FilterEdit, type Vocabulary } from './filter';
 import { vocabularyOf, type SourceLayer } from './source';
-
-/**
- * A change to the filter of a plate. GL replaces the filter. A function gets the filter and returns a new one.
- */
-export type FilterEdit<V extends Vocabulary = {}> =
-	| ExpressionFilterSpecification
-	| ((filter: Filter<V>) => Filter<V>);
 
 /**
  * A design with data: the look of a map feature, and the data that it draws.

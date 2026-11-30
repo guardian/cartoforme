@@ -12,7 +12,7 @@ import {
 	type Renderable,
 	type Rendered,
 } from '../renderable';
-import type { Theme } from '../theme';
+import { Theme, bareTheme } from '../theme';
 
 /**
  * Changes to sources, by name. A change keeps the values that it does not give.
@@ -84,11 +84,21 @@ export interface MapView {
  * Makes a complete style document. It has only the sources that the layers use. It has glyphs only
  * when a layer has text, and sprites only when a layer has icons or patterns.
  */
+function style(item: Renderable, options?: StyleOptions): StyleSpecification;
 function style(
 	item: Renderable,
 	theme: Theme,
-	options: StyleOptions = {},
+	options?: StyleOptions,
+): StyleSpecification;
+function style(
+	item: Renderable,
+	themeOrOptions?: Theme | StyleOptions,
+	more: StyleOptions = {},
 ): StyleSpecification {
+	const [theme, options] =
+		themeOrOptions instanceof Theme
+			? [themeOrOptions, more]
+			: [bareTheme, themeOrOptions ?? {}];
 	const { sources: changes, glyphs, sprite, ...document } = options;
 	const layers = drawn(item, theme);
 
@@ -116,12 +126,23 @@ function style(
  * Adds the layers to a map that has loaded its style. It also adds the sources and the sprites
  * that the layers use, and the glyphs URL if the map has none. Nothing changes if the mount fails.
  */
+function mount(map: MapLike, item: Renderable, options?: MountOptions): MapView;
 function mount(
 	map: MapLike,
 	item: Renderable,
 	theme: Theme,
-	options: MountOptions = {},
+	options?: MountOptions,
+): MapView;
+function mount(
+	map: MapLike,
+	item: Renderable,
+	themeOrOptions?: Theme | MountOptions,
+	more: MountOptions = {},
 ): MapView {
+	const [theme, options] =
+		themeOrOptions instanceof Theme
+			? [themeOrOptions, more]
+			: [bareTheme, themeOrOptions ?? {}];
 	const { before, sources: changes } = options;
 	const layers = drawn(item, theme);
 	const gls = layers.map(stamp);

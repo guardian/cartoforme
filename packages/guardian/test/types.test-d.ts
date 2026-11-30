@@ -1,6 +1,6 @@
 import { design, layer } from 'cartoforme-core';
 import { test } from 'vitest';
-import { basemap } from '../src/protomaps';
+import { basemap, layer as protomaps_layer } from '../src/protomaps';
 import { light } from '../src/theme';
 
 // Without the `Register` augmentation, every key is a string and these errors go away.
@@ -39,4 +39,30 @@ test('group paths, filters and layer names are checked', () => {
 	basemap.redesign(({ layer }) => layer.name === 'casing' && undefined);
 	// @ts-expect-error no plate has this layer
 	basemap.redesign(({ layer }) => layer.name === 'nonsense' && undefined);
+});
+
+test('a protomaps layer checks its source layer and its filter', () => {
+	protomaps_layer({
+		id: 'a',
+		type: 'fill',
+		'source-layer': 'earth',
+		filter: (f) => f.polygon(),
+	});
+	// With a theme function, TypeScript cannot infer the source layer in time, so it is given.
+	protomaps_layer<'places'>(({ color }) => ({
+		id: 'b',
+		type: 'fill',
+		'source-layer': 'places',
+		filter: (f) => f.kind('locality'),
+		paint: { 'fill-color': color('land.fill') },
+	}));
+	protomaps_layer({
+		id: 'c',
+		type: 'fill',
+		'source-layer': 'earth',
+		// @ts-expect-error `earth` has no `kind` method
+		filter: (f) => f.kind('earth'),
+	});
+	// @ts-expect-error no such source layer
+	protomaps_layer({ id: 'd', type: 'fill', 'source-layer': 'nope' });
 });

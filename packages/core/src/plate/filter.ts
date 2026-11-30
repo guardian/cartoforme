@@ -91,6 +91,13 @@ const generic: Record<keyof FilterMethods<{}>, true> = {
 
 export const genericMethods: readonly string[] = Object.keys(generic);
 
+/**
+ * A change to a filter. GL replaces the filter. A function gets the filter and returns a new one.
+ */
+export type FilterEdit<V extends Vocabulary = {}> =
+	| GL
+	| ((filter: Filter<V>) => Filter<V>);
+
 export function filterOf<V extends Vocabulary>(
 	value: GL | undefined,
 	vocabulary: V,

@@ -178,6 +178,19 @@ export class Theme {
  */
 export const theme = (spec: Spec): Theme => new Theme(spec);
 
+/**
+ * The theme of a render that is given none. It has no tokens, so a layer that asks for one fails.
+ */
+// The empty spec has no keys, but `Spec` needs the keys of the project.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+export const bareTheme = new Theme({
+	palette: {},
+	colors: {},
+	faces: {},
+	sizes: {},
+	options: {},
+} as unknown as Spec);
+
 function merge(spec: Spec, changes: ThemeChanges): Spec {
 	const faces: Record<string, FaceSpec> = { ...spec.faces };
 

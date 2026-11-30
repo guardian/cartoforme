@@ -2,6 +2,7 @@ export { type Filter, type Vocabulary } from './plate/filter';
 export {
 	layer,
 	type LayerGL,
+	type LayerInput,
 	type LayerPart,
 	type LayerType,
 } from './gl/layer';
