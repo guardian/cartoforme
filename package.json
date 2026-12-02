@@ -13,9 +13,11 @@
 		"format:check": "oxfmt --check",
 		"lint": "oxlint",
 		"test": "npm run test --workspaces --if-present",
-		"proof": "npm run dev -w proof"
+		"proof": "npm run dev -w proof",
+		"changeset": "changeset"
 	},
 	"devDependencies": {
+		"@changesets/cli": "3.1.0",
 		"@guardian/prettier": "11.0.0",
 		"@guardian/tsconfig": "2.0.0",
 		"oxfmt": "0.76.0",
@@ -24,5 +26,8 @@
 		"tsdown": "0.23.5",
 		"typescript": "7.1.0-beta",
 		"vitest": "5.1.0"
+	},
+	"engines": {
+		"npm": ">=11.5.1"
 	}
 }

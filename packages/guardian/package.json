@@ -1,7 +1,17 @@
 {
 	"name": "@guardian/cartoforme",
 	"version": "0.0.0",
-	"private": true,
+	"description": "Configurable MapLibre basemaps from the Guardian Visuals team",
+	"homepage": "https://github.com/guardian/cartoforme/tree/main/packages/guardian#readme",
+	"bugs": {
+		"url": "https://github.com/guardian/cartoforme/issues"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/guardian/cartoforme.git",
+		"directory": "packages/guardian"
+	},
 	"files": [
 		"dist"
 	],
@@ -31,8 +41,12 @@
 		"./graphics.light.json": "./dist/graphics.light.json",
 		"./package.json": "./package.json"
 	},
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"build": "tsdown",
+		"prepublishOnly": "npm run build",
 		"check": "tsc",
 		"test": "vitest run"
 	},

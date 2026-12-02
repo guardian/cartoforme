@@ -1,0 +1,69 @@
+name: Publish Package
+
+# This is the only workflow that publishes to NPM. NPM trusted publishing is tied to this file name.
+on:
+  # Canary release, when a pull request has the `canary` label
+  pull_request:
+    types: [labeled, synchronize]
+
+  # Standard release, after CI passes on main. Changesets either opens a release pull request,
+  # or publishes when that pull request has been merged.
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+jobs:
+  canary:
+    # Only maintainers can add labels. Pull requests from forks are never published.
+    if: >-
+      ${{ github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.pull_request.labels.*.name, 'canary') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: canary-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # Required for OIDC
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx changeset version --snapshot canary
+      - run: npx changeset publish --tag canary --no-git-tag
+
+  release:
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write # Required for OIDC
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: changesets/action@v2.1.2
+        with:
+          publish-script: npx changeset publish
+          pr-title: 'Release package updates'
+          commit-message: 'chore: bump package version'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
