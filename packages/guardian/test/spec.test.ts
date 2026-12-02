@@ -1,7 +1,7 @@
 import reference from '@maplibre/maplibre-gl-style-spec/dist/latest.json';
 import { expect, test } from 'vitest';
-import { expressionNames } from '../../core/src/gl/expressions';
-import { opacityKeys } from '../src/tools/visibility';
+import { expressionNames } from '#core/gl/expressions';
+import { opacityKeys } from '#guardian/tools/visibility';
 
 const sections = new Map<string, unknown>(Object.entries(reference));
 

@@ -1,4 +1,4 @@
-import { type Value, tool } from 'cartoforme-core';
+import { type Value, tool } from '#core';
 
 // The methods know the outline by its layer name: `outline`.
 export const outline = tool({

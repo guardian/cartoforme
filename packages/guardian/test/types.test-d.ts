@@ -1,7 +1,7 @@
-import { design, layer } from 'cartoforme-core';
 import { test } from 'vitest';
-import { basemap, layer as protomaps_layer } from '../src/protomaps';
-import { light } from '../src/theme';
+import { design, layer } from '#core';
+import { basemap, layer as protomaps_layer } from '#guardian/interactives';
+import { light } from '#guardian/theme';
 
 // Without the `Register` augmentation, every key is a string and these errors go away.
 test('token keys come from the spec', () => {

@@ -2,7 +2,9 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"paths": {
-			"cartoforme-core": ["../core/src/index.ts"],
+			"#core": ["../core/src/index.ts"],
+			"#core/*": ["../core/src/*"],
+			"#guardian/*": ["./src/*"],
 			"@guardian/cartoforme/core": ["./src/core.ts"]
 		}
 	},

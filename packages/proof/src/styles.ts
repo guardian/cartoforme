@@ -1,9 +1,10 @@
-import { maplibre, themes } from '@guardian/cartoforme';
 import {
 	basemap as graphics,
 	datawrapper,
 } from '@guardian/cartoforme/graphics';
-import { basemap as protomaps } from '@guardian/cartoforme/protomaps';
+import { basemap as interactives } from '@guardian/cartoforme/interactives';
+import { maplibre } from '@guardian/cartoforme/printer/maplibre';
+import { themes } from '@guardian/cartoforme/theme';
 import type { StyleSpecification } from 'maplibre-gl';
 import abc from './reference/abc.json';
 import graphicsOriginal from './reference/graphics-original.json';
@@ -31,7 +32,7 @@ const proxied = (json: unknown): StyleSpecification =>
 export const styles: Readonly<Record<string, StyleSpecification>> = {
 	graphics: datawrapper(maplibre.style(graphics, themes.light)),
 	'graphics (original)': reference(graphicsOriginal),
-	protomaps: maplibre.style(protomaps, themes.light),
+	interactives: maplibre.style(interactives, themes.light),
 	reuters: reference(reuters),
 	abc: proxied(abc),
 };

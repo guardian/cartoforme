@@ -3,11 +3,11 @@ import {
 	type LayerSpecification,
 	type SourceSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
-import { group, layer, maplibre, source, type MapLike } from 'cartoforme-core';
 import { describe, expect, test } from 'vitest';
-import { waterBody } from '../src/designs';
-import { basemap, protomaps } from '../src/protomaps';
-import { light } from '../src/theme';
+import { group, layer, maplibre, source, type MapLike } from '#core';
+import { waterBody } from '#guardian/designs';
+import { basemap, protomaps } from '#guardian/interactives';
+import { light } from '#guardian/theme';
 
 const glyphs = light.resources.glyphs;
 const guardian = { id: 'guardian', url: light.resources.sprites?.guardian };

@@ -1,5 +1,5 @@
-import { type Theme, type Value, design, zoom } from 'cartoforme-core';
-import { lines, roads, tunnels, visibility } from '../tools';
+import { type Theme, type Value, design, zoom } from '#core';
+import { lines, roads, tunnels, visibility } from '#guardian/tools';
 
 const round = lines.joins('round');
 const miter = lines.joins('miter');

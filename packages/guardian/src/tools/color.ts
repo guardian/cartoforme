@@ -4,7 +4,7 @@ import {
 	type Value,
 	isRawColor,
 	mapOutputs,
-} from 'cartoforme-core';
+} from '#core';
 
 /**
  * A colour role, or a colour that is the same in all themes.

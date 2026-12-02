@@ -4,7 +4,7 @@ import {
 	type Renderable,
 	type SourceLayer,
 	type Theme,
-} from 'cartoforme-core';
+} from '#core';
 import { protomaps } from './source';
 
 type Layers = typeof protomaps;

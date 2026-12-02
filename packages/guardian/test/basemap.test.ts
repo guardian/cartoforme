@@ -1,9 +1,9 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { group, maplibre, type Renderable } from 'cartoforme-core';
 import { expect, test } from 'vitest';
-import * as designs from '../src/designs';
-import { basemap } from '../src/protomaps';
-import { light } from '../src/theme';
+import { group, maplibre, type Renderable } from '#core';
+import * as designs from '#guardian/designs';
+import { basemap } from '#guardian/interactives';
+import { light } from '#guardian/theme';
 
 interface Unbound {
 	id(id: string): { source(name: string, sourceLayer: string): Renderable };

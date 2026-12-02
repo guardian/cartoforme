@@ -1,5 +1,5 @@
-import { type ColorKey, design, layer, zoom } from 'cartoforme-core';
-import { fills, visibility } from '../tools';
+import { type ColorKey, design, layer, zoom } from '#core';
+import { fills, visibility } from '#guardian/tools';
 
 const clear = 'rgba(0, 0, 0, 0)';
 

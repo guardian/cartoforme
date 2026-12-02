@@ -1,4 +1,4 @@
-import { source, type Filter } from 'cartoforme-core';
+import { source, type Filter } from '#core';
 
 type Values = [string, ...string[]];
 

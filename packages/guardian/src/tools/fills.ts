@@ -1,4 +1,4 @@
-import { type Value, tool } from 'cartoforme-core';
+import { type Value, tool } from '#core';
 import { colorOf, type Color } from './color';
 
 export const fills = tool({

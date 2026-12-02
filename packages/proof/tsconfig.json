@@ -4,10 +4,18 @@
 		"lib": ["ESNext", "DOM", "DOM.Iterable"],
 		"types": ["geojson", "node", "vite/client"],
 		"paths": {
-			"@guardian/cartoforme": ["../guardian/src/index.ts"],
+			"#core": ["../core/src/index.ts"],
+			"#core/*": ["../core/src/*"],
+			"#guardian/*": ["../guardian/src/*"],
+			"@guardian/cartoforme/printer/maplibre": [
+				"../guardian/src/printer/maplibre.ts"
+			],
+			"@guardian/cartoforme/theme": ["../guardian/src/theme.ts"],
 			"@guardian/cartoforme/core": ["../guardian/src/core.ts"],
 			"@guardian/cartoforme/graphics": ["../guardian/src/graphics/index.ts"],
-			"@guardian/cartoforme/protomaps": ["../guardian/src/protomaps/index.ts"]
+			"@guardian/cartoforme/interactives": [
+				"../guardian/src/interactives/index.ts"
+			]
 		}
 	},
 	"include": ["src", "vite.config.ts", "../guardian/src/core.ts"]

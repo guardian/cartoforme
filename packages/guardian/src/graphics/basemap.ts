@@ -1,5 +1,5 @@
-import { group } from 'cartoforme-core';
-import { background } from '../designs';
+import { group } from '#core';
+import { background } from '#guardian/designs';
 import * as p from './plates';
 
 const land = group({

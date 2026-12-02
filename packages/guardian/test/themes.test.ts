@@ -1,7 +1,7 @@
-import { group, theme } from 'cartoforme-core';
 import { expect, test } from 'vitest';
-import { basemap } from '../src/protomaps';
-import { light } from '../src/theme';
+import { group, theme } from '#core';
+import { basemap } from '#guardian/interactives';
+import { light } from '#guardian/theme';
 
 test('a theme resolves its tokens, and checks them when it is made', () => {
 	expect(light.color('land.fill')).toBe('#f8f8f8');

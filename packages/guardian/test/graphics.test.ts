@@ -1,8 +1,8 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { maplibre } from 'cartoforme-core';
 import { expect, test } from 'vitest';
-import { basemap, datawrapper } from '../src/graphics';
-import { light } from '../src/theme';
+import { maplibre } from '#core';
+import { basemap, datawrapper } from '#guardian/graphics';
+import { light } from '#guardian/theme';
 
 // The ids of the map style of Datawrapper. It also has `road_major_motorway_ramp-copy`, which the basemap does not need.
 const datawrapperIds = [

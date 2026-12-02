@@ -1,5 +1,5 @@
-import { design, zoom } from 'cartoforme-core';
-import { lines, visibility } from '../tools';
+import { design, zoom } from '#core';
+import { lines, visibility } from '#guardian/tools';
 
 export const boundaryState = design(
 	{ visibility, lines },

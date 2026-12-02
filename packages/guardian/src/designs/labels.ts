@@ -1,11 +1,5 @@
-import {
-	type ColorKey,
-	type LayerPart,
-	type Theme,
-	design,
-	zoom,
-} from 'cartoforme-core';
-import { label, markers, visibility } from '../tools';
+import { type ColorKey, type LayerPart, type Theme, design, zoom } from '#core';
+import { label, markers, visibility } from '#guardian/tools';
 
 // Settings that all place labels share.
 const placeLabel = ({ color, options }: Theme): LayerPart<'symbol'> => ({

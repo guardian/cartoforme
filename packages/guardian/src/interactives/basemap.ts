@@ -1,5 +1,5 @@
-import { group } from 'cartoforme-core';
-import { background } from '../designs';
+import { group } from '#core';
+import { background } from '#guardian/designs';
 import * as p from './plates';
 
 // A road casing must not draw over the fill of an earlier road, or the roads do not join at junctions.
@@ -77,7 +77,7 @@ const labels = group({
 });
 
 /**
- * The Protomaps basemap. Each group can render alone, or with the others.
+ * The interactives basemap. Each group can render alone, or with the others.
  */
 export const basemap = group({
 	background,

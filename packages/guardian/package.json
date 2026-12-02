@@ -7,24 +7,29 @@
 	],
 	"type": "module",
 	"exports": {
-		".": {
-			"types": "./dist/index.d.mts",
-			"default": "./dist/index.mjs"
-		},
 		"./core": {
 			"types": "./dist/core.d.mts",
 			"default": "./dist/core.mjs"
 		},
-		"./protomaps": {
-			"types": "./dist/protomaps.d.mts",
-			"default": "./dist/protomaps.mjs"
+		"./theme": {
+			"types": "./dist/theme.d.mts",
+			"default": "./dist/theme.mjs"
+		},
+		"./interactives": {
+			"types": "./dist/interactives.d.mts",
+			"default": "./dist/interactives.mjs"
 		},
 		"./graphics": {
 			"types": "./dist/graphics.d.mts",
 			"default": "./dist/graphics.mjs"
 		},
-		"./protomaps.light.json": "./dist/protomaps.light.json",
-		"./graphics.light.json": "./dist/graphics.light.json"
+		"./printer/maplibre": {
+			"types": "./dist/printer/maplibre.d.mts",
+			"default": "./dist/printer/maplibre.mjs"
+		},
+		"./interactives.light.json": "./dist/interactives.light.json",
+		"./graphics.light.json": "./dist/graphics.light.json",
+		"./package.json": "./package.json"
 	},
 	"scripts": {
 		"build": "tsdown",
@@ -34,8 +39,5 @@
 	"dependencies": {
 		"@maplibre/maplibre-gl-style-spec": "26.5.1",
 		"@types/geojson": "7946.0.16"
-	},
-	"devDependencies": {
-		"cartoforme-core": "*"
 	}
 }

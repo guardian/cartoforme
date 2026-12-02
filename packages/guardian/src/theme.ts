@@ -1,5 +1,5 @@
 import type { SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { theme, type SpecShape } from 'cartoforme-core';
+import { theme, type SpecShape } from '#core';
 
 export interface Options {
 	/**

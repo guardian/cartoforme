@@ -1,8 +1,8 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { group, layer, maplibre, source } from 'cartoforme-core';
 import { expect, test } from 'vitest';
-import { layer as protomapsLayer } from '../src/protomaps';
-import { light } from '../src/theme';
+import { group, layer, maplibre, source } from '#core';
+import { layer as protomapsLayer } from '#guardian/interactives';
+import { light } from '#guardian/theme';
 
 const results = source('results', {
 	type: 'geojson',

@@ -1,6 +1,6 @@
 import type { ExpressionFilterSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { type Filter, type Vocabulary } from 'cartoforme-core';
-import * as designs from '../designs';
+import { type Filter, type Vocabulary } from '#core';
+import * as designs from '#guardian/designs';
 import { protomaps } from './source';
 
 const oceanKinds = ['ocean', 'sea', 'bay', 'strait', 'fjord'] as const;

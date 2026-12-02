@@ -1,5 +1,5 @@
-import { type LayerPart, type Theme, design, zoom } from 'cartoforme-core';
-import { fills, lines, outline, visibility } from '../tools';
+import { type LayerPart, type Theme, design, zoom } from '#core';
+import { fills, lines, outline, visibility } from '#guardian/tools';
 
 const fill = ({ color }: Theme): LayerPart<'fill'> => ({
 	type: 'fill',

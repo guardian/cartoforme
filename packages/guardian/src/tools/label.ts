@@ -4,7 +4,7 @@ import {
 	type FaceKey,
 	type SizeKey,
 	type Value,
-} from 'cartoforme-core';
+} from '#core';
 import { colorOf, type Color } from './color';
 
 const haloWidths = { thin: 1, medium: 1.4, thick: 2 } as const;

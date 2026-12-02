@@ -4,7 +4,7 @@ import {
 	type Value,
 	mapOutputs,
 	tool,
-} from 'cartoforme-core';
+} from '#core';
 
 export const markers = tool({
 	/**

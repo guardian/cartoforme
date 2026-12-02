@@ -1,4 +1,4 @@
-import * as designs from '../designs';
+import * as designs from '#guardian/designs';
 import { openmaptiles as omt, terrain } from './source';
 
 const tunnel = 'tunnel';

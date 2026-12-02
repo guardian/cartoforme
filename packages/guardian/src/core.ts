@@ -1,1 +1,1 @@
-export * from 'cartoforme-core';
+export * from '#core';

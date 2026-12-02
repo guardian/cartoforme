@@ -2,11 +2,11 @@ import {
 	validateStyleMin,
 	type LayerSpecification,
 } from '@maplibre/maplibre-gl-style-spec';
-import { design, group, layer, maplibre } from 'cartoforme-core';
 import { expect, test } from 'vitest';
-import { basemap, protomaps } from '../src/protomaps';
-import { light } from '../src/theme';
-import { fills } from '../src/tools';
+import { design, group, layer, maplibre } from '#core';
+import { basemap, protomaps } from '#guardian/interactives';
+import { light } from '#guardian/theme';
+import { fills } from '#guardian/tools';
 
 const sources = {
 	results: { type: 'geojson', data: 'https://example.com/results.json' },

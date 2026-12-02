@@ -1,4 +1,4 @@
-import { type Value, mapOutputs, tool } from 'cartoforme-core';
+import { type Value, mapOutputs, tool } from '#core';
 
 // The methods know the layers of a tunnel by name: `casing` and `fill`.
 export const tunnels = tool({
