@@ -71,33 +71,24 @@ feature's look is kept separate from the data it draws.
 - **resources**: plates carry their source definitions. The theme gives the glyphs and sprite URLs.
   A printer adds only what the rendered layers use.
 
-## Bundle size
-
-Do not import runtime values from `@maplibre/maplibre-gl-style-spec` in library code. Its
-`expression` and `latest` exports bring in the expression engine or the full reference (tens of kB).
-Copy the small parts that are needed, as `expressions.ts` and `opacityKeys` do. A test compares each
-copy with the reference.
-
 ## Repository
 
 - `packages/core` is the toolkit. It is private and has no public name. The published package
   bundles it.
-- `packages/guardian` is the Guardian implementer, published as `@guardian/cartoforme`. Its `/core`
-  subpath re-exports the toolkit for consumers who customise.
-- The `Register` augmentation in `theme.ts` names `@guardian/cartoforme/core`, not `cartoforme-core`.
-  Consumers do not have `cartoforme-core`, so TypeScript would ignore the augmentation without
+- `packages/guardian` is the Guardian implementer, published as `@guardian/cartoforme`. The package
+  has no root export. Its subpaths are `/core` (re-exports the toolkit for consumers who customise),
+  `/theme`, `/interactives`, `/graphics`, `/printer/maplibre`, and the prebuilt styles
+  `/interactives.light.json` and `/graphics.light.json`.
+- Inside `packages/guardian`, `#core` is the toolkit and `#guardian/*` is `src/*`. The aliases are
+  `paths` in the tsconfigs, and `alias` in `vitest.config.ts` and in the Vite config of `proof`.
+- The `Register` augmentation in `theme.ts` names `@guardian/cartoforme/core`, not `#core`.
+  Consumers do not have `#core`, so TypeScript would ignore the augmentation without
   an error. Colour keys would then be any string.
 - tsdown makes the declaration files with `packages/guardian/tsconfig.build.json`. It includes the source of
-  core and maps `cartoforme-core` to it, so that the declarations of core are in the bundle. This needs
+  core and maps `#core` to it, so that the declarations of core are in the bundle. This needs
   TypeScript 7.1 or later: the 7.0 generator uses the folder of the tsconfig as `rootDir`.
 
 ## How we work
-
-- One tier at a time. Each tier's API is agreed from the consumer's side, by
-  writing the consumer code first, before it is built and before moving on.
-
-- The predecessor is a reference, not a constraint. There is no compatibility
-  with its API.
 
 - Keep tests few and high-level. Too many and too specific tests only hold up development.
 
