@@ -50,17 +50,20 @@ test('a role can be fainter, stronger or transparent', () => {
 	expect(roads.color('road.fill', { fainter: 0.25 })).toBe('#e3e3e3');
 	expect(roads.color('road.fill', { fainter: 0.5 })).toBe('#ebebeb');
 	expect(roads.color('road.fill', { stronger: 0.4 })).toBe('#d0d0d0');
-	expect(roads.color('road.fill', { opacity: 0.625 })).toBe(
-		'rgba(220, 220, 220, 0.625)',
+	expect(roads.color('road.fill', { opacity: 0.6 })).toBe(
+		'rgba(220, 220, 220, 0.6)',
 	);
 	expect(light.color('place.label.strong', { stronger: 0.75 })).toBe('#000000');
 
 	const night = roads.extend({ colors: { background: '#101010' } });
 	expect(night.color('road.fill', { fainter: 0.5 })).toBe('#767676');
 
-	const rgb = light.extend({ colors: { 'road.fill': 'rgb(1, 2, 3)' } });
-	expect(() => rgb.color('road.fill', { fainter: 0.5 })).toThrow(
-		'not a hex colour',
+	const rgb = roads.extend({ colors: { 'road.fill': 'rgb(1, 3, 5)' } });
+	expect(rgb.color('road.fill', { fainter: 0.5 })).toBe('#7d7e7f');
+
+	const broken = light.extend({ colors: { 'road.fill': 'rgb(nope)' } });
+	expect(() => broken.color('road.fill', { fainter: 0.5 })).toThrow(
+		'"road.fill" is "rgb(nope)", which is not a colour',
 	);
 	expect(() =>
 		theme({

@@ -1,3 +1,5 @@
+import { lighten, mixToward, withOpacity } from './color';
+
 export type Palette = Readonly<Record<string, `#${string}`>>;
 
 export interface FaceSpec {
@@ -76,7 +78,7 @@ interface ColorChanges {
 }
 
 /**
- * One change to the colour of a role. Each amount is from 0 to 1. The role must be a hex colour.
+ * One change to the colour of a role. Each amount is from 0 to 1.
  */
 export type ColorChange = {
 	[K in keyof ColorChanges]: Pick<ColorChanges, K> & {
@@ -172,22 +174,19 @@ export class Theme {
 		};
 
 		this.color = (key, change) => {
-			const hex = roleColor(key);
+			const color = roleColor(key);
 
 			if (change === undefined) {
-				return hex;
+				return color;
 			}
-
-			const color = rgbOf(hex, key);
 
 			if (change.opacity !== undefined) {
-				return `rgba(${color.join(', ')}, ${change.opacity})`;
+				return withOpacity(color, change.opacity, key);
 			}
 
-			const background = rgbOf(roleColor('background'), 'background');
 			const t = change.fainter ?? -(change.stronger ?? 0);
 
-			return hexOf(color.map((c, i) => c + ((background[i] ?? c) - c) * t));
+			return mixToward(color, roleColor('background'), t, key);
 		};
 
 		this.face = (key) => {
@@ -297,64 +296,5 @@ function resolve(
 		);
 	}
 
-	return hexOf(lighten(rgbOf(hex, input), Number(points)));
+	return lighten(hex, Number(points), input);
 }
-
-// Changes the HSL lightness by `points` percentage points, and keeps the hue and the saturation.
-function lighten(rgb: number[], points: number): number[] {
-	const [r = 0, g = 0, b = 0] = rgb.map((c) => c / 255);
-	const max = Math.max(r, g, b);
-	const min = Math.min(r, g, b);
-	const l = (max + min) / 2;
-	const d = max - min;
-	const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-
-	let h = 0;
-	if (d !== 0 && max === r) {
-		h = ((g - b) / d) % 6;
-	} else if (d !== 0 && max === g) {
-		h = (b - r) / d + 2;
-	} else if (d !== 0) {
-		h = (r - g) / d + 4;
-	}
-
-	const lightness = Math.min(1, Math.max(0, l + points / 100));
-	const chroma = (1 - Math.abs(2 * lightness - 1)) * s;
-	const x = chroma * (1 - Math.abs((((h % 2) + 2) % 2) - 1));
-	const m = lightness - chroma / 2;
-	const sector = Math.floor(((h % 6) + 6) % 6);
-	const [r1, g1, b1] = [
-		[chroma, x, 0],
-		[x, chroma, 0],
-		[0, chroma, x],
-		[0, x, chroma],
-		[x, 0, chroma],
-		[chroma, 0, x],
-	][sector] ?? [0, 0, 0];
-
-	return [r1, g1, b1].map((c = 0) => (c + m) * 255);
-}
-
-function rgbOf(color: string, name: string): number[] {
-	const digits = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1];
-
-	if (digits === undefined) {
-		throw new Error(
-			`The colour "${name}" is "${color}", which is not a hex colour, so it cannot change.`,
-		);
-	}
-
-	const full =
-		digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits;
-
-	return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
-}
-
-const hexOf = (rgb: number[]) =>
-	`#${rgb
-		.map((c) =>
-			Math.round(Math.min(255, Math.max(0, c)))
-				.toString(16)
-				.padStart(2, '0'),
-		)
-		.join('')}`;

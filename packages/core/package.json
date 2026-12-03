@@ -11,6 +11,10 @@
 	},
 	"dependencies": {
 		"@maplibre/maplibre-gl-style-spec": "26.5.1",
-		"@types/geojson": "7946.0.16"
+		"@types/geojson": "7946.0.16",
+		"culori": "4.0.2"
+	},
+	"devDependencies": {
+		"@types/culori": "4.0.1"
 	}
 }
