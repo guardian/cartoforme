@@ -232,16 +232,7 @@ export const roadMotorwayRamp = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: {
-					'line-color': zoom(
-						{
-							0: theme.color('road.fill'),
-							10: theme.color('road.fill', { stronger: 0.25 }),
-							13: theme.color('road.fill'),
-						},
-						'step',
-					),
-				},
+				paint: { 'line-color': theme.color('road.fill') },
 			},
 			round,
 			tools.roads.width(rampWidth),
