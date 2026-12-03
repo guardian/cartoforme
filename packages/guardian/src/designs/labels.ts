@@ -205,7 +205,9 @@ export const labelPlaceCapital = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(zoom({ 0: 'sans.bold', 12: 'headline.bold' }, 'step')),
-		tools.label.size(zoom({ 4: 'sm', 8: 'md', 12: 'lg' }, 'linear')),
+		tools.label.size(
+			zoom({ 4: 'sm', 6: 13, 8: 'md', 10: 15, 12: 'lg' }, 'step'),
+		),
 		tools.markers.icon(zoom({ 0: 'guardian:square-12', 12: null }, 'step')),
 		tools.markers.size(0.625),
 		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 })),
@@ -232,7 +234,7 @@ export const labelPlaceIsland = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface('sans'),
-		tools.label.size(zoom({ 0: 'sm', 2: 'sm', 4: 'md' }, 1.4)),
+		tools.label.size(zoom({ 0: 'sm', 3: 13, 4: 'md' }, 'step')),
 		tools.visibility.opacity(zoom({ 2: 0.5, 4: 1, 8: 1, 10: 0 })),
 	],
 );
@@ -246,7 +248,7 @@ export const labelPlaceCountryMinor = design(
 		tools.label.typeface(
 			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
 		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 1.6)),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 'step')),
 		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
 	],
 );
@@ -260,7 +262,7 @@ export const labelPlaceCountryMajor = design(
 		tools.label.typeface(
 			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
 		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 1.2)),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 'step')),
 		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
 		{ layout: { 'text-allow-overlap': true } },
 	],
