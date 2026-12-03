@@ -158,7 +158,9 @@ const copyright =
  * does not draw, and removes the cartoforme metadata. Each layer of the basemap must be in the
  * document, and the document must have no other layers.
  */
-export function datawrapper(style: StyleSpecification): StyleSpecification {
+export function prepareForDatawrapper(
+	style: StyleSpecification,
+): StyleSpecification {
 	const unused = new Set(Object.keys(ids));
 	const unknown: string[] = [];
 

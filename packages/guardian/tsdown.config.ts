@@ -22,7 +22,7 @@ export default defineConfig({
 			for (const [mode, theme] of Object.entries(themes)) {
 				const styles = {
 					interactives: maplibre.style(interactives.basemap, theme),
-					graphics: graphics.datawrapper(
+					graphics: graphics.prepareForDatawrapper(
 						maplibre.style(graphics.basemap, theme),
 					),
 				};

@@ -1,6 +1,6 @@
 import {
 	basemap as graphics,
-	datawrapper,
+	prepareForDatawrapper,
 } from '@guardian/cartoforme/graphics';
 import { basemap as interactives } from '@guardian/cartoforme/interactives';
 import { maplibre } from '@guardian/cartoforme/printer/maplibre';
@@ -30,7 +30,7 @@ const proxied = (json: unknown): StyleSpecification =>
  * the Graphics basemap was made from.
  */
 export const styles: Readonly<Record<string, StyleSpecification>> = {
-	graphics: datawrapper(maplibre.style(graphics, themes.light)),
+	graphics: prepareForDatawrapper(maplibre.style(graphics, themes.light)),
 	'graphics (original)': reference(graphicsOriginal),
 	interactives: maplibre.style(interactives, themes.light),
 	reuters: reference(reuters),

@@ -1,7 +1,7 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { expect, test } from 'vitest';
 import { maplibre } from '#core';
-import { basemap, datawrapper } from '#guardian/graphics';
+import { basemap, prepareForDatawrapper } from '#guardian/graphics';
 import { light } from '#guardian/theme';
 
 // The ids of the map style of Datawrapper. It also has `road_major_motorway_ramp-copy`, which the basemap does not need.
@@ -70,7 +70,7 @@ const datawrapperIds = [
 ];
 
 test('the Graphics basemap makes the map style of Datawrapper', () => {
-	const style = datawrapper(maplibre.style(basemap, light));
+	const style = prepareForDatawrapper(maplibre.style(basemap, light));
 	expect(validateStyleMin(style)).toEqual([]);
 
 	// The basemap adds service road and primary road casings, and splits out the disputed boundaries.
@@ -89,5 +89,5 @@ test('a part of the Graphics basemap renders alone, but is not a Datawrapper sty
 	const style = maplibre.style(basemap.pick('land', 'labels.places'), light);
 	expect(validateStyleMin(style)).toEqual([]);
 	expect(Object.keys(style.sources)).toEqual(['openmaptiles']);
-	expect(() => datawrapper(style)).toThrow('Layers not in the document');
+	expect(() => prepareForDatawrapper(style)).toThrow('Layers not in the document');
 });

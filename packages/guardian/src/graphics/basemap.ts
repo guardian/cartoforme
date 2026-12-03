@@ -90,9 +90,9 @@ const labels = group(
 );
 
 /**
- * The Graphics basemap, on the OpenMapTiles and terrain tiles of Datawrapper. Each group can
- * render alone, or with the others. To make the map style of Datawrapper, give the style
- * document to `datawrapper`.
+ * The Graphics basemap, on the OpenMapTiles and terrain tiles of Datawrapper.
+ *
+ * To make the map style of Datawrapper, give the style document to `prepareForDatawrapper`.
  */
 export const basemap = group({
 	background,
