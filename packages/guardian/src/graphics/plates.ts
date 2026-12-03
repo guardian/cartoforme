@@ -23,24 +23,22 @@ export const landWood = designs.landWood
 	.source(omt.landcover)
 	.filter((f) => f.class('wood'));
 
-const mountain = (level: number, design: typeof designs.terrainCap) =>
-	design
+const mountain = (level: number) =>
+	designs.terrainShade
 		.id(`terrain-mountain-${level}`)
 		.source(terrain.relief)
 		.filter((f) => f.is('shadow', level));
 
-export const terrainMountain1 = mountain(1, designs.terrainCap);
-export const terrainMountain2 = mountain(2, designs.terrainCap);
-export const terrainMountain3 = mountain(3, designs.terrainShade).filter((f) =>
+export const terrainMountain3 = mountain(3).filter((f) =>
 	f.isNot('source_id', 2598, 4847, 4851),
 );
-export const terrainMountain4 = mountain(4, designs.terrainShade).filter((f) =>
+export const terrainMountain4 = mountain(4).filter((f) =>
 	f.isNot('source_id', 4848, 4852),
 );
-export const terrainMountain5 = mountain(5, designs.terrainShade).filter((f) =>
+export const terrainMountain5 = mountain(5).filter((f) =>
 	f.isNot('source_id', 4849),
 );
-export const terrainMountain6 = mountain(6, designs.terrainShade);
+export const terrainMountain6 = mountain(6);
 
 export const waterWaterway = designs.waterWaterway
 	.id('water-waterway')

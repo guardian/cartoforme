@@ -10,8 +10,6 @@ const land = group({
 });
 
 const terrain = group({
-	mountain1: p.terrainMountain1,
-	mountain2: p.terrainMountain2,
 	mountain3: p.terrainMountain3,
 	mountain4: p.terrainMountain4,
 	mountain5: p.terrainMountain5,

@@ -48,7 +48,7 @@ export const landIce = design({ visibility, fills }, ({ tools, theme }) => [
 const vegetation = (role: ColorKey) =>
 	design({ visibility, fills }, ({ tools, theme }) => [
 		{ type: 'fill', paint: { 'fill-color': theme.color(role) } },
-		tools.visibility.opacity(zoom({ 5: 0.2, 14: 1 }, 1.2)),
+		tools.visibility.opacity(zoom({ 5: 0.18, 14: 1 }, 1.2)),
 		{ minzoom: 5 },
 	]);
 
@@ -64,21 +64,8 @@ export const landPedestrian = design({ fills }, ({ theme }) => ({
 	},
 }));
 
-// The mountains are in six levels of data. The two looks are the white cap and the shade.
-export const terrainCap = design({ visibility, fills }, ({ tools, theme }) => [
-	{
-		type: 'fill',
-		maxzoom: 12,
-		paint: {
-			'fill-color': theme.color('mountain.cap.fill'),
-			'fill-outline-color': clear,
-		},
-	},
-	tools.visibility.opacity(
-		zoom({ 3: 0.0041, 3.5: 0.25, 6: 0.25, 11.9: 0.0041 }, 0.3),
-	),
-]);
-
+// The shade levels of the relief are nested, so each level darkens the ones below it. The opacity
+// of a level is high where it often stands alone, and low where several levels stack.
 export const terrainShade = design(
 	{ visibility, fills },
 	({ tools, theme }) => [
@@ -91,7 +78,18 @@ export const terrainShade = design(
 			},
 		},
 		tools.visibility.opacity(
-			zoom({ 3: 0.0041, 3.5: 0.25, 6: 0.18, 11.5: 0.15, 11.9: 0.03 }, 0.3),
+			zoom(
+				{
+					3: 0.0041,
+					3.5: 0.22,
+					5: 0.18,
+					7: 0.125,
+					9: 0.09,
+					11.5: 0.08,
+					11.9: 0.025,
+				},
+				0.3,
+			),
 		),
 	],
 );

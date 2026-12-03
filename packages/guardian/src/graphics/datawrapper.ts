@@ -13,8 +13,6 @@ const ids: Readonly<Record<string, string>> = {
 	'land-grass': 'landcover_grass',
 	'land-wood': 'landcover_wood',
 
-	'terrain-mountain-1': 'mountains_1',
-	'terrain-mountain-2': 'mountains_2',
 	'terrain-mountain-3': 'mountains_3',
 	'terrain-mountain-4': 'mountains_4',
 	'terrain-mountain-5': 'mountains_5',
@@ -87,10 +85,11 @@ const hidden = (
 	type: 'fill' | 'line',
 	sourceLayer: string,
 	filter?: ExpressionFilterSpecification,
+	source = 'openmaptiles',
 ): LayerSpecification => ({
 	id,
 	type,
-	source: 'openmaptiles',
+	source,
 	'source-layer': sourceLayer,
 	...(filter === undefined ? {} : { filter }),
 	layout: { visibility: 'none' },
@@ -134,6 +133,10 @@ const before: Readonly<Record<string, LayerSpecification[]>> = {
 
 const after: Readonly<Record<string, LayerSpecification[]>> = {
 	'land-grass': [hidden('park', 'fill', 'park')],
+	'land-wood': [
+		hidden('mountains_1', 'fill', 'relief', undefined, 'terrain'),
+		hidden('mountains_2', 'fill', 'relief', undefined, 'terrain'),
+	],
 	'bridge-waterway-fill': [
 		hidden('bridge_minor case', 'line', 'transportation', minorBridge),
 		hidden('bridge_major_casing', 'line', 'transportation', majorBridge),
