@@ -1,6 +1,6 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { expect, test } from 'vitest';
-import { group, layer, maplibre, source } from '#core';
+import { group, layer, maplibre, source, zoom } from '#core';
 import { layer as protomapsLayer } from '#guardian/interactives';
 import { light } from '#guardian/theme';
 
@@ -47,4 +47,26 @@ test('a layer asks the theme for tokens when it has one', () => {
 		paint: { 'fill-color': '#f9f9f9' },
 	});
 	expect(() => maplibre.style(map)).toThrow('no colour');
+});
+
+test('a zoom value steps unless it is given a curve', () => {
+	expect(zoom({ 4: 0.5, 8: 1 })).toEqual(['step', ['zoom'], 0.5, 8, 1]);
+	expect(zoom({ 4: 0.5, 8: 1 }, 'linear')).toEqual([
+		'interpolate',
+		['linear'],
+		['zoom'],
+		4,
+		0.5,
+		8,
+		1,
+	]);
+	expect(zoom({ 4: 0.5, 8: 1 }, 1.5)).toEqual([
+		'interpolate',
+		['exponential', 1.5],
+		['zoom'],
+		4,
+		0.5,
+		8,
+		1,
+	]);
 });

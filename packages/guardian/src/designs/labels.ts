@@ -62,7 +62,7 @@ export const labelWaterLineMinor = design(
 		tools.label.size('sm'),
 		tools.label.halo('thick'),
 		{ layout: { 'text-letter-spacing': 0.15 } },
-		tools.visibility.opacity(zoom({ 10: 0.25, 13: 1 })),
+		tools.visibility.opacity(zoom({ 10: 0.25, 13: 1 }, 'linear')),
 		{ minzoom: 10 },
 	],
 );
@@ -88,13 +88,10 @@ export const labelWaterPoint = design(
 				'text-rotation-alignment': 'map',
 			},
 			paint: {
-				'text-color': zoom(
-					{
-						2: theme.color('water.label', { fainter: 0.5 }),
-						4: theme.color('water.label', { fainter: 0.25 }),
-					},
-					'step',
-				),
+				'text-color': zoom({
+					2: theme.color('water.label', { fainter: 0.5 }),
+					4: theme.color('water.label', { fainter: 0.25 }),
+				}),
 			},
 		},
 		tools.label.typeface('sans.italic'),
@@ -124,8 +121,8 @@ export const labelPlaceOther = design(
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans', 15: 'sans.bold' }, 'step')),
-		tools.label.size(zoom({ 0: 'sm', 15: 'md' }, 'step')),
+		tools.label.typeface(zoom({ 0: 'sans', 15: 'sans.bold' })),
+		tools.label.size(zoom({ 0: 'sm', 15: 'md' })),
 		{ minzoom: 14 },
 	],
 );
@@ -136,10 +133,10 @@ export const labelPlaceSuburb = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 14: 'sans.bold', 15: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 14: 'sans.bold', 15: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 14: 'md', 15: 'lg' }, 'step')),
-		tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
+		tools.label.size(zoom({ 0: 'sm', 14: 'md', 15: 'lg' })),
+		tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 }, 'linear')),
 		{ minzoom: 12 },
 	],
 );
@@ -149,9 +146,9 @@ export const labelPlaceVillage = design(
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans', 14: 'sans.bold' }, 'step')),
-		tools.label.size(zoom({ 0: 'sm', 14: 'md' }, 'step')),
-		tools.visibility.opacity(zoom({ 12: 0.5, 14: 1 })),
+		tools.label.typeface(zoom({ 0: 'sans', 14: 'sans.bold' })),
+		tools.label.size(zoom({ 0: 'sm', 14: 'md' })),
+		tools.visibility.opacity(zoom({ 12: 0.5, 14: 1 }, 'linear')),
 		{ minzoom: 12 },
 	],
 );
@@ -162,10 +159,10 @@ export const labelPlaceTown = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 13: 'sans.bold', 14: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 13: 'sans.bold', 14: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 13: 'md', 14: 'lg' }, 'step')),
-		tools.visibility.opacity(zoom({ 10: 0.5, 11: 1 })),
+		tools.label.size(zoom({ 0: 'sm', 13: 'md', 14: 'lg' })),
+		tools.visibility.opacity(zoom({ 10: 0.5, 11: 1 }, 'linear')),
 		{ minzoom: 10 },
 	],
 );
@@ -176,10 +173,10 @@ export const labelPlaceCityMinor = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 11: 'sans.bold', 13: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 11: 'sans.bold', 13: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 12: 'md', 13: 'lg' }, 'step')),
-		tools.visibility.opacity(zoom({ 6: 0.5, 7: 1 })),
+		tools.label.size(zoom({ 0: 'sm', 12: 'md', 13: 'lg' })),
+		tools.visibility.opacity(zoom({ 6: 0.5, 7: 1 }, 'linear')),
 		{ minzoom: 6, maxzoom: 14 },
 	],
 );
@@ -190,11 +187,11 @@ export const labelPlaceCityMajor = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 7: 'sans.bold', 12: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 7: 'sans.bold', 12: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 9: 'md', 12: 'lg' }, 'step')),
-		tools.markers.icon(zoom({ 0: 'guardian:circle-12', 9: null }, 'step')),
-		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 })),
+		tools.label.size(zoom({ 0: 'sm', 9: 'md', 12: 'lg' })),
+		tools.markers.icon(zoom({ 0: 'guardian:circle-12', 9: null })),
+		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),
 		{ minzoom: 4, maxzoom: 13 },
 	],
 );
@@ -204,13 +201,11 @@ export const labelPlaceCapital = design(
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans.bold', 12: 'headline.bold' }, 'step')),
-		tools.label.size(
-			zoom({ 4: 'sm', 6: 13, 8: 'md', 10: 15, 12: 'lg' }, 'step'),
-		),
-		tools.markers.icon(zoom({ 0: 'guardian:square-12', 12: null }, 'step')),
+		tools.label.typeface(zoom({ 0: 'sans.bold', 12: 'headline.bold' })),
+		tools.label.size(zoom({ 4: 'sm', 6: 13, 8: 'md', 10: 15, 12: 'lg' })),
+		tools.markers.icon(zoom({ 0: 'guardian:square-12', 12: null })),
 		tools.markers.size(0.625),
-		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 })),
+		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),
 		{ minzoom: 4, maxzoom: 13 },
 	],
 );
@@ -221,9 +216,9 @@ export const labelPlaceState = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface('egyptian'),
-		tools.label.size(zoom({ 0: 'sm', 6: 13 }, 'step')),
+		tools.label.size(zoom({ 0: 'sm', 6: 13 })),
 		{ layout: { 'text-letter-spacing': 0.12 } },
-		tools.visibility.opacity(zoom({ 5: 0.5, 7: 1, 8: 0 })),
+		tools.visibility.opacity(zoom({ 5: 0.5, 7: 1, 8: 0 }, 'linear')),
 		{ minzoom: 5, maxzoom: 13 },
 	],
 );
@@ -234,8 +229,8 @@ export const labelPlaceIsland = design(
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface('sans'),
-		tools.label.size(zoom({ 0: 'sm', 3: 13, 4: 'md' }, 'step')),
-		tools.visibility.opacity(zoom({ 2: 0.5, 4: 1, 8: 1, 10: 0 })),
+		tools.label.size(zoom({ 0: 'sm', 3: 13, 4: 'md' })),
+		tools.visibility.opacity(zoom({ 2: 0.5, 4: 1, 8: 1, 10: 0 }, 'linear')),
 	],
 );
 
@@ -246,10 +241,10 @@ export const labelPlaceCountryMinor = design(
 		{ layout: { 'symbol-z-order': 'auto' } },
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 'step')),
-		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' })),
+		tools.visibility.opacity(zoom({ 8: 1, 9: 0 }, 'linear')),
 	],
 );
 
@@ -260,10 +255,10 @@ export const labelPlaceCountryMajor = design(
 		{ layout: { 'symbol-z-order': 'auto' } },
 		tools.label.halo('thick'),
 		tools.label.typeface(
-			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
+			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 'step')),
-		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' })),
+		tools.visibility.opacity(zoom({ 8: 1, 9: 0 }, 'linear')),
 		{ layout: { 'text-allow-overlap': true } },
 	],
 );

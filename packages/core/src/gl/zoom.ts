@@ -16,7 +16,7 @@ export type Value<T> = T | ExpressionSpecification;
 
 /**
  * A GL expression that changes with zoom. Below the first stop, the value is the value of the first
- * stop. By default, numbers interpolate linearly and other values step.
+ * stop. By default, the value steps.
  */
 export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 	// Object keys such as `5.5` are not in numeric order.
@@ -34,8 +34,7 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 	}
 
 	const pairs = entries.map(([z, value]) => [z, literal(value)]);
-	const numbers = entries.every(([, value]) => typeof value === 'number');
-	const resolved = curve ?? (numbers ? 'linear' : 'step');
+	const resolved = curve ?? 'step';
 
 	if (resolved === 'step') {
 		// Below the first stop, `step` gives its first output. So the zoom of the first stop is not used.

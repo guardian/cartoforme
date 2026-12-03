@@ -14,26 +14,20 @@ export const landResidential = design({ visibility, fills }, ({ theme }) => ({
 	minzoom: 5,
 	maxzoom: 11,
 	paint: {
-		'fill-color': zoom(
-			{
-				5: theme.color('landuse.residential.fill', { fainter: 0.5 }),
-				7: theme.color('landuse.residential.fill'),
-			},
-			'step',
-		),
+		'fill-color': zoom({
+			5: theme.color('landuse.residential.fill', { fainter: 0.5 }),
+			7: theme.color('landuse.residential.fill'),
+		}),
 	},
 }));
 
 export const landIce = design({ visibility, fills }, ({ theme }) => ({
 	type: 'fill',
 	paint: {
-		'fill-color': zoom(
-			{
-				0: theme.color('ice.fill'),
-				4: theme.color('ice.fill', { fainter: 0.5 }),
-			},
-			'step',
-		),
+		'fill-color': zoom({
+			0: theme.color('ice.fill'),
+			4: theme.color('ice.fill', { fainter: 0.5 }),
+		}),
 		'fill-outline-color': clear,
 	},
 }));
@@ -46,15 +40,12 @@ const vegetation = (
 	type: 'fill',
 	minzoom: 5,
 	paint: {
-		'fill-color': zoom(
-			{
-				5: color(role, { fainter: 0.75 }),
-				8: color(role, { fainter: 0.5 }),
-				12: color(role, { fainter: 0.25 }),
-				14: color(role),
-			},
-			'step',
-		),
+		'fill-color': zoom({
+			5: color(role, { fainter: 0.75 }),
+			8: color(role, { fainter: 0.5 }),
+			12: color(role, { fainter: 0.25 }),
+			14: color(role),
+		}),
 	},
 });
 
@@ -92,11 +83,14 @@ export const terrainShade = design(
 			},
 		},
 		tools.visibility.opacity(
-			zoom({
-				4: 0.16,
-				11: 0.08,
-				14: 0,
-			}),
+			zoom(
+				{
+					4: 0.16,
+					11: 0.08,
+					14: 0,
+				},
+				'linear',
+			),
 		),
 	],
 );

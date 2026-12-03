@@ -14,7 +14,7 @@ export const waterBody = design(
 				type: 'line',
 				paint: {
 					'line-color': theme.color('water.stroke'),
-					'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }, 'step'),
+					'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }),
 				},
 			},
 			{ minzoom: 4 },
@@ -30,7 +30,7 @@ export const waterOcean = design(
 			type: 'line',
 			paint: {
 				'line-color': theme.color('water.stroke'),
-				'line-width': zoom({ 0: 0.5, 7: 1, 11: 2 }, 'step'),
+				'line-width': zoom({ 0: 0.5, 7: 1, 11: 2 }),
 			},
 		}),
 		fill: ({ theme }) => fill(theme),
@@ -42,7 +42,7 @@ export const waterWaterway = design({ visibility, lines }, ({ theme }) => [
 		type: 'line',
 		paint: {
 			'line-color': theme.color('water.stroke'),
-			'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }, 'step'),
+			'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }),
 		},
 	},
 	{ minzoom: 8 },
