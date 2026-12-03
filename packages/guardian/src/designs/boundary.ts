@@ -18,20 +18,33 @@ export const boundaryState = design(
 	],
 );
 
-const country = design({ visibility, lines }, ({ tools, theme }) => [
-	{
-		type: 'line',
-		paint: {
-			'line-color': theme.color('boundary.country.line'),
-			'line-width': zoom({ 0: 0.5, 4: 0.75, 10: 2 }),
-			'line-blur': zoom({ 0: 1, 9: 1.5 }, 'step'),
+export const boundaryCountry = design(
+	{ visibility, lines },
+	({ tools, theme }) => [
+		{
+			type: 'line',
+			paint: {
+				'line-color': theme.color('boundary.country.line'),
+				'line-width': zoom({ 0: 0.5, 4: 0.75, 10: 2 }),
+				'line-blur': zoom({ 0: 1, 9: 1.5 }, 'step'),
+			},
 		},
-	},
-	tools.lines.joins('round'),
-]);
+		tools.lines.joins('round'),
+	],
+);
 
-export const boundaryCountry = country;
-
-export const boundaryDisputed = country.redesign(() => ({
-	paint: { 'line-dasharray': zoom({ 0: [4, 4], 12: [6, 6] }, 'step') },
-}));
+export const boundaryDisputed = design(
+	{ visibility, lines },
+	({ tools, theme }) => [
+		{
+			type: 'line',
+			paint: {
+				'line-color': theme.color('boundary.country.line'),
+				'line-width': zoom({ 0: 0.5, 4: 0.75, 10: 2 }),
+				'line-blur': zoom({ 0: 1, 9: 1.5 }, 'step'),
+				'line-dasharray': zoom({ 0: [4, 4], 12: [6, 6] }, 'step'),
+			},
+		},
+		tools.lines.joins('round'),
+	],
+);

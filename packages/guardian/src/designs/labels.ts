@@ -230,21 +230,31 @@ export const labelPlaceIsland = design(
 	],
 );
 
-// The size of a country label grows with the zoom. The face changes from sans to serif to headline.
-const country = (base: number) =>
-	design({ visibility, label }, ({ tools, theme }) => [
+export const labelPlaceCountryMinor = design(
+	{ visibility, label },
+	({ tools, theme }) => [
 		placeLabel(theme),
 		{ layout: { 'symbol-z-order': 'auto' } },
 		tools.label.halo('thick'),
 		tools.label.typeface(
 			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
 		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, base)),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 1.6)),
 		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
-	]);
+	],
+);
 
-export const labelPlaceCountryMinor = country(1.6);
-
-export const labelPlaceCountryMajor = country(1.2).redesign(() => ({
-	layout: { 'text-allow-overlap': true },
-}));
+export const labelPlaceCountryMajor = design(
+	{ visibility, label },
+	({ tools, theme }) => [
+		placeLabel(theme),
+		{ layout: { 'symbol-z-order': 'auto' } },
+		tools.label.halo('thick'),
+		tools.label.typeface(
+			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }, 'step'),
+		),
+		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' }, 1.2)),
+		tools.visibility.opacity(zoom({ 8: 1, 9: 0 })),
+		{ layout: { 'text-allow-overlap': true } },
+	],
+);

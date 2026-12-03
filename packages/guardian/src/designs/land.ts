@@ -1,4 +1,4 @@
-import { type ColorKey, design, layer, zoom } from '#core';
+import { design, layer, zoom } from '#core';
 import { fills, visibility } from '#guardian/tools';
 
 const clear = 'rgba(0, 0, 0, 0)';
@@ -33,16 +33,23 @@ export const landIce = design({ visibility, fills }, ({ tools, theme }) => [
 ]);
 
 // Vegetation fades in as the map zooms in.
-const vegetation = (role: ColorKey) =>
-	design({ visibility, fills }, ({ tools, theme }) => [
-		{ type: 'fill', paint: { 'fill-color': theme.color(role) } },
-		tools.visibility.opacity(zoom({ 5: 0.18, 14: 1 }, 1.2)),
-		{ minzoom: 5 },
-	]);
+export const landGrass = design({ visibility, fills }, ({ tools, theme }) => [
+	{ type: 'fill', paint: { 'fill-color': theme.color('grass.fill') } },
+	tools.visibility.opacity(zoom({ 5: 0.18, 14: 1 }, 1.2)),
+	{ minzoom: 5 },
+]);
 
-export const landGrass = vegetation('grass.fill');
-export const landWood = vegetation('wood.fill');
-export const landPark = vegetation('park.fill');
+export const landWood = design({ visibility, fills }, ({ tools, theme }) => [
+	{ type: 'fill', paint: { 'fill-color': theme.color('wood.fill') } },
+	tools.visibility.opacity(zoom({ 5: 0.18, 14: 1 }, 1.2)),
+	{ minzoom: 5 },
+]);
+
+export const landPark = design({ visibility, fills }, ({ tools, theme }) => [
+	{ type: 'fill', paint: { 'fill-color': theme.color('park.fill') } },
+	tools.visibility.opacity(zoom({ 5: 0.18, 14: 1 }, 1.2)),
+	{ minzoom: 5 },
+]);
 
 export const landPedestrian = design({ fills }, ({ theme }) => ({
 	type: 'fill',
