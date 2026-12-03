@@ -84,6 +84,8 @@ const labels = group(
 					['get', 'name_en'],
 					['get', 'name'],
 				],
+				// Disable fade-ins for all labels
+				fade: false,
 			},
 		},
 	},
