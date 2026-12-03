@@ -87,13 +87,20 @@ export const labelWaterPoint = design(
 				'text-field': theme.options.textField,
 				'text-rotation-alignment': 'map',
 			},
-			paint: { 'text-color': theme.color('water.label') },
+			paint: {
+				'text-color': zoom(
+					{
+						2: theme.color('water.label', { fainter: 0.5 }),
+						4: theme.color('water.label', { fainter: 0.25 }),
+					},
+					'step',
+				),
+			},
 		},
 		tools.label.typeface('sans.italic'),
 		tools.label.size('sm'),
 		tools.label.halo('thick'),
 		{ layout: { 'text-letter-spacing': 0.1 } },
-		tools.visibility.opacity(zoom({ 2: 0.5, 4: 0.75 })),
 		{ minzoom: 2 },
 	],
 );

@@ -17,7 +17,7 @@ test('a consumer adds layers to a source, with no theme', () => {
 				type: 'fill',
 				'source-layer': 'earth',
 				filter: (f) => f.is('kind', 'earth'),
-				paint: { 'fill-color': '#f8f8f8' },
+				paint: { 'fill-color': '#f9f9f9' },
 			}),
 			results: layer({ id: 'results', type: 'fill', source: results }),
 		}),
@@ -39,12 +39,12 @@ test('a layer asks the theme for tokens when it has one', () => {
 			id: 'land',
 			type: 'fill',
 			'source-layer': 'earth',
-			paint: { 'fill-color': color('land.fill') },
+			paint: { 'fill-color': color('background') },
 		})),
 	});
 
 	expect(maplibre.style(map, light).layers[0]).toMatchObject({
-		paint: { 'fill-color': '#f8f8f8' },
+		paint: { 'fill-color': '#f9f9f9' },
 	});
 	expect(() => maplibre.style(map)).toThrow('no colour');
 });

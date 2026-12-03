@@ -8,6 +8,13 @@ test('token keys come from the spec', () => {
 	light.color('road.fill');
 	// @ts-expect-error no such colour
 	light.color('road.nope');
+	light.color('road.fill', { fainter: 0.5 });
+	light.color('road.fill', { stronger: 0.25 });
+	light.color('road.fill', { opacity: 0.625 });
+	// @ts-expect-error a role changes in one way only
+	light.color('road.fill', { fainter: 0.5, opacity: 0.5 });
+	// @ts-expect-error a change goes after the role
+	light.color('road.fill~~');
 	light.face('sans.bold');
 	// @ts-expect-error headline has no italic
 	light.face('headline.italic');
@@ -54,7 +61,7 @@ test('a protomaps layer checks its source layer and its filter', () => {
 		type: 'fill',
 		'source-layer': 'places',
 		filter: (f) => f.kind('locality'),
-		paint: { 'fill-color': color('land.fill') },
+		paint: { 'fill-color': color('background') },
 	}));
 	protomaps_layer({
 		id: 'c',

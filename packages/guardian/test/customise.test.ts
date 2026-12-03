@@ -21,7 +21,7 @@ test('a consumer changes stock pieces where they sit, and the stock stays the sa
 
 	const landMass = design({ fills }, ({ theme: { color } }) => ({
 		type: 'fill',
-		paint: { 'fill-color': color('land.fill') },
+		paint: { 'fill-color': color('background') },
 	}))
 		.id('land-mass')
 		.source(protomaps.earth)

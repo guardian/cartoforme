@@ -24,6 +24,7 @@ export {
 	theme,
 	isRawColor,
 	type ColorKey,
+	type ColorChange,
 	type FaceKey,
 	type SizeKey,
 	type Register,

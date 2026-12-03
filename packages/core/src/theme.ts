@@ -52,13 +52,38 @@ export type Spec = Register extends { spec: infer S extends SpecShape }
 type Keys<T> = keyof T & string;
 
 /**
- * A colour role takes a palette key, a palette key with an opacity in percent after a slash
- * (`'gray.450/62.5'`), or a `#`, `rgb` or `hsl` colour. The theme checks palette keys when it is made.
+ * A colour role takes a palette key, a palette key with a change of HSL lightness in percentage
+ * points (`'gray+36'`, `'gray-6'`), or a `#`, `rgb` or `hsl` colour. The theme checks palette keys
+ * when it is made.
  */
 export const isRawColor = (value: string): boolean =>
 	value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl');
 
 export type ColorKey = Keys<Spec['colors']>;
+
+interface ColorChanges {
+	/**
+	 * Part of the way to the `background` role: `0.5` is halfway.
+	 */
+	readonly fainter: number;
+
+	/**
+	 * Further away from the `background` role, by a part of the distance between them.
+	 */
+	readonly stronger: number;
+
+	readonly opacity: number;
+}
+
+/**
+ * One change to the colour of a role. Each amount is from 0 to 1. The role must be a hex colour.
+ */
+export type ColorChange = {
+	[K in keyof ColorChanges]: Pick<ColorChanges, K> & {
+		readonly [O in Exclude<keyof ColorChanges, K>]?: never;
+	};
+}[keyof ColorChanges];
+
 export type SizeKey = Keys<Spec['sizes']>;
 
 /**
@@ -110,9 +135,9 @@ export class Theme {
 	// The members are properties, not methods, so that a destructured `color` keeps its theme...
 
 	/**
-	 * The colour of a role, as a hex or `rgba()` string.
+	 * The colour of a role, with an optional change, as a hex or `rgba()` string.
 	 */
-	readonly color: (key: ColorKey) => string;
+	readonly color: (key: ColorKey, change?: ColorChange) => string;
 
 	/**
 	 * The font and the letter spacing of a face.
@@ -138,12 +163,31 @@ export class Theme {
 		const faces: Readonly<Record<string, FaceSpec | undefined>> = spec.faces;
 		const sizes: Readonly<Record<string, number | undefined>> = spec.sizes;
 
-		this.color = (key) => {
+		const roleColor = (key: string) => {
 			const color = colors.get(key);
 			if (color === undefined) {
 				throw new Error(`The theme has no colour "${key}".`);
 			}
 			return color;
+		};
+
+		this.color = (key, change) => {
+			const hex = roleColor(key);
+
+			if (change === undefined) {
+				return hex;
+			}
+
+			const color = rgbOf(hex, key);
+
+			if (change.opacity !== undefined) {
+				return `rgba(${color.join(', ')}, ${change.opacity})`;
+			}
+
+			const background = rgbOf(roleColor('background'), 'background');
+			const t = change.fainter ?? -(change.stronger ?? 0);
+
+			return hexOf(color.map((c, i) => c + ((background[i] ?? c) - c) * t));
 		};
 
 		this.face = (key) => {
@@ -237,20 +281,80 @@ function resolve(
 		return input;
 	}
 
-	const [key = '', percent] = input.split('/');
+	const exact = palette[input];
+
+	if (exact !== undefined) {
+		return exact;
+	}
+
+	const [, key = input, points] =
+		/^(.+?)([+-]\d+(?:\.\d+)?)$/.exec(input) ?? [];
 	const hex = palette[key];
 
-	if (hex === undefined) {
+	if (hex === undefined || points === undefined) {
 		throw new Error(
 			`The colour "${role}" uses "${key}", which is not in the palette.`,
 		);
 	}
 
-	if (percent === undefined) {
-		return hex;
+	return hexOf(lighten(rgbOf(hex, input), Number(points)));
+}
+
+// Changes the HSL lightness by `points` percentage points, and keeps the hue and the saturation.
+function lighten(rgb: number[], points: number): number[] {
+	const [r = 0, g = 0, b = 0] = rgb.map((c) => c / 255);
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+	const d = max - min;
+	const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+
+	let h = 0;
+	if (d !== 0 && max === r) {
+		h = ((g - b) / d) % 6;
+	} else if (d !== 0 && max === g) {
+		h = (b - r) / d + 2;
+	} else if (d !== 0) {
+		h = (r - g) / d + 4;
 	}
 
-	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	const lightness = Math.min(1, Math.max(0, l + points / 100));
+	const chroma = (1 - Math.abs(2 * lightness - 1)) * s;
+	const x = chroma * (1 - Math.abs((((h % 2) + 2) % 2) - 1));
+	const m = lightness - chroma / 2;
+	const sector = Math.floor(((h % 6) + 6) % 6);
+	const [r1, g1, b1] = [
+		[chroma, x, 0],
+		[x, chroma, 0],
+		[0, chroma, x],
+		[0, x, chroma],
+		[x, 0, chroma],
+		[chroma, 0, x],
+	][sector] ?? [0, 0, 0];
 
-	return `rgba(${r}, ${g}, ${b}, ${Number(percent) / 100})`;
+	return [r1, g1, b1].map((c = 0) => (c + m) * 255);
 }
+
+function rgbOf(color: string, name: string): number[] {
+	const digits = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1];
+
+	if (digits === undefined) {
+		throw new Error(
+			`The colour "${name}" is "${color}", which is not a hex colour, so it cannot change.`,
+		);
+	}
+
+	const full =
+		digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits;
+
+	return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+}
+
+const hexOf = (rgb: number[]) =>
+	`#${rgb
+		.map((c) =>
+			Math.round(Math.min(255, Math.max(0, c)))
+				.toString(16)
+				.padStart(2, '0'),
+		)
+		.join('')}`;

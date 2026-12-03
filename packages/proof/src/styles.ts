@@ -7,6 +7,7 @@ import { maplibre } from '@guardian/cartoforme/printer/maplibre';
 import { themes } from '@guardian/cartoforme/theme';
 import type { StyleSpecification } from 'maplibre-gl';
 import abc from './reference/abc.json';
+import graphicsBaseline from './reference/graphics-baseline.json';
 import graphicsOriginal from './reference/graphics-original.json';
 import reuters from './reference/reuters.json';
 
@@ -27,10 +28,12 @@ const proxied = (json: unknown): StyleSpecification =>
 
 /**
  * The styles that the selectors show. `graphics (original)` is the map style of Datawrapper that
- * the Graphics basemap was made from.
+ * the Graphics basemap was made from. `graphics (baseline)` is the Graphics basemap before the
+ * colour and ramp refinements, to compare the work against.
  */
 export const styles: Readonly<Record<string, StyleSpecification>> = {
 	graphics: prepareForDatawrapper(maplibre.style(graphics, themes.light)),
+	'graphics (baseline)': reference(graphicsBaseline),
 	'graphics (original)': reference(graphicsOriginal),
 	interactives: maplibre.style(interactives, themes.light),
 	reuters: reference(reuters),

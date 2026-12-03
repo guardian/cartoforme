@@ -13,7 +13,7 @@ export const boundaryState = design(
 			},
 		},
 		tools.lines.joins('round'),
-		tools.visibility.opacity(zoom({ 4: 0, 5: 0.625 })),
+		tools.visibility.opacity(zoom({ 4: 0, 5: 1 })),
 		{ maxzoom: 8 },
 	],
 );

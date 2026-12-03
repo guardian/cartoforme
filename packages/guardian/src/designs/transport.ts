@@ -5,16 +5,12 @@ const round = lines.joins('round');
 const miter = lines.joins('miter');
 const clear = 'rgba(0, 0, 0, 0)';
 
-// The casing of the major roads is darker from zoom 11.
-const majorCasing = ({ color }: Theme) =>
-	zoom({ 0: color('road.casing'), 11: color('road.major.casing') }, 'step');
-
-// The fill of the larger roads is darker, from zoom 10 up to `until`.
+// The fill of the larger roads is stronger, from zoom 10 up to `until`.
 const strongFill = ({ color }: Theme, until: number) =>
 	zoom(
 		{
 			0: color('road.fill'),
-			10: color('road.major.fill'),
+			10: color('road.fill', { stronger: 0.25 }),
 			[until]: color('road.fill'),
 		},
 		'step',
@@ -28,7 +24,7 @@ export const roadPath = design(
 		{
 			type: 'line',
 			minzoom: 14,
-			paint: { 'line-color': theme.color('path.fill') },
+			paint: { 'line-color': theme.color('road.fill', { fainter: 0.25 }) },
 		},
 		round,
 		tools.roads.width(pathWidth),
@@ -74,7 +70,7 @@ export const roadSecondaryTertiary = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': majorCasing(theme) },
+				paint: { 'line-color': theme.color('road.casing') },
 			},
 			round,
 			tools.roads.width(secondaryTertiaryWidth),
@@ -98,7 +94,7 @@ export const roadPrimary = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': majorCasing(theme) },
+				paint: { 'line-color': theme.color('road.casing') },
 			},
 			round,
 			tools.roads.width(primaryWidth),
@@ -122,7 +118,7 @@ export const roadTrunk = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': majorCasing(theme) },
+				paint: { 'line-color': theme.color('road.casing') },
 			},
 			round,
 			tools.roads.width(trunkWidth),
@@ -146,7 +142,7 @@ export const roadMotorway = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': majorCasing(theme) },
+				paint: { 'line-color': theme.color('road.casing') },
 			},
 			round,
 			tools.roads.width(motorwayWidth),
@@ -170,7 +166,7 @@ export const roadMotorwayRamp = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': majorCasing(theme) },
+				paint: { 'line-color': theme.color('road.casing') },
 			},
 			round,
 			tools.roads.width(rampWidth),
@@ -196,11 +192,11 @@ export const tunnelMinor = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.tunnel.fill') },
+				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
 			},
 			miter,
 			tools.tunnels.width(tunnelMinorWidth),
-			tools.visibility.opacity(zoom({ 12: 0.25, 13: 0.5 })),
+			tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 			{ minzoom: 12 },
 		],
 		casing: ({ tools, theme }) => [
@@ -227,11 +223,11 @@ export const tunnelMajor = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.tunnel.fill') },
+				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
 			},
 			miter,
 			tools.tunnels.width(tunnelMajorWidth),
-			tools.visibility.opacity(zoom({ 8: 0.125, 10: 0.5 })),
+			tools.visibility.opacity(zoom({ 8: 0.25, 10: 1 })),
 			{ minzoom: 8 },
 		],
 		casing: ({ tools, theme }) => [
@@ -258,11 +254,11 @@ export const tunnelMotorway = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.tunnel.fill') },
+				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
 			},
 			miter,
 			tools.tunnels.width(tunnelMotorwayWidth),
-			tools.visibility.opacity(zoom({ 5: 0.125, 10: 0.5 })),
+			tools.visibility.opacity(zoom({ 5: 0.25, 10: 1 })),
 			{ minzoom: 5 },
 		],
 		casing: ({ tools, theme }) => [
@@ -319,7 +315,7 @@ export const bridgeWaterway = design(
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('bridge.casing'),
+					'line-color': theme.color('bridge.casing', { opacity: 0.55 }),
 					'line-width': zoom({ 4: 0.25, 20: 40 }, 1.55),
 				},
 			},
@@ -342,7 +338,13 @@ export const aerowayArea = design({ visibility }, ({ tools, theme }) => [
 	{
 		type: 'fill',
 		paint: {
-			'fill-color': theme.color('aeroway.fill'),
+			'fill-color': zoom(
+				{
+					0: theme.color('aeroway.fill', { stronger: 0.5 }),
+					11: theme.color('aeroway.fill'),
+				},
+				'step',
+			),
 			'fill-outline-color': theme.color('aeroway.stroke'),
 		},
 	},
