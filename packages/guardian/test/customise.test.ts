@@ -98,9 +98,7 @@ test('a consumer draws their data between the basemap and its labels', () => {
 	expect(order.indexOf('results')).toBe(base.render(light).length);
 	expect(order.at(-1)).toBe('label-place-country-major');
 	expect(byId(style.layers, 'road-path')).toMatchObject({
-		paint: {
-			'line-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.25, 16, 0.5],
-		},
+		paint: { 'line-opacity': 0.5 },
 	});
 	expect(byId(style.layers, 'label-place-state')).toMatchObject({
 		layout: { 'text-size': ['step', ['zoom'], 10, 6, 13] },

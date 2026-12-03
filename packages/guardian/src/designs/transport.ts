@@ -1,20 +1,9 @@
-import { type Theme, design, zoom } from '#core';
+import { design, zoom } from '#core';
 import { lines, roads, tunnels, visibility } from '#guardian/tools';
 
 const round = lines.joins('round');
 const miter = lines.joins('miter');
 const clear = 'rgba(0, 0, 0, 0)';
-
-// The fill of the larger roads is stronger, from zoom 10 up to `until`.
-const strongFill = ({ color }: Theme, until: number) =>
-	zoom(
-		{
-			0: color('road.fill'),
-			10: color('road.fill', { stronger: 0.25 }),
-			[until]: color('road.fill'),
-		},
-		'step',
-	);
 
 const pathWidth = zoom({ 13: 0.3, 18: 3 }, 1.6);
 
@@ -24,11 +13,18 @@ export const roadPath = design(
 		{
 			type: 'line',
 			minzoom: 14,
-			paint: { 'line-color': theme.color('road.fill', { fainter: 0.25 }) },
+			paint: {
+				'line-color': zoom(
+					{
+						14: theme.color('road.fill', { fainter: 0.6 }),
+						16: theme.color('road.fill', { fainter: 0.25 }),
+					},
+					'step',
+				),
+			},
 		},
 		round,
 		tools.roads.width(pathWidth),
-		tools.visibility.opacity(zoom({ 15: 0.5, 16: 1 })),
 	],
 );
 
@@ -48,13 +44,19 @@ export const roadMinor = design(
 				type: 'line',
 				minzoom: 12,
 				paint: {
-					'line-color': theme.color('road.fill'),
+					'line-color': zoom(
+						{
+							12: theme.color('road.fill', { fainter: 0.5 }),
+							13: theme.color('road.fill', { fainter: 0.25 }),
+							14: theme.color('road.fill'),
+						},
+						'step',
+					),
 					'line-translate-anchor': 'map',
 				},
 			},
 			round,
 			tools.roads.width(minorWidth),
-			tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 		],
 	},
 );
@@ -76,16 +78,27 @@ export const roadSecondaryTertiary = design(
 			tools.roads.width(secondaryTertiaryWidth),
 		],
 		fill: ({ tools, theme }) => [
-			{ type: 'line', paint: { 'line-color': theme.color('road.fill') } },
+			{
+				type: 'line',
+				paint: {
+					'line-color': zoom(
+						{
+							10: theme.color('road.fill', { fainter: 0.5 }),
+							11: theme.color('road.fill', { fainter: 0.25 }),
+							12: theme.color('road.fill'),
+						},
+						'step',
+					),
+				},
+			},
 			round,
 			tools.roads.width(secondaryTertiaryWidth),
-			tools.visibility.opacity(zoom({ 10: 0.5, 12: 1 })),
 			{ minzoom: 10 },
 		],
 	},
 );
 
-const primaryWidth = zoom({ 4: 0.12, 13: 1.4, 18: 28 }, 1.4);
+const primaryWidth = zoom({ 4: 0.12, 13: 2.0, 18: 28 }, 1.4);
 
 export const roadPrimary = design(
 	{ visibility, lines, roads },
@@ -94,16 +107,33 @@ export const roadPrimary = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': theme.color('road.casing') },
+				paint: {
+					'line-color': zoom({
+						0: theme.color('road.casing', { fainter: 0.75 }),
+						13: theme.color('road.casing'),
+					}),
+				},
 			},
 			round,
 			tools.roads.width(primaryWidth),
 		],
 		fill: ({ tools, theme }) => [
-			{ type: 'line', paint: { 'line-color': theme.color('road.fill') } },
+			{
+				type: 'line',
+				paint: {
+					'line-color': zoom(
+						{
+							8: theme.color('road.fill', { fainter: 0.75 }),
+							9: theme.color('road.fill', { fainter: 0.5 }),
+							10: theme.color('road.fill', { fainter: 0.25 }),
+							12: theme.color('road.fill'),
+						},
+						'step',
+					),
+				},
+			},
 			round,
 			tools.roads.width(primaryWidth),
-			tools.visibility.opacity(zoom({ 8: 0.25, 11: 1 })),
 			{ minzoom: 8 },
 		],
 	},
@@ -124,10 +154,22 @@ export const roadTrunk = design(
 			tools.roads.width(trunkWidth),
 		],
 		fill: ({ tools, theme }) => [
-			{ type: 'line', paint: { 'line-color': theme.color('road.fill') } },
+			{
+				type: 'line',
+				paint: {
+					'line-color': zoom(
+						{
+							7: theme.color('road.fill', { fainter: 0.75 }),
+							8: theme.color('road.fill', { fainter: 0.5 }),
+							9: theme.color('road.fill', { fainter: 0.25 }),
+							10: theme.color('road.fill'),
+						},
+						'step',
+					),
+				},
+			},
 			round,
 			tools.roads.width(trunkWidth),
-			tools.visibility.opacity(zoom({ 7: 0.25, 10: 1 })),
 			{ minzoom: 7 },
 		],
 	},
@@ -148,10 +190,25 @@ export const roadMotorway = design(
 			tools.roads.width(motorwayWidth),
 		],
 		fill: ({ tools, theme }) => [
-			{ type: 'line', paint: { 'line-color': strongFill(theme, 12) } },
+			{
+				type: 'line',
+				paint: {
+					'line-color': zoom(
+						{
+							5: theme.color('road.fill', { fainter: 0.75 }),
+							6: theme.color('road.fill', { fainter: 0.6 }),
+							7: theme.color('road.fill', { fainter: 0.45 }),
+							8: theme.color('road.fill', { fainter: 0.3 }),
+							9: theme.color('road.fill', { fainter: 0.15 }),
+							10: theme.color('road.fill', { stronger: 0.25 }),
+							12: theme.color('road.fill'),
+						},
+						'step',
+					),
+				},
+			},
 			round,
 			tools.roads.width(motorwayWidth),
-			tools.visibility.opacity(zoom({ 5: 0.25, 10: 1 })),
 			{ minzoom: 5 },
 		],
 	},
@@ -175,7 +232,16 @@ export const roadMotorwayRamp = design(
 			{
 				type: 'line',
 				minzoom: 12,
-				paint: { 'line-color': strongFill(theme, 13) },
+				paint: {
+					'line-color': zoom(
+						{
+							0: theme.color('road.fill'),
+							10: theme.color('road.fill', { stronger: 0.25 }),
+							13: theme.color('road.fill'),
+						},
+						'step',
+					),
+				},
 			},
 			round,
 			tools.roads.width(rampWidth),
@@ -192,24 +258,36 @@ export const tunnelMinor = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
+				paint: {
+					'line-color': zoom(
+						{
+							12: theme.color('road.fill', { fainter: 0.75 }),
+							13: theme.color('road.fill', { fainter: 0.5 }),
+						},
+						'step',
+					),
+				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMinorWidth),
-			tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 			{ minzoom: 12 },
 		],
 		casing: ({ tools, theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('road.casing'),
+					'line-color': zoom(
+						{
+							12: theme.color('road.casing', { fainter: 0.5 }),
+							13: theme.color('road.casing'),
+						},
+						'step',
+					),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }, 'step'),
 				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMinorWidth),
-			tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
 			{ minzoom: 12 },
 		],
 	},
@@ -223,24 +301,38 @@ export const tunnelMajor = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
+				paint: {
+					'line-color': zoom(
+						{
+							8: theme.color('road.fill', { fainter: 0.9 }),
+							9: theme.color('road.fill', { fainter: 0.7 }),
+							10: theme.color('road.fill', { fainter: 0.5 }),
+						},
+						'step',
+					),
+				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMajorWidth),
-			tools.visibility.opacity(zoom({ 8: 0.25, 10: 1 })),
 			{ minzoom: 8 },
 		],
 		casing: ({ tools, theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('road.casing'),
+					'line-color': zoom(
+						{
+							8: theme.color('road.casing', { fainter: 0.75 }),
+							9: theme.color('road.casing', { fainter: 0.4 }),
+							10: theme.color('road.casing'),
+						},
+						'step',
+					),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }, 'step'),
 				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMajorWidth),
-			tools.visibility.opacity(zoom({ 8: 0.25, 10: 1 })),
 			{ minzoom: 8 },
 		],
 	},
@@ -254,32 +346,50 @@ export const tunnelMotorway = design(
 		fill: ({ tools, theme }) => [
 			{
 				type: 'line',
-				paint: { 'line-color': theme.color('road.fill', { fainter: 0.5 }) },
+				paint: {
+					'line-color': zoom(
+						{
+							5: theme.color('road.fill', { fainter: 0.9 }),
+							6: theme.color('road.fill', { fainter: 0.8 }),
+							7: theme.color('road.fill', { fainter: 0.7 }),
+							8: theme.color('road.fill', { fainter: 0.6 }),
+							9: theme.color('road.fill', { fainter: 0.55 }),
+							10: theme.color('road.fill', { fainter: 0.5 }),
+						},
+						'step',
+					),
+				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMotorwayWidth),
-			tools.visibility.opacity(zoom({ 5: 0.25, 10: 1 })),
 			{ minzoom: 5 },
 		],
 		casing: ({ tools, theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('road.casing'),
+					'line-color': zoom(
+						{
+							5: theme.color('road.casing', { fainter: 0.75 }),
+							6: theme.color('road.casing', { fainter: 0.6 }),
+							7: theme.color('road.casing', { fainter: 0.45 }),
+							8: theme.color('road.casing', { fainter: 0.25 }),
+							9: theme.color('road.casing', { fainter: 0.15 }),
+							10: theme.color('road.casing'),
+						},
+						'step',
+					),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }, 'step'),
 				},
 			},
 			miter,
 			tools.tunnels.width(tunnelMotorwayWidth),
-			tools.visibility.opacity(zoom({ 5: 0.25, 10: 1 })),
 			{ minzoom: 5 },
 		],
 	},
 );
 
 // The railway is a dashed line on top of a thin line.
-const railway = [visibility.opacity(zoom({ 13: 0.5, 14: 1 })), { minzoom: 13 }];
-
 export const rail = design(
 	{ visibility, lines },
 	{
@@ -287,23 +397,35 @@ export const rail = design(
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('rail.line'),
+					'line-color': zoom(
+						{
+							13: theme.color('rail.line', { fainter: 0.5 }),
+							14: theme.color('rail.line'),
+						},
+						'step',
+					),
 					'line-width': zoom({ 0: 3, 15: 4.5 }, 'step'),
 					'line-dasharray': [0.3, 4],
 				},
 			},
 			tools.lines.joins('miter'),
-			railway,
+			{ minzoom: 13 },
 		],
 		line: ({ theme }) => [
 			{
 				type: 'line',
 				paint: {
-					'line-color': theme.color('rail.line'),
+					'line-color': zoom(
+						{
+							13: theme.color('rail.line', { fainter: 0.5 }),
+							14: theme.color('rail.line'),
+						},
+						'step',
+					),
 					'line-width': zoom({ 0: 0.6, 15: 1 }, 'step'),
 				},
 			},
-			railway,
+			{ minzoom: 13 },
 		],
 	},
 );
@@ -334,52 +456,62 @@ export const bridgeWaterway = design(
 	},
 );
 
-export const aerowayArea = design({ visibility }, ({ tools, theme }) => [
+export const aerowayArea = design({ visibility }, ({ theme }) => [
 	{
 		type: 'fill',
 		paint: {
 			'fill-color': zoom(
 				{
-					0: theme.color('aeroway.fill', { stronger: 0.5 }),
+					9: theme.color('aeroway.fill', { fainter: 0.25 }),
+					10: theme.color('aeroway.fill', { stronger: 0.5 }),
 					11: theme.color('aeroway.fill'),
 				},
 				'step',
 			),
-			'fill-outline-color': theme.color('aeroway.stroke'),
+			'fill-outline-color': zoom(
+				{
+					9: theme.color('aeroway.stroke', { fainter: 0.5 }),
+					10: theme.color('aeroway.stroke'),
+				},
+				'step',
+			),
 		},
 	},
-	tools.visibility.opacity(zoom({ 9: 0.5, 10: 1 })),
 	{ minzoom: 9 },
 ]);
 
-export const aerowayTaxiway = design(
-	{ visibility, lines },
-	({ tools, theme }) => [
-		{
-			type: 'line',
-			paint: {
-				'line-color': theme.color('road.fill'),
-				'line-width': zoom({ 12: 1, 17: 10 }, 1.5),
-			},
+export const aerowayTaxiway = design({ visibility, lines }, ({ theme }) => [
+	{
+		type: 'line',
+		paint: {
+			'line-color': zoom(
+				{
+					12: theme.color('road.fill', { fainter: 0.5 }),
+					13: theme.color('road.fill'),
+				},
+				'step',
+			),
+			'line-width': zoom({ 12: 1, 17: 10 }, 1.5),
 		},
-		round,
-		tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 })),
-		{ minzoom: 12 },
-	],
-);
+	},
+	round,
+	{ minzoom: 12 },
+]);
 
-export const aerowayRunway = design(
-	{ visibility, lines },
-	({ tools, theme }) => [
-		{
-			type: 'line',
-			paint: {
-				'line-color': theme.color('road.fill'),
-				'line-width': zoom({ 11: 4, 17: 50 }, 1.5),
-			},
+export const aerowayRunway = design({ visibility, lines }, ({ theme }) => [
+	{
+		type: 'line',
+		paint: {
+			'line-color': zoom(
+				{
+					11: theme.color('road.fill', { fainter: 0.5 }),
+					12: theme.color('road.fill'),
+				},
+				'step',
+			),
+			'line-width': zoom({ 11: 4, 17: 50 }, 1.5),
 		},
-		miter,
-		tools.visibility.opacity(zoom({ 11: 0.5, 12: 1 })),
-		{ minzoom: 11 },
-	],
-);
+	},
+	miter,
+	{ minzoom: 11 },
+]);
