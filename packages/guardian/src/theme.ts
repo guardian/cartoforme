@@ -22,7 +22,7 @@ const spec = {
 	palette: {
 		white: '#ffffff',
 		'gray.20': '#fafafa',
-		'gray.30': '#f8f8f8',
+		'gray.30': '#f9f9f9',
 		'gray.50': '#f2f2f2',
 		'gray.70': '#ededed',
 		'gray.100': '#e6e6e6',
@@ -38,7 +38,7 @@ const spec = {
 		'gray.560': '#707070',
 		'gray.930': '#121212',
 		'blue.90': '#dbebf7',
-		'blue.200': '#aed6ea',
+		'blue.200': '#b6daec',
 		'blue.530': '#3b8bb6',
 		'green.100': '#dcefde',
 		'green.150': '#cbe4ce',

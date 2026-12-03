@@ -9,15 +9,14 @@ const fill = ({ color }: Theme): LayerPart<'fill'> => ({
 export const waterBody = design(
 	{ visibility, fills, outline },
 	{
-		outline: ({ tools, theme }) => [
+		outline: ({ theme }) => [
 			{
 				type: 'line',
 				paint: {
 					'line-color': theme.color('water.stroke'),
-					'line-width': zoom({ 0: 1, 13: 2 }, 'step'),
+					'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }, 'step'),
 				},
 			},
-			tools.visibility.opacity(zoom({ 4: 0.5, 10: 1 })),
 			{ minzoom: 4 },
 		],
 		fill: ({ theme }) => fill(theme),
@@ -29,20 +28,22 @@ export const waterOcean = design(
 	{
 		outline: ({ theme }) => ({
 			type: 'line',
-			paint: { 'line-color': theme.color('water.stroke'), 'line-width': 2 },
+			paint: {
+				'line-color': theme.color('water.stroke'),
+				'line-width': zoom({ 0: 0.5, 7: 1, 11: 2 }, 'step'),
+			},
 		}),
 		fill: ({ theme }) => fill(theme),
 	},
 );
 
-export const waterWaterway = design(
-	{ visibility, lines },
-	({ tools, theme }) => [
-		{
-			type: 'line',
-			paint: { 'line-color': theme.color('water.stroke'), 'line-width': 1 },
+export const waterWaterway = design({ visibility, lines }, ({ theme }) => [
+	{
+		type: 'line',
+		paint: {
+			'line-color': theme.color('water.stroke'),
+			'line-width': zoom({ 0: 0.5, 9: 1, 13: 1.5 }, 'step'),
 		},
-		tools.visibility.opacity(zoom({ 8: 0.5, 10: 1 })),
-		{ minzoom: 8 },
-	],
-);
+	},
+	{ minzoom: 8 },
+]);

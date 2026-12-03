@@ -13,7 +13,7 @@ export const boundaryState = design(
 			},
 		},
 		tools.lines.joins('round'),
-		tools.visibility.opacity(zoom({ 2: 0, 4: 0.625 })),
+		tools.visibility.opacity(zoom({ 4: 0, 5: 0.625 })),
 		{ maxzoom: 8 },
 	],
 );
@@ -23,7 +23,7 @@ const country = design({ visibility, lines }, ({ tools, theme }) => [
 		type: 'line',
 		paint: {
 			'line-color': theme.color('boundary.country.line'),
-			'line-width': zoom({ 0: 0.5, 5: 0.75, 10: 2 }),
+			'line-width': zoom({ 0: 0.5, 4: 0.75, 10: 2 }),
 			'line-blur': zoom({ 0: 1, 9: 1.5 }, 'step'),
 		},
 	},

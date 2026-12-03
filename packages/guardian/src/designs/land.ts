@@ -16,7 +16,7 @@ export const landResidential = design(
 			type: 'fill',
 			paint: { 'fill-color': theme.color('landuse.residential.fill') },
 		},
-		tools.visibility.opacity(zoom({ 5: 0.25, 6: 1, 9: 1, 11: 0 })),
+		tools.visibility.opacity(zoom({ 5: 0.25, 6: 1, 9: 1, 11: 0 }, 2)),
 		{ minzoom: 5 },
 	],
 );
@@ -29,19 +29,7 @@ export const landIce = design({ visibility, fills }, ({ tools, theme }) => [
 			'fill-outline-color': clear,
 		},
 	},
-	tools.visibility.opacity(
-		zoom({
-			0: 0.9,
-			3.99: 0.75,
-			4: 0.65,
-			6.99: 0.4325,
-			7: 0.5625,
-			7.99: 0.5,
-			8: 0.375,
-			8.99: 0.375,
-			9: 0.5,
-		}),
-	),
+	tools.visibility.opacity(zoom({ 0: 0.9, 8: 0.4 })),
 ]);
 
 // Vegetation fades in as the map zooms in.
@@ -71,25 +59,18 @@ export const terrainShade = design(
 	({ tools, theme }) => [
 		{
 			type: 'fill',
-			maxzoom: 12,
+			maxzoom: 14,
 			paint: {
 				'fill-color': theme.color('mountain.shade.fill'),
 				'fill-outline-color': clear,
 			},
 		},
 		tools.visibility.opacity(
-			zoom(
-				{
-					3: 0.0041,
-					3.5: 0.22,
-					5: 0.18,
-					7: 0.125,
-					9: 0.09,
-					11.5: 0.08,
-					11.9: 0.025,
-				},
-				0.3,
-			),
+			zoom({
+				4: 0.16,
+				11: 0.08,
+				14: 0,
+			}),
 		),
 	],
 );
