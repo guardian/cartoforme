@@ -16,9 +16,8 @@ export const landResidential = design({ visibility, fills }, ({ theme }) => ({
 	paint: {
 		'fill-color': zoom(
 			{
-				5: theme.color('landuse.residential.fill', { fainter: 0.75 }),
-				6: theme.color('landuse.residential.fill'),
-				10: theme.color('landuse.residential.fill', { fainter: 0.25 }),
+				5: theme.color('landuse.residential.fill', { fainter: 0.5 }),
+				7: theme.color('landuse.residential.fill'),
 			},
 			'step',
 		),
@@ -50,7 +49,7 @@ const vegetation = (
 		'fill-color': zoom(
 			{
 				5: color(role, { fainter: 0.75 }),
-				9: color(role, { fainter: 0.5 }),
+				8: color(role, { fainter: 0.5 }),
 				12: color(role, { fainter: 0.25 }),
 				14: color(role),
 			},

@@ -5,7 +5,7 @@ import { light } from '#guardian/theme';
 
 test('a theme resolves its tokens, and checks them when it is made', () => {
 	expect(light.color('background')).toBe('#f9f9f9');
-	expect(light.color('wood.fill')).toBe('#cbe7cd');
+	expect(light.color('wood.fill')).toBe('#cee9d0');
 	expect(light.color('place.label')).toBe('#707070');
 	expect(light.color('place.label.strong')).toBe('#121212');
 

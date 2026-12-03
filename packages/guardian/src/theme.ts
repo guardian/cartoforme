@@ -31,7 +31,7 @@ const spec = {
 		'gray.9': '#121212',
 
 		'map.blue': '#3b8bb6',
-		'map.green': '#dcefde',
+		'map.green': '#E0F1E1',
 		'map.teal': '#96c7ba',
 		'map.taupe': '#dddad4',
 	},
@@ -40,7 +40,7 @@ const spec = {
 		halo: 'gray.0',
 
 		background: 'gray.0',
-		'landuse.residential.fill': 'gray.0-3',
+		'landuse.residential.fill': 'gray.0-2',
 		'pedestrian.fill': 'gray.0',
 		'pedestrian.stroke': 'gray.5',
 		'ice.fill': '#ffffff',
