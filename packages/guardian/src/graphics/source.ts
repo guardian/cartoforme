@@ -17,8 +17,9 @@ const rankGte = (rank: number) => (f: Filter) =>
 	f.and(['all', ['>=', ['get', 'rank'], rank], ['has', 'rank']]);
 
 // The `layer` property gives the level of a building. Buildings below the ground have a negative level.
+// Most buildings have no `layer`, so `to-number` gives them level 0. Without it, the filter errors on them.
 const aboveGround = () => (f: Filter) =>
-	f.and(['any', ['>=', ['get', 'layer'], 0], ['!', ['has', 'layer']]]);
+	f.and(['>=', ['to-number', ['get', 'layer'], 0], 0]);
 
 /**
  * The layers of the OpenMapTiles tileset of Datawrapper, with the filter methods of each.
