@@ -89,5 +89,7 @@ test('a part of the Graphics basemap renders alone, but is not a Datawrapper sty
 	const style = maplibre.style(basemap.pick('land', 'labels.places'), light);
 	expect(validateStyleMin(style)).toEqual([]);
 	expect(Object.keys(style.sources)).toEqual(['openmaptiles']);
-	expect(() => prepareForDatawrapper(style)).toThrow('Layers not in the document');
+	expect(() => prepareForDatawrapper(style)).toThrow(
+		'Layers not in the document',
+	);
 });
