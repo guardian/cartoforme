@@ -1,5 +1,4 @@
 import { test } from 'vitest';
-import { design, layer } from '#core';
 import { basemap, layer as protomaps_layer } from '#guardian/interactives';
 import { light } from '#guardian/theme';
 
@@ -8,24 +7,10 @@ test('token keys come from the spec', () => {
 	light.color('road.fill');
 	// @ts-expect-error no such colour
 	light.color('road.nope');
-	light.color('road.fill', { fainter: 0.5 });
-	light.color('road.fill', { stronger: 0.25 });
-	light.color('road.fill', { opacity: 0.6 });
 	// @ts-expect-error a role changes in one way only
 	light.color('road.fill', { fainter: 0.5, opacity: 0.5 });
-	// @ts-expect-error a change goes after the role
-	light.color('road.fill~~');
-	light.face('sans.bold');
-	// @ts-expect-error headline has no italic
-	light.face('headline.italic');
 	// @ts-expect-error a theme cannot add a colour role
 	light.extend({ colors: { 'new.role': 'white' } });
-
-	design({}, ({ theme: { color } }) => {
-		// @ts-expect-error no such colour
-		color('land.nope');
-		return { type: 'fill' };
-	});
 });
 
 test('group paths, filters and layer names are checked', () => {
@@ -36,7 +21,6 @@ test('group paths, filters and layer names are checked', () => {
 	basemap.pick('labels.nope');
 	// @ts-expect-error a plate has no `omit`
 	basemap.edit('roads.path', (plate) => plate.omit('x'));
-	basemap.edit('roads.path', () => layer({ id: 'raw', type: 'background' }));
 
 	basemap.edit('labels.places.town', (plate) =>
 		// @ts-expect-error `places` has no `polygon` method

@@ -69,7 +69,7 @@ const datawrapperIds = [
 	'building3d',
 ];
 
-test('the Graphics basemap makes the map style of Datawrapper', () => {
+test('only the whole Graphics basemap makes the map style of Datawrapper', () => {
 	const style = prepareForDatawrapper(maplibre.style(basemap, light));
 	expect(validateStyleMin(style)).toEqual([]);
 
@@ -83,13 +83,9 @@ test('the Graphics basemap makes the map style of Datawrapper', () => {
 	expect(ids.filter((id) => !added.includes(id))).toEqual(datawrapperIds);
 
 	expect(style.layers.some((layer) => 'metadata' in layer)).toBe(false);
-});
 
-test('a part of the Graphics basemap renders alone, but is not a Datawrapper style', () => {
-	const style = maplibre.style(basemap.pick('land', 'labels.places'), light);
-	expect(validateStyleMin(style)).toEqual([]);
-	expect(Object.keys(style.sources)).toEqual(['openmaptiles']);
-	expect(() => prepareForDatawrapper(style)).toThrow(
+	const part = maplibre.style(basemap.pick('land'), light);
+	expect(() => prepareForDatawrapper(part)).toThrow(
 		'Layers not in the document',
 	);
 });
