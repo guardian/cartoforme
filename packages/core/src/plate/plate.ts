@@ -9,7 +9,7 @@ import { withOp, type AnyEdit, type Look } from '../design/look';
 import { Stack } from '../design/stack';
 import { compile, type LayerGL } from '../gl/layer';
 import { drawKey, stamp, type Renderable, type Rendered } from '../renderable';
-import type { Theme } from '../theme';
+import type { Theme, ThemeChanges } from '../theme';
 import { filterOf, type FilterEdit, type Vocabulary } from './filter';
 import { vocabularyOf, type SourceLayer } from './source';
 
@@ -77,6 +77,14 @@ export class Plate<
 	}
 
 	/**
+	 * Changes the theme of the plate. The changes apply after the changes of the groups around it.
+	 */
+	theme(changes: ThemeChanges): Plate<M, L, V> {
+		const themes = [...(this.#bound.themes ?? []), changes];
+		return new Plate({ ...this.#bound, themes }, this.#vocabulary);
+	}
+
+	/**
 	 * Makes the GL layers in a theme. The plate must have an `id`.
 	 */
 	render(theme: Theme): LayerSpecification[] {
@@ -97,6 +105,7 @@ interface Data {
 interface Bound extends Look {
 	data: Data;
 	filter?: ExpressionFilterSpecification;
+	themes?: readonly ThemeChanges[];
 }
 
 /**
@@ -128,8 +137,9 @@ export function bindSource<M, L extends string>(
 	return new Plate({ ...look, data, filter: undefined }, vocabularyOf(layer));
 }
 
-function draw(bound: Bound, theme: Theme): Rendered[] {
+function draw(bound: Bound, outer: Theme): Rendered[] {
 	const { id, tools } = bound;
+	const theme = (bound.themes ?? []).reduce((t, c) => t.extend(c), outer);
 
 	if (id === undefined) {
 		throw new Error('A plate has no `id`. Give it with `id`.');
