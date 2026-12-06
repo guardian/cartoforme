@@ -57,3 +57,16 @@ test('a protomaps layer checks its source layer and its filter', () => {
 	// @ts-expect-error no such source layer
 	protomaps_layer({ id: 'd', type: 'fill', 'source-layer': 'nope' });
 });
+
+test('a plate has only the emphasis of its design', () => {
+	basemap.edit('roads.surface.motorway', (plate) =>
+		plate.redesign(({ tools }) => tools.emphasis.highlight()),
+	);
+	basemap.edit('labels.places.town', (plate) =>
+		plate.redesign(({ tools }) => tools.emphasis.subject()),
+	);
+	basemap.edit('labels.places.town', (plate) =>
+		// @ts-expect-error a place label has no highlight
+		plate.redesign(({ tools }) => tools.emphasis.highlight()),
+	);
+});

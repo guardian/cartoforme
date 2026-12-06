@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { group, theme } from '#core';
-import { basemap } from '#guardian/interactives';
+import { basemap, landPedestrian } from '#guardian/interactives';
 import { light } from '#guardian/theme';
 
 test('a theme extends without changing the original, and checks its tokens when it is made', () => {
@@ -32,5 +32,12 @@ test('the theme of the render reaches every plate', () => {
 	expect(background).toMatchObject({
 		id: 'background',
 		paint: { 'background-color': '#101010' },
+	});
+
+	const plate = landPedestrian.theme({
+		colors: { 'pedestrian.fill': '#101010' },
+	});
+	expect(plate.render(light)[0]).toMatchObject({
+		paint: { 'fill-color': '#101010' },
 	});
 });

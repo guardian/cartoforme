@@ -1,7 +1,7 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { RedesignEdit } from './design/design';
 import type { AnyEdit } from './design/look';
-import { isRedesignable, type Plate } from './plate/plate';
+import { isPlate, isRedesignable, plateKey, type Plate } from './plate/plate';
 import {
 	drawKey,
 	drawOf,
@@ -75,6 +75,19 @@ type GroupTools<U> = {
  */
 export type Position<P extends string> = { before: P } | { after: P };
 
+export interface ForkOptions<P extends string> {
+	/**
+	 * Where the copy goes. By default, it goes last in the group of the plate, so it's shown on top of the group's features.
+	 */
+	readonly at?: Position<P>;
+
+	/**
+	 * If a filter is added to the forked plate, add a negated version of that filter
+	 * to the original plate so the targeted feature isn't rendered by both.
+	 */
+	readonly exclusive?: boolean;
+}
+
 /**
  * A nestable collection of plates, raw layers and other groups.
  */
@@ -102,6 +115,23 @@ export class Group<T> implements Renderable {
 	 */
 	insert(at: Position<Paths<T>>, children: Children): Group<T> {
 		return new Group(insert(this[stateKey], at, children));
+	}
+
+	/**
+	 * Adds a copy of the plate at `path`, changed by `fn`, to the group of the plate.
+	 *
+	 * `name` is the name of the copy in the group.
+	 *
+	 * The resolved id of the copy is the id of the plate, then `-`, then `name`
+	 * in kebab case.
+	 */
+	fork<P extends Paths<T>>(
+		path: P,
+		name: string,
+		fn: (plate: Get<T, P>) => Renderable,
+		options: ForkOptions<Paths<T>> = {},
+	): Group<T> {
+		return new Group(fork(this[stateKey], path, name, fn, options));
 	}
 
 	/**
@@ -209,6 +239,13 @@ const redesigned = (child: Renderable, fn: AnyEdit): Renderable =>
 
 const segments = (path: string) => path.split('.');
 
+function find(state: State, path: string): Renderable {
+	const keys = segments(path);
+	const last = keys.pop() ?? '';
+	const parent = keys.reduce((s, key) => groupAt(s, path, key), state);
+	return childAt(parent, path, last);
+}
+
 function childAt(state: State, path: string, key: string): Renderable {
 	const entry = state.children.find(([k]) => k === key);
 
@@ -269,6 +306,17 @@ function edit<C>(
 	});
 }
 
+function checkNames(parent: State, added: readonly Entry[]): void {
+	for (const [name] of added) {
+		if (name.includes('.')) {
+			throw new Error(`The name "${name}" of a child of a group has a ".".`);
+		}
+		if (parent.children.some(([k]) => k === name)) {
+			throw new Error(`The group already has a child "${name}".`);
+		}
+	}
+}
+
 function insert(state: State, at: Position<string>, children: Children): State {
 	const path = 'before' in at ? at.before : at.after;
 
@@ -276,15 +324,7 @@ function insert(state: State, at: Position<string>, children: Children): State {
 		childAt(parent, path, key);
 
 		const added = Object.entries(children);
-
-		for (const [name] of added) {
-			if (name.includes('.')) {
-				throw new Error(`The name "${name}" of a child of a group has a ".".`);
-			}
-			if (parent.children.some(([k]) => k === name)) {
-				throw new Error(`The group already has a child "${name}".`);
-			}
-		}
+		checkNames(parent, added);
 
 		const index = parent.children.findIndex(([k]) => k === key);
 		const start = 'before' in at ? index : index + 1;
@@ -297,6 +337,65 @@ function insert(state: State, at: Position<string>, children: Children): State {
 				...parent.children.slice(start),
 			],
 		};
+	});
+}
+
+const kebab = (name: string) =>
+	name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+// `C` is the type of the plate at the path. Only the type system knows it.
+function fork<C>(
+	state: State,
+	path: string,
+	name: string,
+	fn: (plate: C) => Renderable,
+	{ at, exclusive = false }: ForkOptions<string>,
+): State {
+	const original = find(state, path);
+
+	if (!isPlate(original)) {
+		throw new Error(`The child at "${path}" is not a plate.`);
+	}
+
+	const { id } = original[plateKey]();
+	const named =
+		id === undefined ? original : original.id(`${id}-${kebab(name)}`);
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	const copy = fn(named as C);
+
+	let result = state;
+
+	if (exclusive) {
+		const filter = isPlate(copy) ? copy[plateKey]().filter : undefined;
+
+		if (filter === undefined) {
+			throw new Error(
+				`An exclusive fork of "${path}" must give a plate with a filter.`,
+			);
+		}
+
+		if (
+			JSON.stringify(filter) === JSON.stringify(original[plateKey]().filter)
+		) {
+			throw new Error(`An exclusive fork of "${path}" must change the filter.`);
+		}
+
+		result = edit(
+			result,
+			path,
+			segments(path),
+			(plate: Plate<unknown, string>) =>
+				plate.filter((f) => f.and(['!', filter])),
+		);
+	}
+
+	if (at !== undefined) {
+		return insert(result, at, { [name]: copy });
+	}
+
+	return within(result, path, segments(path), (parent) => {
+		checkNames(parent, [[name, copy]]);
+		return { ...parent, children: [...parent.children, [name, copy]] };
 	});
 }
 

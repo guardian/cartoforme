@@ -1,5 +1,56 @@
-import { type ColorKey, type LayerPart, type Theme, design, zoom } from '#core';
+import {
+	type ColorKey,
+	type FaceKey,
+	type LayerPart,
+	type SizeKey,
+	type Theme,
+	design,
+	tool,
+	zoom,
+} from '#core';
 import { label, markers, visibility } from '#guardian/tools';
+
+const placeEmphasis = tool({
+	subject: () => label.color('place.label.subject'),
+});
+
+const countryFaces = zoom<FaceKey>({
+	0: 'sans',
+	3: 'egyptian',
+	6: 'headline.bold',
+});
+const countrySizes = zoom<SizeKey | number>({
+	0: 'sm',
+	4: 13,
+	6: 'md',
+	7: 'lg',
+});
+
+// A subject country is bold, and a size step bigger.
+const countryEmphasis = tool({
+	subject: () => () => [
+		label.color('place.label.subject'),
+		label.typeface(
+			zoom({ 0: 'sans.bold', 3: 'egyptian.bold', 6: 'headline.bold' }),
+		),
+		label.size(zoom({ 0: 'md', 4: 15, 6: 'lg', 7: 'xl' })),
+	],
+});
+
+const stateEmphasis = tool({
+	subject: () => () => [
+		label.color('place.label.subject'),
+		label.typeface('egyptian.bold'),
+	],
+});
+
+const waterLineEmphasis = tool({
+	subject: () => label.typeface('sans.bold'),
+});
+
+const waterPointEmphasis = tool({
+	subject: () => label.typeface('sans.boldItalic'),
+});
 
 // Settings that all place labels share.
 const placeLabel = ({ color, options }: Theme): LayerPart<'symbol'> => ({
@@ -55,7 +106,7 @@ export const labelRoadMotorway = design(
 );
 
 export const labelWaterLineMinor = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: waterLineEmphasis },
 	({ tools, theme }) => [
 		lineLabel(theme, 'water.label'),
 		tools.label.typeface('sans'),
@@ -68,7 +119,7 @@ export const labelWaterLineMinor = design(
 );
 
 export const labelWaterLineMajor = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: waterLineEmphasis },
 	({ tools, theme }) => [
 		lineLabel(theme, 'water.label'),
 		tools.label.typeface('sans'),
@@ -79,7 +130,7 @@ export const labelWaterLineMajor = design(
 );
 
 export const labelWaterPoint = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: waterPointEmphasis },
 	({ tools, theme }) => [
 		{
 			type: 'symbol',
@@ -103,7 +154,7 @@ export const labelWaterPoint = design(
 );
 
 export const labelPlacePark = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.typeface('sans'),
@@ -117,7 +168,7 @@ export const labelPlacePark = design(
 );
 
 export const labelPlaceOther = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -128,7 +179,7 @@ export const labelPlaceOther = design(
 );
 
 export const labelPlaceSuburb = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -142,7 +193,7 @@ export const labelPlaceSuburb = design(
 );
 
 export const labelPlaceVillage = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -154,7 +205,7 @@ export const labelPlaceVillage = design(
 );
 
 export const labelPlaceTown = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -168,7 +219,7 @@ export const labelPlaceTown = design(
 );
 
 export const labelPlaceCityMinor = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -181,8 +232,10 @@ export const labelPlaceCityMinor = design(
 	],
 );
 
+// FIXME: this label's marker should get darker for "subject" emphasis, but
+// this can only be done with a different icon sprite, which doesn't exist atm
 export const labelPlaceCityMajor = design(
-	{ visibility, label, markers },
+	{ visibility, label, markers, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -196,8 +249,10 @@ export const labelPlaceCityMajor = design(
 	],
 );
 
+// FIXME: this label's marker should get darker for "subject" emphasis, but
+// this can only be done with a different icon sprite, which doesn't exist atm
 export const labelPlaceCapital = design(
-	{ visibility, label, markers },
+	{ visibility, label, markers, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -211,7 +266,7 @@ export const labelPlaceCapital = design(
 );
 
 export const labelPlaceState = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: stateEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -224,7 +279,7 @@ export const labelPlaceState = design(
 );
 
 export const labelPlaceIsland = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -235,29 +290,25 @@ export const labelPlaceIsland = design(
 );
 
 export const labelPlaceCountryMinor = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: countryEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		{ layout: { 'symbol-z-order': 'auto' } },
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }),
-		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' })),
+		tools.label.typeface(countryFaces),
+		tools.label.size(countrySizes),
 		tools.visibility.opacity(zoom({ 8: 1, 9: 0 }, 'linear')),
 	],
 );
 
 export const labelPlaceCountryMajor = design(
-	{ visibility, label },
+	{ visibility, label, emphasis: countryEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		{ layout: { 'symbol-z-order': 'auto' } },
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 3: 'egyptian', 6: 'headline.bold' }),
-		),
-		tools.label.size(zoom({ 0: 'sm', 4: 13, 6: 'md', 7: 'lg' })),
+		tools.label.typeface(countryFaces),
+		tools.label.size(countrySizes),
 		tools.visibility.opacity(zoom({ 8: 1, 9: 0 }, 'linear')),
 		{ layout: { 'text-allow-overlap': true } },
 	],

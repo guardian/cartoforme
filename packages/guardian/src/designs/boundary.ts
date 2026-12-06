@@ -1,8 +1,12 @@
-import { design, zoom } from '#core';
+import { design, tool, zoom } from '#core';
 import { lines, visibility } from '#guardian/tools';
 
+const emphasis = tool({
+	subject: () => lines.widen(1.5),
+});
+
 export const boundaryState = design(
-	{ visibility, lines },
+	{ visibility, lines, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -19,7 +23,7 @@ export const boundaryState = design(
 );
 
 export const boundaryCountry = design(
-	{ visibility, lines },
+	{ visibility, lines, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -34,7 +38,7 @@ export const boundaryCountry = design(
 );
 
 export const boundaryDisputed = design(
-	{ visibility, lines },
+	{ visibility, lines, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',

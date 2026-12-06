@@ -44,7 +44,7 @@ export const label = tool({
 		}),
 
 	/**
-	 * A colour role, such as `'place.label.strong'`, or a colour.
+	 * A colour role, such as `'place.label.subject'`, or a colour.
 	 */
 	color:
 		(value: Value<Color>) =>

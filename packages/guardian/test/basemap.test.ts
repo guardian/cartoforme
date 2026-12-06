@@ -7,19 +7,32 @@ import { light } from '#guardian/theme';
 
 interface Unbound {
 	id(id: string): { source(name: string, sourceLayer: string): Renderable };
+	redesign(
+		fn: (args: {
+			tools: { emphasis?: Record<string, () => unknown> };
+		}) => unknown,
+	): Unbound;
 }
 
-// Some designs are not in the basemap, so each design is tested here.
+// Some designs are not in the basemap, so each design is tested here, with each emphasis it has.
 test('every design renders valid GL', () => {
 	const plates = Object.fromEntries(
-		Object.entries(designs).map(([name, item]) => [
-			name,
-			'source' in item
-				? // Each design has its own type. The test binds them all in the same way.
-					// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-					(item as unknown as Unbound).id(name).source('protomaps', 'test')
-				: item,
-		]),
+		Object.entries(designs).flatMap(([name, item]) => {
+			if (!('source' in item)) {
+				return [[name, item]];
+			}
+			// Each design has its own type. The test binds them all in the same way.
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+			const design = item as unknown as Unbound;
+			return [undefined, 'subject', 'highlight'].map((method) => {
+				const id = method === undefined ? name : `${name}-${method}`;
+				const plate =
+					method === undefined
+						? design
+						: design.redesign(({ tools }) => tools.emphasis?.[method]?.());
+				return [id, plate.id(id).source('protomaps', 'test')];
+			});
+		}),
 	);
 
 	const style = maplibre.style(group(plates), light, {

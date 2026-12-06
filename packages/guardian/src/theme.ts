@@ -34,6 +34,7 @@ const spec = {
 		'map.green': '#E0F1E1',
 		'map.teal': '#96c7ba',
 		'map.taupe': '#dddad4',
+		'map.red': '#c70000',
 	},
 
 	colors: {
@@ -49,6 +50,9 @@ const spec = {
 		'wood.fill': 'map.green-5',
 		'park.fill': 'map.teal',
 
+		'country.fill': 'gray.0',
+		'country.fill.subject': 'gray.0-2.4',
+
 		'building.fill': 'gray.0-3',
 		'building.stroke': 'gray.2+3',
 		'building.extruded.fill': 'map.taupe',
@@ -56,8 +60,11 @@ const spec = {
 		'water.fill': 'map.blue+44',
 		'water.stroke': 'map.blue+35',
 		'water.label': 'map.blue',
+		'waterway.line': 'map.blue+35',
+		'waterway.line.highlight': 'map.blue',
 
 		'road.fill': 'gray.1-4',
+		'road.fill.highlight': 'map.red',
 		'road.casing': 'gray.2-3',
 		'rail.line': 'gray.2',
 		'bridge.casing': 'gray.4-2',
@@ -68,7 +75,7 @@ const spec = {
 		'boundary.country.line': 'gray.4-2',
 
 		'place.label': 'gray.5',
-		'place.label.strong': 'gray.9',
+		'place.label.subject': 'gray.9',
 	},
 
 	faces: {
@@ -78,6 +85,7 @@ const spec = {
 				regular: 'Gdn Text Sans TS3Regular',
 				bold: 'Gdn Text Sans TS3Bold',
 				italic: 'Gdn Text Sans TS3Regular It',
+				boldItalic: 'Gdn Text Sans TS3Bold It',
 			},
 		},
 		headline: {

@@ -91,3 +91,29 @@ test('a consumer draws their data between the basemap and its labels', () => {
 		'More than one layer has the id "background".',
 	);
 });
+test('a consumer highlights some features with a fork', () => {
+	const map = basemap.fork(
+		'roads.surface.motorway',
+		'm1',
+		(plate) =>
+			plate
+				.filter((f) => f.is('ref', 'M1'))
+				.redesign(({ tools }) => tools.emphasis.highlight()),
+		{ exclusive: true },
+	);
+
+	const style = maplibre.style(map, light);
+	expect(validateStyleMin(style)).toEqual([]);
+	expect(ids(map.pick('roads.surface').render(light)).at(-1)).toBe(
+		'road-motorway-m1-fill',
+	);
+	expect(JSON.stringify(byId(style.layers, 'road-motorway-fill'))).toContain(
+		'["!",',
+	);
+
+	expect(() =>
+		basemap.fork('labels.places.town', 'same', (plate) => plate, {
+			exclusive: true,
+		}),
+	).toThrow('must change the filter');
+});

@@ -13,6 +13,13 @@ import type { Theme, ThemeChanges } from '../theme';
 import { filterOf, type FilterEdit, type Vocabulary } from './filter';
 import { vocabularyOf, type SourceLayer } from './source';
 
+export const plateKey: unique symbol = Symbol('plate');
+
+export interface PlateInfo {
+	readonly id: string | undefined;
+	readonly filter: ExpressionFilterSpecification | undefined;
+}
+
 /**
  * A design with data: the look of a map feature, and the data that it draws.
  */
@@ -94,7 +101,14 @@ export class Plate<
 	[drawKey](theme: Theme): Rendered[] {
 		return draw(this.#bound, theme);
 	}
+
+	[plateKey](): PlateInfo {
+		return { id: this.#bound.id, filter: this.#bound.filter };
+	}
 }
+
+export const isPlate = (item: Renderable): item is Plate<unknown, string> =>
+	item instanceof Plate;
 
 interface Data {
 	source: string;

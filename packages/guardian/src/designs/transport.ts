@@ -1,14 +1,57 @@
-import { design, zoom } from '#core';
+import { type Value, design, mapOutputs, tool, zoom } from '#core';
 import { lines, roads, tunnels, visibility } from '#guardian/tools';
 
 const round = lines.joins('round');
 const miter = lines.joins('miter');
 const clear = 'rgba(0, 0, 0, 0)';
 
+// A highlighted road is wider by a fixed amount
+const highlightPx = 1.5;
+
+const addWidth = (width: unknown) =>
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	mapOutputs(width as Value<number>, (w) =>
+		typeof w === 'number' ? w + highlightPx : ['+', highlightPx, w],
+	);
+
+const roadEmphasis = tool({
+	highlight:
+		() =>
+		({ name, gl, theme }) => {
+			const width = addWidth(gl.paint['line-width']);
+			if (name === 'casing') {
+				return { paint: { 'line-width': width } };
+			}
+			const color = theme.color('road.fill.highlight');
+			return {
+				minzoom: 0,
+				paint: { 'line-width': width, 'line-color': color },
+			};
+		},
+});
+
+// The casing of a tunnel is a line on each side of the gap, so the gap gets the extra width.
+const tunnelEmphasis = tool({
+	highlight:
+		() =>
+		({ name, gl, theme }) => {
+			if (name === 'casing') {
+				const gap = addWidth(gl.paint['line-gap-width']);
+				return { paint: { 'line-gap-width': gap } };
+			}
+			const width = addWidth(gl.paint['line-width']);
+			const color = theme.color('road.fill.highlight', { fainter: 0.5 });
+			return {
+				minzoom: 0,
+				paint: { 'line-width': width, 'line-color': color },
+			};
+		},
+});
+
 const pathWidth = zoom({ 13: 0.3, 18: 3 }, 1.6);
 
 export const roadPath = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -29,7 +72,7 @@ const minorWidth = zoom({ 13: 0.6, 18: 28 }, 1.8);
 
 // A fill that draws no line. Its casing is among the casings of the surface roads, so that minor roads join at junctions.
 export const roadMinor = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools }) => [
 			{ type: 'line', minzoom: 5, paint: { 'line-color': clear } },
@@ -60,7 +103,7 @@ export const roadService = roadMinor.pick('casing');
 const secondaryTertiaryWidth = zoom({ 10: 0.8, 13: 0.8, 18: 28 }, 1.6);
 
 export const roadSecondaryTertiary = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools, theme }) => [
 			{
@@ -92,7 +135,7 @@ export const roadSecondaryTertiary = design(
 const primaryWidth = zoom({ 4: 0.12, 13: 2.0, 18: 28 }, 1.4);
 
 export const roadPrimary = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools, theme }) => [
 			{
@@ -130,7 +173,7 @@ export const roadPrimary = design(
 const trunkWidth = zoom({ 4: 0.2, 13: 3, 18: 30 }, 1.2);
 
 export const roadTrunk = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools, theme }) => [
 			{
@@ -163,7 +206,7 @@ export const roadTrunk = design(
 const motorwayWidth = zoom({ 4: 0.3, 13: 4.8, 18: 30 }, 1.1);
 
 export const roadMotorway = design(
-	{ visibility, lines, roads },
+	{ visibility, lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools, theme }) => [
 			{
@@ -199,7 +242,7 @@ export const roadMotorway = design(
 const rampWidth = zoom({ 12: 1, 13: 1.6, 18: 16 }, 1.1);
 
 export const roadMotorwayRamp = design(
-	{ lines, roads },
+	{ lines, roads, emphasis: roadEmphasis },
 	{
 		casing: ({ tools, theme }) => [
 			{
@@ -226,7 +269,7 @@ export const roadMotorwayRamp = design(
 const tunnelMinorWidth = zoom({ 13: 0.6, 18: 28 }, 1.8);
 
 export const tunnelMinor = design(
-	{ visibility, lines, tunnels },
+	{ visibility, lines, tunnels, emphasis: tunnelEmphasis },
 	{
 		fill: ({ tools, theme }) => [
 			{
@@ -263,7 +306,7 @@ export const tunnelMinor = design(
 const tunnelMajorWidth = zoom({ 4: 0.12, 13: 1.4, 18: 28 }, 1.4);
 
 export const tunnelMajor = design(
-	{ visibility, lines, tunnels },
+	{ visibility, lines, tunnels, emphasis: tunnelEmphasis },
 	{
 		fill: ({ tools, theme }) => [
 			{
@@ -302,7 +345,7 @@ export const tunnelMajor = design(
 const tunnelMotorwayWidth = zoom({ 4: 0.3, 13: 4.8, 18: 30 }, 1.1);
 
 export const tunnelMotorway = design(
-	{ visibility, lines, tunnels },
+	{ visibility, lines, tunnels, emphasis: tunnelEmphasis },
 	{
 		fill: ({ tools, theme }) => [
 			{
