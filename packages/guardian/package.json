@@ -13,7 +13,8 @@
 		"directory": "packages/guardian"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"NOTICE"
 	],
 	"type": "module",
 	"exports": {

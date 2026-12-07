@@ -1,0 +1,21 @@
+Cartoforme
+Copyright (c) 2026 Guardian News & Media Ltd
+
+The code in this package is licensed under the MIT License. See LICENSE.
+
+The MIT License covers the code only. It does not cover the tiles, fonts and
+icons that the basemap loads from the host below, and it gives you no right to
+use them.
+
+Hosted resources
+----------------
+
+interactive.guim.co.uk
+  Run by the Guardian. The tiles, fonts and icons served here are for use in
+  the Guardian's own maps only.
+
+Using the basemap outside the Guardian
+--------------------------------------
+
+Give your own tile sources, glyphs URL and sprite. The MapLibre printer takes
+them as the `sources`, `glyphs` and `sprite` options of `maplibre.style`.
