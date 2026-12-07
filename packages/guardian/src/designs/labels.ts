@@ -4,7 +4,9 @@ import {
 	type LayerPart,
 	type SizeKey,
 	type Theme,
+	type Value,
 	design,
+	mapOutputs,
 	tool,
 	zoom,
 } from '#core';
@@ -12,6 +14,22 @@ import { label, markers, visibility } from '#guardian/tools';
 
 const placeEmphasis = tool({
 	subject: () => label.color('place.label.subject'),
+});
+
+// A subject place has a dark marker, to match its label. Each icon in the sprite has a dark `-subject` version.
+const markerEmphasis = tool({
+	subject: () => () => [
+		label.color('place.label.subject'),
+		({ gl }): LayerPart<'symbol'> => ({
+			layout: {
+				'icon-image': mapOutputs(
+					// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+					(gl.layout['icon-image'] ?? '') as Value<string>,
+					(icon) => (icon === '' ? icon : `${icon}-subject`),
+				),
+			},
+		}),
+	],
 });
 
 const countryFaces = zoom<FaceKey>({
@@ -232,10 +250,8 @@ export const labelPlaceCityMinor = design(
 	],
 );
 
-// FIXME: this label's marker should get darker for "subject" emphasis, but
-// this can only be done with a different icon sprite, which doesn't exist atm
 export const labelPlaceCityMajor = design(
-	{ visibility, label, markers, emphasis: placeEmphasis },
+	{ visibility, label, markers, emphasis: markerEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -249,10 +265,8 @@ export const labelPlaceCityMajor = design(
 	],
 );
 
-// FIXME: this label's marker should get darker for "subject" emphasis, but
-// this can only be done with a different icon sprite, which doesn't exist atm
 export const labelPlaceCapital = design(
-	{ visibility, label, markers, emphasis: placeEmphasis },
+	{ visibility, label, markers, emphasis: markerEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),

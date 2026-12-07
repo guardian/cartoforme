@@ -125,7 +125,10 @@ const spec = {
 	resources: {
 		glyphs:
 			'https://interactive.guim.co.uk/maptiles/fonts/{fontstack}/{range}.pbf',
-		sprites: { guardian: 'https://tiles.dwcdn.net/sprites/dwsprites' },
+		sprites: {
+			guardian:
+				'https://interactive.guim.co.uk/maptiles/sprites/cartoforme/guardian',
+		},
 	},
 } satisfies SpecShape;
 
