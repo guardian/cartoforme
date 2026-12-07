@@ -35,6 +35,9 @@ const spec = {
 		'map.teal': '#96c7ba',
 		'map.taupe': '#dddad4',
 		'map.red': '#c70000',
+		'map.red.tint': '#ffdbd4',
+		'map.turquoise': '#18968e',
+		'map.turquoise.tint': '#d9f2ef',
 	},
 
 	colors: {
@@ -76,6 +79,17 @@ const spec = {
 
 		'place.label': 'gray.5',
 		'place.label.subject': 'gray.9',
+
+		'highlight.red.fill': 'map.red.tint',
+		'highlight.red.line': 'map.red',
+		'highlight.turquoise.fill': 'map.turquoise.tint',
+		'highlight.turquoise.line': 'map.turquoise',
+		'highlight.solidRed.fill': 'map.red',
+		'highlight.solidRed.line': '#ffffff',
+
+		'callout.dot.fill': 'map.red',
+		'callout.dot.stroke': '#ffffff',
+		'callout.text': 'gray.9',
 	},
 
 	faces: {
