@@ -30,10 +30,6 @@
 			"types": "./dist/interactives.d.mts",
 			"default": "./dist/interactives.mjs"
 		},
-		"./graphics": {
-			"types": "./dist/graphics.d.mts",
-			"default": "./dist/graphics.mjs"
-		},
 		"./designs": {
 			"types": "./dist/designs.d.mts",
 			"default": "./dist/designs.mjs"
@@ -43,7 +39,6 @@
 			"default": "./dist/printer/maplibre.mjs"
 		},
 		"./interactives.light.json": "./dist/interactives.light.json",
-		"./graphics.light.json": "./dist/graphics.light.json",
 		"./package.json": "./package.json"
 	},
 	"publishConfig": {
@@ -53,7 +48,8 @@
 		"build": "tsdown",
 		"prepublishOnly": "npm run build",
 		"check": "tsc",
-		"test": "vitest run"
+		"test": "vitest run",
+		"graphics": "node scripts/graphics.mjs"
 	},
 	"dependencies": {
 		"@maplibre/maplibre-gl-style-spec": "26.5.1",
@@ -61,6 +57,7 @@
 		"culori": "4.0.2"
 	},
 	"devDependencies": {
-		"@types/culori": "4.0.1"
+		"@types/culori": "4.0.1",
+		"vite": "8.3.8"
 	}
 }

@@ -73,8 +73,6 @@ Cartoforme's resources are arranged into various subpaths.
 | `@guardian/cartoforme/theme`                   | Guardian's theme (currently light only)                                              |
 | `@guardian/cartoforme/interactives`            | The interactives basemap, its plates, and the Protomaps source                       |
 | `@guardian/cartoforme/interactives.light.json` | Prebuilt GL styles, for when you don't need to customise                             |
-| `@guardian/cartoforme/graphics`                | The graphics basemap (made from Datawrapper's map style), and its plates             |
-| `@guardian/cartoforme/graphics.light.json`     | Prebuilt GL styles, for when you don't need to customise                             |
 | `@guardian/cartoforme/designs`                 | Re-usable feature styles without a source or filter, to use with your own data       |
 | `@guardian/cartoforme/printer/maplibre`        | The MapLibre printer: `style` makes a GL document, `mount` adds layers to a live map |
-| `@guardian/cartoforme/core`                    | The toolkit used to build the two basemaps above                                     |
+| `@guardian/cartoforme/core`                    | The toolkit used to build the basemap above                                     |

@@ -22,10 +22,11 @@ This repository is a monorepo of the following packages.
 Interact with the project with the following package scripts.
 
 ```bash
-npm run build   # build the package
-npm run check   # typecheck
-npm test        # run tests
-npm run proof   # start the proof app
+npm run build    # build the package
+npm run check    # typecheck
+npm test         # run tests
+npm run proof    # start the proof app
+npm run graphics # write the graphics basemap style, which is not published
 ```
 
 ### Releasing
