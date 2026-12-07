@@ -29,14 +29,4 @@ export default defineConfig({
 			},
 		],
 	},
-	server: {
-		// www.abc.net.au sends no CORS headers, so the dev server gets the files of the ABC style.
-		proxy: {
-			'/abc': {
-				target: 'https://www.abc.net.au',
-				changeOrigin: true,
-				rewrite: (path) => path.replace(/^\/abc/, ''),
-			},
-		},
-	},
 });
