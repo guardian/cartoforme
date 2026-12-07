@@ -33,6 +33,10 @@
 			"types": "./dist/graphics.d.mts",
 			"default": "./dist/graphics.mjs"
 		},
+		"./designs": {
+			"types": "./dist/designs.d.mts",
+			"default": "./dist/designs.mjs"
+		},
 		"./printer/maplibre": {
 			"types": "./dist/printer/maplibre.d.mts",
 			"default": "./dist/printer/maplibre.mjs"

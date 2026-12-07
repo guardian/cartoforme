@@ -7,6 +7,7 @@ export default defineConfig({
 		theme: 'src/theme.ts',
 		interactives: 'src/interactives/index.ts',
 		graphics: 'src/graphics/index.ts',
+		designs: 'src/designs/public.ts',
 		'printer/maplibre': 'src/printer/maplibre.ts',
 	},
 	tsconfig: 'tsconfig.build.json',
