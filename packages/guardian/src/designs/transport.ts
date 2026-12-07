@@ -48,7 +48,7 @@ const tunnelEmphasis = tool({
 		},
 });
 
-const pathWidth = zoom({ 13: 0.3, 18: 3 }, 1.6);
+const pathWidth = zoom({ 13: 0.3, 18: 4 }, 1.6);
 
 export const roadPath = design(
 	{ visibility, lines, roads, emphasis: roadEmphasis },
@@ -68,7 +68,7 @@ export const roadPath = design(
 	],
 );
 
-const minorWidth = zoom({ 13: 0.6, 18: 28 }, 1.8);
+const minorWidth = zoom({ 13: 0.8, 18: 28 }, 1.8);
 
 // A fill that draws no line. Its casing is among the casings of the surface roads, so that minor roads join at junctions.
 export const roadMinor = design(
@@ -100,7 +100,7 @@ export const roadMinor = design(
 
 export const roadService = roadMinor.pick('casing');
 
-const secondaryTertiaryWidth = zoom({ 10: 0.8, 13: 0.8, 18: 28 }, 1.6);
+const secondaryTertiaryWidth = zoom({ 10: 0.8, 13: 1.0, 18: 28 }, 1.6);
 
 export const roadSecondaryTertiary = design(
 	{ visibility, lines, roads, emphasis: roadEmphasis },
@@ -132,7 +132,7 @@ export const roadSecondaryTertiary = design(
 	},
 );
 
-const primaryWidth = zoom({ 4: 0.12, 13: 2.0, 18: 28 }, 1.4);
+const primaryWidth = zoom({ 4: 0.12, 13: 1.8, 18: 28 }, 1.4);
 
 export const roadPrimary = design(
 	{ visibility, lines, roads, emphasis: roadEmphasis },
@@ -170,7 +170,7 @@ export const roadPrimary = design(
 	},
 );
 
-const trunkWidth = zoom({ 4: 0.2, 13: 3, 18: 30 }, 1.2);
+const trunkWidth = zoom({ 4: 0.2, 13: 3.0, 18: 30 }, 1.2);
 
 export const roadTrunk = design(
 	{ visibility, lines, roads, emphasis: roadEmphasis },
@@ -470,10 +470,7 @@ export const aerowayTaxiway = design({ visibility, lines }, ({ theme }) => [
 	{
 		type: 'line',
 		paint: {
-			'line-color': zoom({
-				12: theme.color('road.fill', { fainter: 0.5 }),
-				13: theme.color('road.fill'),
-			}),
+			'line-color': theme.color('road.fill', { fainter: 0.25 }),
 			'line-width': zoom({ 12: 1, 17: 10 }, 1.5),
 		},
 	},
@@ -485,10 +482,7 @@ export const aerowayRunway = design({ visibility, lines }, ({ theme }) => [
 	{
 		type: 'line',
 		paint: {
-			'line-color': zoom({
-				11: theme.color('road.fill', { fainter: 0.5 }),
-				12: theme.color('road.fill'),
-			}),
+			'line-color': theme.color('road.fill', { fainter: 0.25 }),
 			'line-width': zoom({ 11: 4, 17: 50 }, 1.5),
 		},
 	},

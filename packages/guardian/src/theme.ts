@@ -63,7 +63,7 @@ const spec = {
 		'water.fill': 'map.blue+44',
 		'water.stroke': 'map.blue+35',
 		'water.label': 'map.blue',
-		'waterway.line': 'map.blue+35',
+		'waterway.line': 'map.blue+40',
 		'waterway.line.highlight': 'map.blue',
 
 		'road.fill': 'gray.1-4',
