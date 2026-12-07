@@ -14,11 +14,18 @@ export type Curve = 'step' | 'linear' | number;
  */
 export type Value<T> = T | ExpressionSpecification;
 
+// Only the expressions that `zoom` makes. With all of `ExpressionSpecification`, each call in a
+// paint or layout property is slow to check.
+type Ramp = Extract<
+	ExpressionSpecification,
+	readonly ['step' | 'interpolate', ...unknown[]]
+>;
+
 /**
  * A GL expression that changes with zoom. Below the first stop, the value is the value of the first
  * stop. By default, the value steps.
  */
-export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
+export function zoom<T>(stops: Record<number, T>, curve?: Curve): T | Ramp {
 	// Object keys such as `5.5` are not in numeric order.
 	const entries = Object.entries(stops)
 		.map(([z, value]): [number, T] => [Number(z), value])
@@ -51,15 +58,31 @@ export function zoom<T>(stops: Record<number, T>, curve?: Curve): Value<T> {
 type Output = string | number | ExpressionSpecification;
 type Expr = readonly [string, ...unknown[]];
 
+// The expressions with outputs. When `fn` gets a whole expression, it can give back any
+// expression, but the type says only these: the whole union makes each call slow to check.
+type WithOutputs = Extract<
+	ExpressionSpecification,
+	readonly [
+		'step' | 'interpolate' | 'match' | 'case' | 'coalesce',
+		...unknown[],
+	]
+>;
+
+/**
+ * What `mapOutputs` gives: a constant, or an expression with outputs.
+ */
+// A named type, so that a declaration file can refer to it. Written out in full, it never ends.
+export type Mapped<T> = T | WithOutputs;
+
 /**
  * Calls `fn` on each output of `value`, and puts the result in its place. The outputs are: a
  * constant, and each output of a GL `step`, `interpolate`, `match`, `case` or `coalesce`, at any
  * depth. Each other GL expression is one output, and `fn` gets it.
  */
-export function mapOutputs<T, U>(
-	value: Value<T>,
-	fn: (output: T | ExpressionSpecification) => U | Expr,
-): Value<Exclude<U, Expr>>;
+export function mapOutputs<V, U>(
+	value: V,
+	fn: (output: Exclude<V, ExpressionSpecification> | Expr) => U | Expr,
+): Mapped<Exclude<U, Expr>>;
 export function mapOutputs(
 	value: unknown,
 	fn: (output: unknown) => unknown,

@@ -49,7 +49,7 @@ export const opacityKeys: Readonly<Record<LayerType, readonly string[]>> = {
 };
 
 const scale = (value: unknown, factor: number) =>
-	mapOutputs<number, number>(value as Value<number>, (v) =>
+	mapOutputs(value as Value<number>, (v) =>
 		typeof v === 'number' ? v * factor : ['*', factor, v],
 	);
 

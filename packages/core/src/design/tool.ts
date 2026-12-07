@@ -34,12 +34,10 @@ export type Modify = (layer: LayerView) => Change;
 export type Methods = Record<string, (...args: never[]) => Modify>;
 
 /**
- * The methods of a tool. Each keeps its arguments and gives a `Modify`.
+ * The methods of a tool, from the arguments of each. Each method gives a `Modify`.
  */
-export type Tool<M> = {
-	readonly [K in keyof M]: M[K] extends (...args: infer A) => unknown
-		? (...args: A) => Modify
-		: never;
+export type Tool<A extends Record<string, unknown[]>> = {
+	readonly [K in keyof A]: (...args: A[K]) => Modify;
 };
 
 /**
@@ -48,8 +46,8 @@ export type Tool<M> = {
  */
 // The type keeps only the arguments of each method. With the exact GL that each method returns, the
 // types of plates and groups become too large for a declaration file.
-export function tool<M extends Methods>(methods: M): Tool<M> {
-	// Each method of `M` returns a `Modify`, and `Tool` only keeps the arguments.
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	return methods as unknown as Tool<M>;
+export function tool<M extends Methods>(
+	methods: M,
+): Tool<{ [K in keyof M]: Parameters<M[K]> }> {
+	return methods;
 }
