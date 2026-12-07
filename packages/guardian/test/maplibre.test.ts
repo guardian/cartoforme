@@ -119,13 +119,13 @@ describe('style', () => {
 	test('takes the resources from the theme of each group', () => {
 		const local = 'http://localhost:8080/fonts/{fontstack}/{range}.pbf';
 		const labels = basemap
-			.pick('labels')
+			.pick('label')
 			.theme({ resources: { glyphs: local } });
 
 		expect(maplibre.style(labels, light).glyphs).toBe(local);
 		expect(() =>
 			maplibre.style(
-				basemap.edit('labels.water', (water) =>
+				basemap.edit('label.water', (water) =>
 					water.theme({ resources: { glyphs: local } }),
 				),
 				light,
@@ -139,7 +139,7 @@ describe('mount', () => {
 		const map = new FakeMap();
 		const view = maplibre.mount(
 			map,
-			basemap.pick('roads.surface', 'labels.places'),
+			basemap.pick('transport.road', 'label.place'),
 			light,
 			{ before: 'host-labels' },
 		);
@@ -148,9 +148,9 @@ describe('mount', () => {
 		expect(map.sources.get('protomaps')).toEqual(protomaps.roads.definition);
 		expect(map.glyphs).toBe(glyphs);
 		expect(map.sprites.map((s) => s.id)).toContain('guardian');
-		expect(view.layers('roads.surface', 'casing').length).toBeGreaterThan(0);
-		expect(maplibre.layers(map, 'labels.places')).toEqual(
-			view.layers('labels.places'),
+		expect(view.layers('transport.road', 'casing').length).toBeGreaterThan(0);
+		expect(maplibre.layers(map, 'label.place')).toEqual(
+			view.layers('label.place'),
 		);
 
 		view.remove();
@@ -160,7 +160,7 @@ describe('mount', () => {
 	test('changes nothing when it clashes with the map', () => {
 		const map = new FakeMap(hostGlyphs);
 
-		expect(() => maplibre.mount(map, basemap.pick('labels'), light)).toThrow(
+		expect(() => maplibre.mount(map, basemap.pick('label'), light)).toThrow(
 			'A map has one glyphs URL.',
 		);
 		expect(map).toEqual(new FakeMap(hostGlyphs));
@@ -181,9 +181,9 @@ describe('mount', () => {
 		expect(map).toEqual(new FakeMap(hostGlyphs));
 
 		map.setGlyphs(glyphs ?? null);
-		const view = maplibre.mount(map, basemap.pick('labels'), light);
-		expect(() => maplibre.mount(map, basemap.pick('labels'), light)).toThrow(
-			'The map already has a layer "label-water-line-major".',
+		const view = maplibre.mount(map, basemap.pick('label'), light);
+		expect(() => maplibre.mount(map, basemap.pick('label'), light)).toThrow(
+			'The map already has a layer "label-water-river".',
 		);
 
 		view.remove();

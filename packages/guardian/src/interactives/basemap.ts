@@ -1,14 +1,13 @@
 import { group } from '#core';
 import { background } from '#guardian/designs';
+import { casingsFirst } from '#guardian/tools';
 import * as p from './plates';
-
-// A road casing must not draw over the fill of an earlier road, or the roads do not join at junctions.
 
 const land = group({
 	residential: p.landResidential,
 	ice: p.landIce,
 	grass: p.landGrass,
-	grassPark: p.landGrassPark,
+	park: p.landGrassPark,
 	wood: p.landWood,
 });
 
@@ -18,19 +17,21 @@ const water = group({
 	ocean: p.waterOcean,
 });
 
-const roads = group({
-	pedestrian: p.landPedestrian,
-	path: p.roadPath,
-	aerowayArea: p.aerowayArea,
-	taxiway: p.aerowayTaxiway,
-	runway: p.aerowayRunway,
-	tunnels: group({
+const transport = group({
+	airport: group({
+		area: p.aerowayArea,
+		taxiway: p.aerowayTaxiway,
+		runway: p.aerowayRunway,
+	}),
+	tunnel: group({
 		minor: p.tunnelMinor,
 		major: p.tunnelMajor,
 		motorway: p.tunnelMotorway,
 	}),
-	surface: group(
+	road: group(
 		{
+			pedestrian: p.landPedestrian,
+			path: p.roadPath,
 			service: p.roadService,
 			minor: p.roadMinor,
 			secondaryTertiary: p.roadSecondaryTertiary,
@@ -39,40 +40,39 @@ const roads = group({
 			ramp: p.roadMotorwayRamp,
 			motorway: p.roadMotorway,
 		},
-		{
-			finish: (layers) => [
-				...layers.filter((layer) => layer.name === 'casing'),
-				...layers.filter((layer) => layer.name !== 'casing'),
-			],
-		},
+		{ finish: casingsFirst },
 	),
-	rail: group({ transit: p.railTransit, rail: p.rail }),
-	bridgeWaterway: p.bridgeWaterway,
+	rail: p.rail,
+	bridge: group({ waterway: p.bridgeWaterway }),
 });
 
-const boundaries = group({
+const boundary = group({
 	state: p.boundaryState,
 	country: p.boundaryCountry,
 });
 
-const labels = group({
+const label = group({
 	water: group({
-		lineMajor: p.labelWaterLineMajor,
-		lineMinor: p.labelWaterLineMinor,
-		point: p.labelWaterPoint,
+		river: p.labelWaterLineMajor,
+		canal: p.labelWaterLineMinor,
+		body: p.labelWaterPoint,
 	}),
-	roads: group({ other: p.labelRoadOther, motorway: p.labelRoadMotorway }),
-	places: group({
+	road: group({ other: p.labelRoadOther, motorway: p.labelRoadMotorway }),
+	place: group({
 		suburb: p.labelPlaceSuburb,
 		other: p.labelPlaceOther,
 		village: p.labelPlaceVillage,
 		town: p.labelPlaceTown,
-		cityMinor: p.labelPlaceCityMinor,
-		capital: p.labelPlaceCapital,
-		cityMajor: p.labelPlaceCityMajor,
+		city: group({
+			minor: p.labelPlaceCityMinor,
+			capital: p.labelPlaceCapital,
+			major: p.labelPlaceCityMajor,
+		}),
 		state: p.labelPlaceState,
-		countryMinor: p.labelPlaceCountryMinor,
-		countryMajor: p.labelPlaceCountryMajor,
+		country: group({
+			minor: p.labelPlaceCountryMinor,
+			major: p.labelPlaceCountryMajor,
+		}),
 	}),
 });
 
@@ -83,8 +83,8 @@ export const basemap = group({
 	background,
 	land,
 	water,
-	roads,
-	buildings: p.building,
-	boundaries,
-	labels,
+	transport,
+	building: p.building,
+	boundary,
+	label,
 });

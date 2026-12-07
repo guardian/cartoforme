@@ -30,12 +30,12 @@ test('a consumer changes stock pieces where they sit, and the stock stays the sa
 	const cities = ['Reading', 'Basingstoke'] as const;
 
 	const map = basemap
-		.pick('background', 'land', 'labels.places.cityMajor')
+		.pick('background', 'land', 'label.place.city.major')
 		.theme({
 			options: { textField: ['coalesce', ['get', 'name:en'], ['get', 'name']] },
 		})
 		.insert({ after: 'background' }, { landMass })
-		.edit('labels.places.cityMajor', (plate) =>
+		.edit('label.place.city.major', (plate) =>
 			plate
 				.filter((f) => f.drop('capital', 'min_zoom').is('name', ...cities))
 				.redesign(({ tools: { label } }) => [label.size(13), { minzoom: 0 }]),
@@ -68,11 +68,11 @@ test('a consumer draws their data between the basemap and its labels', () => {
 	});
 
 	const base = basemap
-		.omit('labels')
-		.edit('roads', (roads) =>
-			roads.redesign(({ tools }) => tools.visibility?.dim(0.5)),
+		.omit('label')
+		.edit('transport', (transport) =>
+			transport.redesign(({ tools }) => tools.visibility?.dim(0.5)),
 		);
-	const labels = basemap.pick('labels.places');
+	const labels = basemap.pick('label.place');
 	const map = group({ base, results, labels });
 
 	const style = maplibre.style(map, light, { sources });
@@ -83,7 +83,7 @@ test('a consumer draws their data between the basemap and its labels', () => {
 	expect(order.slice(order.indexOf('results') + 1)).toEqual(
 		ids(labels.render(light)),
 	);
-	expect(byId(style.layers, 'road-path')).toMatchObject({
+	expect(byId(style.layers, 'transport-road-path')).toMatchObject({
 		paint: { 'line-opacity': 0.5 },
 	});
 
@@ -93,7 +93,7 @@ test('a consumer draws their data between the basemap and its labels', () => {
 });
 test('a consumer highlights some features with a fork', () => {
 	const map = basemap.fork(
-		'roads.surface.motorway',
+		'transport.road.motorway',
 		'm1',
 		(plate) =>
 			plate
@@ -104,15 +104,15 @@ test('a consumer highlights some features with a fork', () => {
 
 	const style = maplibre.style(map, light);
 	expect(validateStyleMin(style)).toEqual([]);
-	expect(ids(map.pick('roads.surface').render(light)).at(-1)).toBe(
-		'road-motorway-m1-fill',
+	expect(ids(map.pick('transport.road').render(light)).at(-1)).toBe(
+		'transport-road-motorway-m1-fill',
 	);
-	expect(JSON.stringify(byId(style.layers, 'road-motorway-fill'))).toContain(
-		'["!",',
-	);
+	expect(
+		JSON.stringify(byId(style.layers, 'transport-road-motorway-fill')),
+	).toContain('["!",');
 
 	expect(() =>
-		basemap.fork('labels.places.town', 'same', (plate) => plate, {
+		basemap.fork('label.place.town', 'same', (plate) => plate, {
 			exclusive: true,
 		}),
 	).toThrow('must change the filter');

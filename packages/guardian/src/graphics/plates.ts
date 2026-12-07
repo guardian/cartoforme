@@ -25,7 +25,7 @@ export const landWood = designs.landWood
 
 const mountain = (level: number) =>
 	designs.terrainShade
-		.id(`terrain-mountain-${level}`)
+		.id(`terrain-mountain${level}`)
 		.source(terrain.relief)
 		.filter((f) => f.is('shadow', level));
 
@@ -56,37 +56,37 @@ export const waterOcean = designs.waterOcean
 	.filter((f) => f.class('ocean'));
 
 export const roadPath = designs.roadPath
-	.id('road-path')
+	.id('transport-road-path')
 	.source(omt.transportation)
 	.filter((f) =>
 		f.line().class('path', 'path_construction', 'track', 'track_construction'),
 	);
 
 export const aerowayArea = designs.aerowayArea
-	.id('aeroway-area')
+	.id('transport-airport-area')
 	.source(omt.aeroway)
 	.filter((f) => f.polygon().class('aerodrome'));
 
 export const aerowayTaxiway = designs.aerowayTaxiway
-	.id('aeroway-taxiway')
+	.id('transport-airport-taxiway')
 	.source(omt.aeroway)
 	.filter((f) => f.line().class('taxiway'));
 
 export const aerowayRunway = designs.aerowayRunway
-	.id('aeroway-runway')
+	.id('transport-airport-runway')
 	.source(omt.aeroway)
 	.filter((f) => f.line().class('runway'));
 
 // Each tunnel draws only its casing, as in the map style of Datawrapper.
 export const tunnelMinor = designs.tunnelMinor
 	.pick('casing')
-	.id('tunnel-minor')
+	.id('transport-tunnel-minor')
 	.source(omt.transportation)
 	.filter((f) => f.line().brunnel(tunnel).class('minor', 'minor_construction'));
 
 export const tunnelMajor = designs.tunnelMajor
 	.pick('casing')
-	.id('tunnel-major')
+	.id('transport-tunnel-major')
 	.source(omt.transportation)
 	.filter((f) =>
 		f
@@ -106,28 +106,28 @@ export const tunnelMajor = designs.tunnelMajor
 
 export const tunnelMotorway = designs.tunnelMotorway
 	.pick('casing')
-	.id('tunnel-motorway')
+	.id('transport-tunnel-motorway')
 	.source(omt.transportation)
 	.filter((f) =>
 		f.line().brunnel(tunnel).class('motorway', 'motorway_construction'),
 	);
 
 export const roadService = designs.roadService
-	.id('road-service')
+	.id('transport-road-service')
 	.source(omt.transportation)
 	.filter((f) =>
 		f.line().isNot('brunnel', tunnel).class('service', 'service_construction'),
 	);
 
 export const roadMinor = designs.roadMinor
-	.id('road-minor')
+	.id('transport-road-minor')
 	.source(omt.transportation)
 	.filter((f) =>
 		f.line().isNot('brunnel', tunnel).class('minor', 'minor_construction'),
 	);
 
 export const roadSecondaryTertiary = designs.roadSecondaryTertiary
-	.id('road-secondary-tertiary')
+	.id('transport-road-secondary-tertiary')
 	.source(omt.transportation)
 	.filter((f) =>
 		f
@@ -142,7 +142,7 @@ export const roadSecondaryTertiary = designs.roadSecondaryTertiary
 	);
 
 export const roadPrimary = designs.roadPrimary
-	.id('road-primary')
+	.id('transport-road-primary')
 	.source(omt.transportation)
 	.filter((f) =>
 		f.line().isNot('brunnel', tunnel).class('primary', 'primary_construction'),
@@ -150,7 +150,7 @@ export const roadPrimary = designs.roadPrimary
 
 // The state highways of the US have the trunk look.
 export const roadTrunk = designs.roadTrunk
-	.id('road-trunk')
+	.id('transport-road-trunk')
 	.source(omt.transportation)
 	.filter((f) =>
 		f
@@ -164,7 +164,7 @@ export const roadTrunk = designs.roadTrunk
 	);
 
 export const roadMotorwayRamp = designs.roadMotorwayRamp
-	.id('road-motorway-ramp')
+	.id('transport-road-ramp')
 	.source(omt.transportation)
 	.filter((f) =>
 		f
@@ -175,7 +175,7 @@ export const roadMotorwayRamp = designs.roadMotorwayRamp
 	);
 
 export const roadMotorway = designs.roadMotorway
-	.id('road-motorway')
+	.id('transport-road-motorway')
 	.source(omt.transportation)
 	.filter((f) =>
 		f
@@ -186,7 +186,7 @@ export const roadMotorway = designs.roadMotorway
 	);
 
 export const rail = designs.rail
-	.id('rail')
+	.id('transport-rail')
 	.source(omt.transportation)
 	.filter((f) => f.class('rail', 'transit').isNot('brunnel', tunnel));
 
@@ -196,7 +196,7 @@ export const building = designs.building
 	.filter((f) => f.aboveGround());
 
 export const bridgeWaterway = designs.bridgeWaterway
-	.id('bridge-waterway')
+	.id('transport-bridge-waterway')
 	.source(omt.waterway)
 	.filter((f) => f.line().brunnel('bridge'));
 
@@ -216,7 +216,7 @@ export const boundaryDisputed = designs.boundaryDisputed
 	.filter((f) => f.is('admin_level', 2).is('maritime', 0).is('disputed', 1));
 
 export const labelWaterPoint = designs.labelWaterPoint
-	.id('label-water-point')
+	.id('label-water-body')
 	.source(omt.water_name)
 	.filter((f) => f.point().isNot('class', 'lake', 'bay'));
 
@@ -282,7 +282,7 @@ export const labelPlaceCityMajor = designs.labelPlaceCityMajor
 	.filter((f) => f.point().class('city').isNot('capital', 2).rankLte(3));
 
 export const labelPlaceCapital = designs.labelPlaceCapital
-	.id('label-place-capital')
+	.id('label-place-city-capital')
 	.source(omt.place)
 	.filter((f) => f.point().class('city').is('capital', 2));
 

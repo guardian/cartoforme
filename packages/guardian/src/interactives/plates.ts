@@ -34,7 +34,7 @@ export const landGrass = designs.landGrass
 	.filter((f) => f.kind('grassland'));
 
 export const landGrassPark = designs.landGrass
-	.id('land-grass-park')
+	.id('land-park')
 	.source(protomaps.landuse)
 	.filter((f) =>
 		f
@@ -59,7 +59,7 @@ export const landWood = designs.landWood
 	.filter((f) => f.polygon().kind('wood', 'forest'));
 
 export const landPedestrian = designs.landPedestrian
-	.id('land-pedestrian')
+	.id('transport-road-pedestrian')
 	.source(protomaps.landuse)
 	.filter((f) => f.polygon().kind('pedestrian'));
 
@@ -84,49 +84,49 @@ export const waterOcean = designs.waterOcean
 	.filter((f) => f.kind(...oceanKinds));
 
 export const roadPath = designs.roadPath
-	.id('road-path')
+	.id('transport-road-path')
 	.source(protomaps.roads)
 	.filter((f) => f.line().kind('path'));
 
 export const aerowayArea = designs.aerowayArea
-	.id('aeroway-area')
+	.id('transport-airport-area')
 	.source(protomaps.landuse)
 	.filter((f) => f.polygon().kind('aerodrome'));
 
 export const aerowayTaxiway = designs.aerowayTaxiway
-	.id('aeroway-taxiway')
+	.id('transport-airport-taxiway')
 	.source(protomaps.roads)
 	.filter((f) => f.line().kind('aeroway').kindDetail('taxiway'));
 
 export const aerowayRunway = designs.aerowayRunway
-	.id('aeroway-runway')
+	.id('transport-airport-runway')
 	.source(protomaps.roads)
 	.filter((f) => f.line().kind('aeroway').kindDetail('runway'));
 
 export const tunnelMinor = designs.tunnelMinor
-	.id('tunnel-minor')
+	.id('transport-tunnel-minor')
 	.source(protomaps.roads)
 	.filter((f) => f.line().has('is_tunnel').kind('minor_road'));
 
 export const tunnelMajor = designs.tunnelMajor
-	.id('tunnel-major')
+	.id('transport-tunnel-major')
 	.source(protomaps.roads)
 	.filter((f) => f.line().has('is_tunnel').kind('major_road'));
 
 export const tunnelMotorway = designs.tunnelMotorway
-	.id('tunnel-motorway')
+	.id('transport-tunnel-motorway')
 	.source(protomaps.roads)
 	.filter((f) => f.line().has('is_tunnel').kind('highway'));
 
 export const roadService = designs.roadService
-	.id('road-service')
+	.id('transport-road-service')
 	.source(protomaps.roads)
 	.filter((f) =>
 		f.line().hasNot('is_tunnel').kind('minor_road').kindDetail('service'),
 	);
 
 export const roadMinor = designs.roadMinor
-	.id('road-minor')
+	.id('transport-road-minor')
 	.source(protomaps.roads)
 	.filter((f) =>
 		f
@@ -137,7 +137,7 @@ export const roadMinor = designs.roadMinor
 	);
 
 export const roadSecondaryTertiary = designs.roadSecondaryTertiary
-	.id('road-secondary-tertiary')
+	.id('transport-road-secondary-tertiary')
 	.source(protomaps.roads)
 	.filter((f) =>
 		f
@@ -148,47 +148,36 @@ export const roadSecondaryTertiary = designs.roadSecondaryTertiary
 	);
 
 export const roadPrimary = designs.roadPrimary
-	.id('road-primary')
+	.id('transport-road-primary')
 	.source(protomaps.roads)
 	.filter((f) => f.line().hasNot('is_tunnel').kindDetail('primary'));
 
 export const roadTrunk = designs.roadTrunk
-	.id('road-trunk')
+	.id('transport-road-trunk')
 	.source(protomaps.roads)
 	.filter((f) => f.line().hasNot('is_tunnel').kindDetail('trunk'));
 
 export const roadMotorwayRamp = designs.roadMotorwayRamp
-	.id('road-motorway-ramp')
+	.id('transport-road-ramp')
 	.source(protomaps.roads)
 	.filter((f) =>
 		f.line().hasNot('is_tunnel').kind('highway', 'major_road').has('is_link'),
 	);
 
 export const roadMotorway = designs.roadMotorway
-	.id('road-motorway')
+	.id('transport-road-motorway')
 	.source(protomaps.roads)
 	.filter((f) =>
 		f.line().hasNot('is_tunnel').kind('highway').hasNot('is_link'),
 	);
 
 export const rail = designs.rail
-	.id('rail')
+	.id('transport-rail')
 	.source(protomaps.roads)
 	.filter((f) => f.line().hasNot('is_tunnel').kind('rail'));
 
-export const railTransit = designs.rail
-	.id('rail-transit')
-	.source(protomaps.roads)
-	.filter((f) =>
-		f
-			.line()
-			.hasNot('is_tunnel')
-			.kind('rail')
-			.kindDetail('transit', 'light_rail', 'subway', 'tram'),
-	);
-
 export const bridgeWaterway = designs.bridgeWaterway
-	.id('bridge-waterway')
+	.id('transport-bridge-waterway')
 	.source(protomaps.water)
 	.filter((f) =>
 		f
@@ -208,17 +197,17 @@ export const boundaryCountry = designs.boundaryCountry
 	.filter((f) => f.line().kind('country'));
 
 export const labelWaterLineMajor = designs.labelWaterLineMajor
-	.id('label-water-line-major')
+	.id('label-water-river')
 	.source(protomaps.water)
 	.filter((f) => f.line().kind('river'));
 
 export const labelWaterLineMinor = designs.labelWaterLineMinor
-	.id('label-water-line-minor')
+	.id('label-water-canal')
 	.source(protomaps.water)
 	.filter((f) => f.line().kind('canal'));
 
 export const labelWaterPoint = designs.labelWaterPoint
-	.id('label-water-point')
+	.id('label-water-body')
 	.source(protomaps.water)
 	.filter((f) => f.point());
 
@@ -274,7 +263,7 @@ export const labelPlaceCityMinor = designs.labelPlaceCityMinor
 	);
 
 export const labelPlaceCapital = designs.labelPlaceCapital
-	.id('label-place-capital')
+	.id('label-place-city-capital')
 	.source(protomaps.places)
 	.filter((f) => f.point().kind('locality').is('capital', 'yes'));
 

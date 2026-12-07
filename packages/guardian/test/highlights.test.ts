@@ -26,7 +26,7 @@ test('a consumer highlights their own areas on the basemap', () => {
 
 	const map = basemap
 		.insert({ after: 'water' }, Object.fromEntries(plates))
-		.insert({ after: 'labels' }, { callout });
+		.insert({ after: 'label' }, { callout });
 
 	expect(validateStyleMin(maplibre.style(map, light))).toEqual([]);
 });

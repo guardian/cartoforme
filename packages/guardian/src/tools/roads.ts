@@ -1,4 +1,4 @@
-import { type Value, mapOutputs, tool } from '#core';
+import { type Rendered, type Value, mapOutputs, tool } from '#core';
 
 // The methods know the layers of a road by name: `casing` and `fill`.
 export const roads = tool({
@@ -23,3 +23,23 @@ const wider = (width: Value<number>, extra?: number) =>
 			? ['+', w, ['/', ['*', 3.2, w], ['+', w, 6.4]]]
 			: ['+', w, extra];
 	});
+
+/**
+ * Moves every casing down to where the first casing is, so that no casing draws over the fill of
+ * another road and the roads join at junctions. The layers before the first casing stay below.
+ */
+export function casingsFirst(layers: Rendered[]): Rendered[] {
+	const start = layers.findIndex((layer) => layer.name === 'casing');
+
+	if (start === -1) {
+		return layers;
+	}
+
+	const others = layers.filter((layer) => layer.name !== 'casing');
+
+	return [
+		...others.slice(0, start),
+		...layers.filter((layer) => layer.name === 'casing'),
+		...others.slice(start),
+	];
+}

@@ -45,9 +45,9 @@ test('every design renders valid GL', () => {
 });
 
 // The roads do not join at junctions if a casing draws over the fill of another road.
-test('the surface roads draw all their casings below all their fills', () => {
+test('the roads draw all their casings below all their fills', () => {
 	const names = basemap
-		.pick('roads.surface')
+		.pick('transport.road')
 		.render(light)
 		.map(({ id }) => id.split('-').at(-1));
 

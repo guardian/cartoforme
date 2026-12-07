@@ -14,15 +14,15 @@ test('token keys come from the spec', () => {
 });
 
 test('group paths, filters and layer names are checked', () => {
-	basemap.edit('labels.places.town', (plate) =>
+	basemap.edit('label.place.town', (plate) =>
 		plate.filter((f) => f.kind('city')),
 	);
 	// @ts-expect-error no such child
-	basemap.pick('labels.nope');
+	basemap.pick('label.nope');
 	// @ts-expect-error a plate has no `omit`
-	basemap.edit('roads.path', (plate) => plate.omit('x'));
+	basemap.edit('transport.road.path', (plate) => plate.omit('x'));
 
-	basemap.edit('labels.places.town', (plate) =>
+	basemap.edit('label.place.town', (plate) =>
 		// @ts-expect-error `places` has no `polygon` method
 		plate.filter((f) => f.polygon()),
 	);
@@ -59,13 +59,13 @@ test('a protomaps layer checks its source layer and its filter', () => {
 });
 
 test('a plate has only the emphasis of its design', () => {
-	basemap.edit('roads.surface.motorway', (plate) =>
+	basemap.edit('transport.road.motorway', (plate) =>
 		plate.redesign(({ tools }) => tools.emphasis.highlight()),
 	);
-	basemap.edit('labels.places.town', (plate) =>
+	basemap.edit('label.place.town', (plate) =>
 		plate.redesign(({ tools }) => tools.emphasis.subject()),
 	);
-	basemap.edit('labels.places.town', (plate) =>
+	basemap.edit('label.place.town', (plate) =>
 		// @ts-expect-error a place label has no highlight
 		plate.redesign(({ tools }) => tools.emphasis.highlight()),
 	);
