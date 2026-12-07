@@ -1,5 +1,35 @@
 # @guardian/cartoforme
 
+## 0.2.0
+
+### Minor Changes
+
+- 79608de: Restructure the groups of both basemaps. Every key is singular, and layer IDs now follow the group keys, eg. `transport-road-motorway`.
+
+  - `roads` becomes `transport`, with `airport`, `tunnel`, `road`, `rail` and `bridge` inside it. The surface roads, paths and pedestrian areas are all in `transport.road`, such as `transport.road.motorway`.
+  - `labels` becomes `label`, with `water`, `road` and `place` inside it. City and country labels are grouped, such as `label.place.city.major` and `label.place.country.minor`. Water labels are `river`, `canal` and `body`.
+  - `buildings` and `boundaries` become `building` and `boundary`. `land.grassPark` becomes `land.park`.
+  - In the Interactives basemap, `railTransit` is removed, because `rail` already draws transit lines.
+  - In the Graphics basemap, all tunnels draw below the roads, and `prepareForDatawrapper` now puts the layers into the order of the map style of Datawrapper.
+
+- 5751f88: Add an `emphasis` tool to various designs that applies a more prominent style: darker text, thicker
+  strokes, etc. These styles are based on the "main", "other" and "highlight" styles in Graphics' map style guide.
+
+  Call `tools.emphasis.subject()` on place, country, state and water labels and on boundaries, and `tools.emphasis.highlight()` on roads, tunnels and waterways.
+
+  Apply it to chosen features with the new `Group.fork`, which copies a plate and, with `exclusive`, removes the copied features from the original. Plates also get `theme()`.
+
+  **Breaking:** the colour role `place.label.strong` is renamed `place.label.subject`, and waterways use the new `waterway.line` role in place of `water.stroke`.
+
+- 19a2a0e: Add the `@guardian/cartoforme/designs` subpath. It exports every design of the basemaps, to use with your own data, such as `waterBody.id('lakes').source(mySource)`. It also exports new `highlights` designs:
+
+  - `highlights.area` highlights polygons. Pick a style with `tools.area.red()` (the default), `tools.area.turquoise()` or `tools.area.solidRed()`.
+  - `highlights.callout` draws a dot with a bold header and a regular body, from the `header` and `body` properties of each point. `tools.callout.side()` moves the text around the dot.
+
+### Patch Changes
+
+- e4d5f83: Make types faster to check and smaller to publish. `zoom` and `mapOutputs` return narrower expression types, and `Tool` now takes the arguments of each method.
+
 ## 0.1.0
 
 ### Minor Changes

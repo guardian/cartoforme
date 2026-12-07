@@ -1,6 +1,6 @@
 {
 	"name": "@guardian/cartoforme",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Configurable MapLibre basemaps from the Guardian Visuals team",
 	"homepage": "https://github.com/guardian/cartoforme/tree/main/packages/guardian#readme",
 	"bugs": {
