@@ -87,4 +87,8 @@ export const basemap = group({
 	building: p.building,
 	boundary,
 	label,
+}).theme({
+	options: {
+		textField: ['coalesce', ['get', 'name:en'], ['get', 'name']],
+	},
 });
