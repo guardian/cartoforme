@@ -32,8 +32,8 @@ export {
 	type SizeKey,
 	type Register,
 	type Resources,
-	type Spec,
-	type SpecShape,
+	type Tokens,
+	type TokenShape,
 	type Theme,
 	type ThemeChanges,
 } from './theme';

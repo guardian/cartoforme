@@ -8,7 +8,7 @@ import {
 
 export type Palette = Readonly<Record<string, `#${string}`>>;
 
-export interface FaceSpec {
+export interface FaceShape {
 	readonly letterSpacing: number;
 
 	/**
@@ -36,30 +36,30 @@ export interface Resources {
 }
 
 /**
- * What the values of the tokens must satisfy. Write the values with `satisfies SpecShape`.
+ * What the tokens of a theme must satisfy. Write the tokens with `satisfies TokenShape`.
  */
-export interface SpecShape {
+export interface TokenShape {
 	/**
 	 * The function that `palette` makes.
 	 */
 	// A method, so that a palette with fewer keys than `string` still satisfies the shape.
 	palette(key: string, change?: ColorChange): string;
 	readonly colors: Readonly<Record<string, string>>;
-	readonly faces: Readonly<Record<string, FaceSpec>>;
+	readonly faces: Readonly<Record<string, FaceShape>>;
 	readonly sizes: Readonly<Record<string, number>>;
 	readonly options: object;
 	readonly resources?: Resources;
 }
 
 /**
- * The project gives the type of its tokens with `declare module`. Without it, a token key is any string.
- * Give the type of the values (`typeof spec`), not the type of a theme. The type of a theme depends on this.
+ * The project gives the type of its tokens with `declare module`, as `tokens`. Without it, a token
+ * key is any string. Give the type of the tokens, not of a theme: the type of a theme depends on it.
  */
 export interface Register {}
 
-export type Spec = Register extends { spec: infer S extends SpecShape }
-	? S
-	: SpecShape;
+export type Tokens = Register extends { tokens: infer T extends TokenShape }
+	? T
+	: TokenShape;
 
 type Keys<T> = keyof T & string;
 
@@ -69,9 +69,9 @@ type Keys<T> = keyof T & string;
 export const isRawColor = (value: string): boolean =>
 	value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl');
 
-export type ColorKey = Keys<Spec['colors']>;
+export type ColorKey = Keys<Tokens['colors']>;
 
-export type PaletteKey = Parameters<Spec['palette']>[0];
+export type PaletteKey = Parameters<Tokens['palette']>[0];
 
 /**
  * Changes to a colour. They apply in this order: the lightness, the chroma and the hue (in OKLCH),
@@ -92,28 +92,30 @@ export interface ColorChange<K extends string = string> extends OklchChange {
 	readonly opacity?: number;
 }
 
-export type SizeKey = Keys<Spec['sizes']>;
+export type SizeKey = Keys<Tokens['sizes']>;
 
 /**
  * A family, then an optional weight: `'sans.bold'`. The weight is `regular` by default.
  */
 export type FaceKey = {
-	[F in Keys<Spec['faces']>]: F | `${F}.${Keys<Spec['faces'][F]['weights']>}`;
-}[Keys<Spec['faces']>];
+	[F in Keys<Tokens['faces']>]:
+		| F
+		| `${F}.${Keys<Tokens['faces'][F]['weights']>}`;
+}[Keys<Tokens['faces']>];
 
 /**
- * Changes to the values of a theme. A face can change one weight and keep the others.
+ * Changes to the tokens of a theme. A face can change one weight and keep the others.
  */
 export interface ThemeChanges {
-	readonly colors?: { readonly [K in keyof Spec['colors']]?: string };
+	readonly colors?: { readonly [K in keyof Tokens['colors']]?: string };
 	readonly faces?: {
-		readonly [F in keyof Spec['faces']]?: {
+		readonly [F in keyof Tokens['faces']]?: {
 			readonly letterSpacing?: number;
-			readonly weights?: Partial<Spec['faces'][F]['weights']>;
+			readonly weights?: Partial<Tokens['faces'][F]['weights']>;
 		};
 	};
-	readonly sizes?: { readonly [K in keyof Spec['sizes']]?: number };
-	readonly options?: Partial<Spec['options']>;
+	readonly sizes?: { readonly [K in keyof Tokens['sizes']]?: number };
+	readonly options?: Partial<Tokens['options']>;
 
 	/**
 	 * Changes to the URLs. A sprite changes by its id, and the other sprites stay.
@@ -127,15 +129,11 @@ export interface FaceFont {
 }
 
 /**
- * The tokens of a map. Make the root theme first. Make each other theme with `extend`, so that it has the same tokens.
+ * The tokens of a map. Make the root theme with `theme`. Make each other theme with `with`, so
+ * that it has the same tokens.
  */
 export class Theme {
-	/**
-	 * The values that made this theme.
-	 */
-	readonly spec: Spec;
-
-	readonly options: Spec['options'];
+	readonly options: Tokens['options'];
 
 	readonly resources: Resources;
 
@@ -149,7 +147,7 @@ export class Theme {
 	/**
 	 * A colour of the palette, with an optional change, as a hex or `rgba()` string.
 	 */
-	readonly palette: Spec['palette'];
+	readonly palette: Tokens['palette'];
 
 	/**
 	 * The font and the letter spacing of a face.
@@ -161,18 +159,22 @@ export class Theme {
 	 */
 	readonly size: (key: SizeKey) => number;
 
-	constructor(spec: Spec) {
-		this.spec = spec;
-		this.options = spec.options;
-		this.resources = spec.resources ?? {};
+	/**
+	 * A new theme with some tokens changed. It cannot add a token, and the palette stays the same.
+	 */
+	readonly with: (changes: ThemeChanges) => Theme;
 
-		for (const [role, color] of Object.entries(spec.colors)) {
+	constructor(tokens: Tokens) {
+		this.options = tokens.options;
+		this.resources = tokens.resources ?? {};
+
+		for (const [role, color] of Object.entries(tokens.colors)) {
 			parse(color, role);
 		}
 
-		const colors: Readonly<Record<string, string | undefined>> = spec.colors;
-		const faces: Readonly<Record<string, FaceSpec | undefined>> = spec.faces;
-		const sizes: Readonly<Record<string, number | undefined>> = spec.sizes;
+		const colors: Readonly<Record<string, string | undefined>> = tokens.colors;
+		const faces: Readonly<Record<string, FaceShape | undefined>> = tokens.faces;
+		const sizes: Readonly<Record<string, number | undefined>> = tokens.sizes;
 
 		const roleColor = (key: string) => {
 			const color = colors[key];
@@ -185,7 +187,7 @@ export class Theme {
 		this.color = (key, change) =>
 			applyChange(roleColor(key), change, key, roleColor);
 
-		this.palette = spec.palette;
+		this.palette = tokens.palette;
 
 		this.face = (key) => {
 			const [family = '', weight = 'regular'] = key.split('.');
@@ -204,24 +206,19 @@ export class Theme {
 			}
 			return size;
 		};
-	}
 
-	/**
-	 * A new theme with some values changed. The palette stays the same.
-	 */
-	extend(changes: ThemeChanges): Theme {
-		return new Theme(merge(this.spec, changes));
+		this.with = (changes) => new Theme(merge(tokens, changes));
 	}
 }
 
 /**
  * Makes the root theme. It must give a value to each token.
  */
-export const theme = (spec: Spec): Theme => new Theme(spec);
+export const theme = (tokens: Tokens): Theme => new Theme(tokens);
 
 /**
- * Gives each colour of a palette, with an optional change. Use it to write the colour roles of a
- * spec, and give it to the spec as its `palette`.
+ * Gives each colour of a palette, with an optional change. Use it to write the colour roles of the
+ * tokens, and give it to the tokens as their `palette`.
  */
 export const palette =
 	<P extends Palette>(colors: P) =>
@@ -270,7 +267,7 @@ function applyChange(
 /**
  * The theme of a render that is given none. It has no tokens, so a layer that asks for one fails.
  */
-// The empty spec has no keys, but `Spec` needs the keys of the project.
+// The empty tokens have no keys, but `Tokens` needs the keys of the project.
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
 export const bareTheme = new Theme({
 	palette: palette({}),
@@ -278,10 +275,10 @@ export const bareTheme = new Theme({
 	faces: {},
 	sizes: {},
 	options: {},
-} as unknown as Spec);
+} as unknown as Tokens);
 
-function merge(spec: Spec, changes: ThemeChanges): Spec {
-	const faces: Record<string, FaceSpec> = { ...spec.faces };
+function merge(tokens: Tokens, changes: ThemeChanges): Tokens {
+	const faces: Record<string, FaceShape> = { ...tokens.faces };
 
 	for (const [family, change] of Object.entries(changes.faces ?? {})) {
 		const face = faces[family];
@@ -302,17 +299,17 @@ function merge(spec: Spec, changes: ThemeChanges): Spec {
 		}
 	}
 
-	// `changes` can only change values, so the result has the keys of `spec`.
+	// `changes` can only change tokens, so the result has the keys of `tokens`.
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return {
-		palette: spec.palette,
-		colors: { ...spec.colors, ...changes.colors },
+		palette: tokens.palette,
+		colors: { ...tokens.colors, ...changes.colors },
 		faces,
-		sizes: { ...spec.sizes, ...changes.sizes },
-		options: { ...spec.options, ...changes.options },
+		sizes: { ...tokens.sizes, ...changes.sizes },
+		options: { ...tokens.options, ...changes.options },
 		resources: {
-			glyphs: changes.resources?.glyphs ?? spec.resources?.glyphs,
-			sprites: { ...spec.resources?.sprites, ...changes.resources?.sprites },
+			glyphs: changes.resources?.glyphs ?? tokens.resources?.glyphs,
+			sprites: { ...tokens.resources?.sprites, ...changes.resources?.sprites },
 		},
-	} as unknown as Spec;
+	} as unknown as Tokens;
 }

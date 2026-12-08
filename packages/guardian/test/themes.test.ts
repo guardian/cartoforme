@@ -1,21 +1,18 @@
 import { expect, test } from 'vitest';
-import { group, theme } from '#core';
+import { group } from '#core';
 import { basemap, landPedestrian } from '#guardian/interactives';
 import { light } from '#guardian/theme';
 
-test('a theme extends without changing the original, and checks its tokens when it is made', () => {
-	const red = light.extend({
+test('a theme with changes leaves the original alone, and checks its tokens when it is made', () => {
+	const red = light.with({
 		colors: { background: light.palette('red.5') },
 	});
 	expect(red.color('background')).toBe(light.palette('red.5'));
 	expect(light.color('background')).not.toBe(light.palette('red.5'));
 
-	expect(() =>
-		theme({
-			...light.spec,
-			colors: { ...light.spec.colors, halo: 'gray.999' },
-		}),
-	).toThrow('"halo" is "gray.999", which is not a colour');
+	expect(() => light.with({ colors: { halo: 'gray.999' } })).toThrow(
+		'"halo" is "gray.999", which is not a colour',
+	);
 });
 
 test('a colour mixes toward another colour', () => {
@@ -44,7 +41,7 @@ test('the palette of a theme gives the colours its roles were written with', () 
 });
 
 test('the theme of the render reaches every plate', () => {
-	const night = light.extend({ colors: { background: '#101010' } });
+	const night = light.with({ colors: { background: '#101010' } });
 	const [background] = group({ map: basemap }).render(night);
 
 	expect(background).toMatchObject({

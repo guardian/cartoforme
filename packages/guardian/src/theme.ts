@@ -1,6 +1,6 @@
 import { palette as visuals } from '@guardian/interactive-style-library/visuals/colors';
 import type { SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import { palette, theme, type Palette, type SpecShape } from '#core';
+import { palette, theme, type Palette, type TokenShape } from '#core';
 
 export interface Options {
 	/**
@@ -109,7 +109,7 @@ const p = palette({
 	'yellow.8': visuals.yellow[8],
 } satisfies Palette);
 
-const spec = {
+const tokens = {
 	palette: p,
 
 	colors: {
@@ -206,14 +206,14 @@ const spec = {
 				'https://interactive.guim.co.uk/maptiles/sprites/cartoforme/guardian',
 		},
 	},
-} satisfies SpecShape;
+} satisfies TokenShape;
 
 declare module '@guardian/cartoforme/core' {
 	interface Register {
-		spec: typeof spec;
+		tokens: typeof tokens;
 	}
 }
 
-export const light = theme(spec);
+export const light = theme(tokens);
 
 export const themes = { light };

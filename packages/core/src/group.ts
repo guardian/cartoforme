@@ -222,7 +222,7 @@ export function group<C extends Children>(
 }
 
 function draw(state: State, theme: Theme): Rendered[] {
-	const own = state.themes.reduce((t, changes) => t.extend(changes), theme);
+	const own = state.themes.reduce((t, changes) => t.with(changes), theme);
 
 	const layers = state.children.flatMap(([key, child]) =>
 		drawOf(child, own).map((layer) => ({

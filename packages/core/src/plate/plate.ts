@@ -153,7 +153,7 @@ export function bindSource<M, L extends string>(
 
 function draw(bound: Bound, outer: Theme): Rendered[] {
 	const { id, tools } = bound;
-	const theme = (bound.themes ?? []).reduce((t, c) => t.extend(c), outer);
+	const theme = (bound.themes ?? []).reduce((t, c) => t.with(c), outer);
 
 	if (id === undefined) {
 		throw new Error('A plate has no `id`. Give it with `id`.');

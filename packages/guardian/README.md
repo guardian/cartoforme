@@ -57,7 +57,7 @@ npm install @guardian/cartoforme
 
 Cartoforme works in tiers. Each one can be used alone, and mixed with your own pieces or raw GL.
 
-- **spec** and **theme**: the declared values of the tokens (colours, fonts, sizes), and a resolved spec. Light and dark are two themes of one spec.
+- **theme**: the tokens of a map (colours, fonts, sizes). Make other themes from one with `with`: dark is light with other colours.
 - **design**: a look with no data.
 - **plate**: a design bound to a source.
 - **group**: a nestable collection of plates, raw layers and other groups.
