@@ -1,5 +1,11 @@
-import { type LayerPart, type Theme, design, tool, zoom } from '#core';
-import { fills, lines, outline, visibility } from '#guardian/tools';
+import { type LayerPart, type Theme, design, zoom } from '#core';
+import {
+	emphasis,
+	fill as fillTool,
+	line,
+	outline,
+	visibility,
+} from '#guardian/tools';
 
 const fill = ({ color }: Theme): LayerPart<'fill'> => ({
 	type: 'fill',
@@ -7,7 +13,7 @@ const fill = ({ color }: Theme): LayerPart<'fill'> => ({
 });
 
 export const waterBody = design(
-	{ visibility, fills, outline },
+	{ visibility, fill: fillTool, outline },
 	{
 		outline: ({ theme }) => [
 			{
@@ -24,7 +30,7 @@ export const waterBody = design(
 );
 
 export const waterOcean = design(
-	{ visibility, fills, outline },
+	{ visibility, fill: fillTool, outline },
 	{
 		outline: ({ theme }) => ({
 			type: 'line',
@@ -37,16 +43,16 @@ export const waterOcean = design(
 	},
 );
 
-const waterwayEmphasis = tool({
-	highlight: () => () => [
-		lines.color('waterway.line.highlight'),
-		lines.widen(1.4),
+const waterwayEmphasis = emphasis({
+	highlight: [
+		line.color('waterway.line.highlight'),
+		line.widen(1.4),
 		{ minzoom: 0 },
 	],
 });
 
 export const waterWaterway = design(
-	{ visibility, lines, emphasis: waterwayEmphasis },
+	{ visibility, line, emphasis: waterwayEmphasis },
 	({ theme }) => [
 		{
 			type: 'line',

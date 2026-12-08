@@ -3,9 +3,9 @@ import { type Value, tool } from '#core';
 // The methods know the outline by its layer name: `outline`.
 export const outline = tool({
 	/**
-	 * Hides the line around the area. The layer stays in the style.
+	 * Removes the line around the area. The layer stays in the style, hidden.
 	 */
-	hide:
+	none:
 		() =>
 		({ name }) =>
 			name === 'outline' ? { layout: { visibility: 'none' } } : undefined,

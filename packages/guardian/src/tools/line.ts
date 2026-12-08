@@ -3,7 +3,7 @@ import { colorOf, type Color } from './color';
 
 export type Join = 'round' | 'miter';
 
-export const lines = tool({
+export const line = tool({
 	/**
 	 * A colour role, such as `'rail.line'`, or a colour.
 	 */

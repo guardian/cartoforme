@@ -68,13 +68,13 @@ test('a protomaps layer checks its source layer and its filter', () => {
 
 test('a plate has only the emphasis of its design', () => {
 	basemap.edit('transport.road.motorway', (plate) =>
-		plate.redesign(({ tools }) => tools.emphasis.highlight()),
+		plate.redesign(({ tools }) => tools.emphasis('highlight')),
 	);
 	basemap.edit('label.place.town', (plate) =>
-		plate.redesign(({ tools }) => tools.emphasis.subject()),
+		plate.redesign(({ tools }) => tools.emphasis('subject')),
 	);
 	basemap.edit('label.place.town', (plate) =>
 		// @ts-expect-error a place label has no highlight
-		plate.redesign(({ tools }) => tools.emphasis.highlight()),
+		plate.redesign(({ tools }) => tools.emphasis('highlight')),
 	);
 });

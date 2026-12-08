@@ -4,13 +4,12 @@ import { group, maplibre, type Renderable } from '#core';
 import * as designs from '#guardian/designs';
 import { basemap } from '#guardian/interactives';
 import { light } from '#guardian/theme';
+import type { Emphasis } from '#guardian/tools';
 
 interface Unbound {
 	id(id: string): { source(name: string, sourceLayer: string): Renderable };
 	redesign(
-		fn: (args: {
-			tools: { emphasis?: Record<string, () => unknown> };
-		}) => unknown,
+		fn: (args: { tools: { emphasis?: Emphasis<string> } }) => unknown,
 	): Unbound;
 }
 
@@ -24,12 +23,13 @@ test('every design renders valid GL', () => {
 			// Each design has its own type. The test binds them all in the same way.
 			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 			const design = item as unknown as Unbound;
-			return [undefined, 'subject', 'highlight'].map((method) => {
-				const id = method === undefined ? name : `${name}-${method}`;
-				const plate =
-					method === undefined
-						? design
-						: design.redesign(({ tools }) => tools.emphasis?.[method]?.());
+			return ['none', 'subject', 'highlight'].map((level) => {
+				const id = level === 'none' ? name : `${name}-${level}`;
+				const plate = design.redesign(({ tools }) =>
+					tools.emphasis?.levels.includes(level)
+						? tools.emphasis(level)
+						: undefined,
+				);
 				return [id, plate.id(id).source('protomaps', 'test')];
 			});
 		}),

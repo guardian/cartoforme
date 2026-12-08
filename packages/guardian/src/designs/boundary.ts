@@ -1,12 +1,12 @@
-import { design, tool, zoom } from '#core';
-import { lines, visibility } from '#guardian/tools';
+import { design, zoom } from '#core';
+import { emphasis as emphasise, line, visibility } from '#guardian/tools';
 
-const emphasis = tool({
-	subject: () => lines.widen(1.5),
+const emphasis = emphasise({
+	subject: line.widen(1.5),
 });
 
 export const boundaryState = design(
-	{ visibility, lines, emphasis },
+	{ visibility, line, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -16,14 +16,14 @@ export const boundaryState = design(
 				'line-dasharray': zoom({ 0: [4, 3], 12: [6, 4] }),
 			},
 		},
-		tools.lines.joins('round'),
+		tools.line.joins('round'),
 		tools.visibility.opacity(zoom({ 4: 0, 5: 1 }, 'linear')),
 		{ maxzoom: 8 },
 	],
 );
 
 export const boundaryCountry = design(
-	{ visibility, lines, emphasis },
+	{ visibility, line, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -33,12 +33,12 @@ export const boundaryCountry = design(
 				'line-blur': zoom({ 0: 1, 9: 1.5 }),
 			},
 		},
-		tools.lines.joins('round'),
+		tools.line.joins('round'),
 	],
 );
 
 export const boundaryDisputed = design(
-	{ visibility, lines, emphasis },
+	{ visibility, line, emphasis },
 	({ tools, theme }) => [
 		{
 			type: 'line',
@@ -49,6 +49,6 @@ export const boundaryDisputed = design(
 				'line-dasharray': zoom({ 0: [4, 4], 12: [6, 6] }),
 			},
 		},
-		tools.lines.joins('round'),
+		tools.line.joins('round'),
 	],
 );

@@ -1,5 +1,5 @@
 import { type LayerPart, type Theme, design, layer, zoom } from '#core';
-import { fills, visibility } from '#guardian/tools';
+import { fill, visibility } from '#guardian/tools';
 
 const clear = 'rgba(0, 0, 0, 0)';
 
@@ -9,7 +9,7 @@ export const background = layer(({ color }) => ({
 	paint: { 'background-color': color('background') },
 }));
 
-export const landResidential = design({ visibility, fills }, ({ theme }) => ({
+export const landResidential = design({ visibility, fill }, ({ theme }) => ({
 	type: 'fill',
 	minzoom: 5,
 	maxzoom: 11,
@@ -21,7 +21,7 @@ export const landResidential = design({ visibility, fills }, ({ theme }) => ({
 	},
 }));
 
-export const landIce = design({ visibility, fills }, ({ theme }) => ({
+export const landIce = design({ visibility, fill }, ({ theme }) => ({
 	type: 'fill',
 	paint: {
 		'fill-color': zoom({
@@ -49,19 +49,19 @@ const vegetation = (
 	},
 });
 
-export const landGrass = design({ visibility, fills }, ({ theme }) =>
+export const landGrass = design({ visibility, fill }, ({ theme }) =>
 	vegetation(theme, 'grass.fill'),
 );
 
-export const landWood = design({ visibility, fills }, ({ theme }) =>
+export const landWood = design({ visibility, fill }, ({ theme }) =>
 	vegetation(theme, 'wood.fill'),
 );
 
-export const landPark = design({ visibility, fills }, ({ theme }) =>
+export const landPark = design({ visibility, fill }, ({ theme }) =>
 	vegetation(theme, 'park.fill'),
 );
 
-export const landPedestrian = design({ fills }, ({ theme }) => ({
+export const landPedestrian = design({ fill }, ({ theme }) => ({
 	type: 'fill',
 	paint: {
 		'fill-color': theme.color('pedestrian.fill'),
@@ -71,31 +71,28 @@ export const landPedestrian = design({ fills }, ({ theme }) => ({
 
 // The shade levels of the relief are nested, so each level darkens the ones below it. The opacity
 // of a level is high where it often stands alone, and low where several levels stack.
-export const terrainShade = design(
-	{ visibility, fills },
-	({ tools, theme }) => [
-		{
-			type: 'fill',
-			maxzoom: 14,
-			paint: {
-				'fill-color': theme.color('mountain.shade.fill'),
-				'fill-outline-color': clear,
-			},
+export const terrainShade = design({ visibility, fill }, ({ tools, theme }) => [
+	{
+		type: 'fill',
+		maxzoom: 14,
+		paint: {
+			'fill-color': theme.color('mountain.shade.fill'),
+			'fill-outline-color': clear,
 		},
-		tools.visibility.opacity(
-			zoom(
-				{
-					4: 0.16,
-					11: 0.08,
-					14: 0,
-				},
-				'linear',
-			),
+	},
+	tools.visibility.opacity(
+		zoom(
+			{
+				4: 0.16,
+				11: 0.08,
+				14: 0,
+			},
+			'linear',
 		),
-	],
-);
+	),
+]);
 
-export const building = design({ fills }, ({ theme }) => ({
+export const building = design({ fill }, ({ theme }) => ({
 	type: 'fill',
 	minzoom: 14,
 	paint: {
@@ -105,7 +102,7 @@ export const building = design({ fills }, ({ theme }) => ({
 	},
 }));
 
-export const building3D = design({ fills, visibility }, ({ theme }) => ({
+export const building3D = design({ fill, visibility }, ({ theme }) => ({
 	type: 'fill-extrusion',
 	minzoom: 14,
 	paint: {

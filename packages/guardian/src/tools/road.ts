@@ -1,7 +1,7 @@
 import { type Rendered, type Value, mapOutputs, tool } from '#core';
 
 // The methods know the layers of a road by name: `casing` and `fill`.
-export const roads = tool({
+export const road = tool({
 	/**
 	 * The width of the road in px. The casing is wider by `extra` px, or by the default amount.
 	 */

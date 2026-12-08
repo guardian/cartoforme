@@ -155,6 +155,11 @@ export class Theme {
 	readonly face: (key: FaceKey) => FaceFont;
 
 	/**
+	 * The face key of a font of the theme, such as `'sans.bold'`.
+	 */
+	readonly faceOf: (font: string) => FaceKey;
+
+	/**
 	 * A text size in px.
 	 */
 	readonly size: (key: SizeKey) => number;
@@ -197,6 +202,24 @@ export class Theme {
 				throw new Error(`The theme has no face "${key}".`);
 			}
 			return { font, letterSpacing: face.letterSpacing };
+		};
+
+		const keys = new Map(
+			Object.entries(tokens.faces).flatMap(([family, face]) =>
+				Object.entries(face.weights).map(([weight, font]) => [
+					font,
+					`${family}.${weight}`,
+				]),
+			),
+		);
+
+		this.faceOf = (font) => {
+			const key = keys.get(font);
+			if (key === undefined) {
+				throw new Error(`The theme has no font "${font}".`);
+			}
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+			return key as FaceKey;
 		};
 
 		this.size = (key) => {

@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { design, group, layer, maplibre } from '#core';
 import { basemap, protomaps } from '#guardian/interactives';
 import { light } from '#guardian/theme';
-import { fills } from '#guardian/tools';
+import { fill } from '#guardian/tools';
 
 const sources = {
 	results: { type: 'geojson', data: 'https://example.com/results.json' },
@@ -19,7 +19,7 @@ const byId = (layers: LayerSpecification[], id: string) =>
 test('a consumer changes stock pieces where they sit, and the stock stays the same', () => {
 	const stock = JSON.stringify(basemap.render(light));
 
-	const landMass = design({ fills }, ({ theme: { color } }) => ({
+	const landMass = design({ fill }, ({ theme: { color } }) => ({
 		type: 'fill',
 		paint: { 'fill-color': color('background') },
 	}))
@@ -98,7 +98,7 @@ test('a consumer highlights some features with a fork', () => {
 		(plate) =>
 			plate
 				.filter((f) => f.is('ref', 'M1'))
-				.redesign(({ tools }) => tools.emphasis.highlight()),
+				.redesign(({ tools }) => tools.emphasis('highlight')),
 		{ exclusive: true },
 	);
 
@@ -116,4 +116,38 @@ test('a consumer highlights some features with a fork', () => {
 			exclusive: true,
 		}),
 	).toThrow('must change the filter');
+});
+
+test('a consumer marks, restyles and emphasises labels', () => {
+	const map = basemap
+		.pick('label.place.city.minor')
+		.edit('label.place.city.minor', (plate) =>
+			plate.redesign(({ tools }) => [
+				tools.marker.square('left'),
+				tools.label.weight('bold'),
+				tools.label.halo('none'),
+			]),
+		)
+		.fork(
+			'label.place.city.minor',
+			'subject',
+			(plate) =>
+				plate
+					.filter((f) => f.is('name', 'St Helens'))
+					.redesign(({ tools }) => tools.emphasis('subject')),
+			{ exclusive: true },
+		);
+
+	const style = maplibre.style(map, light);
+	expect(validateStyleMin(style)).toEqual([]);
+	expect(byId(style.layers, 'label-place-city-minor-subject')).toMatchObject({
+		layout: {
+			'icon-image': 'guardian:square-12-subject',
+			'text-anchor': 'right',
+		},
+		paint: { 'text-halo-width': 0 },
+	});
+	expect(
+		JSON.stringify(byId(style.layers, 'label-place-city-minor')),
+	).not.toContain(light.face('sans').font);
 });

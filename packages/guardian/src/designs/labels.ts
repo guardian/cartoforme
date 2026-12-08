@@ -7,25 +7,23 @@ import {
 	type Value,
 	design,
 	mapOutputs,
-	tool,
 	zoom,
 } from '#core';
-import { label, markers, visibility } from '#guardian/tools';
-
-const placeEmphasis = tool({
-	subject: () => label.color('place.label.subject'),
-});
+import { emphasis, label, marker, visibility } from '#guardian/tools';
 
 // A subject place has a dark marker, to match its label. Each icon in the sprite has a dark `-subject` version.
-const markerEmphasis = tool({
-	subject: () => () => [
+const placeEmphasis = emphasis({
+	subject: [
 		label.color('place.label.subject'),
 		({ gl }): LayerPart<'symbol'> => ({
 			layout: {
 				'icon-image': mapOutputs(
 					// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 					(gl.layout['icon-image'] ?? '') as Value<string>,
-					(icon) => (icon === '' ? icon : `${icon}-subject`),
+					(icon) =>
+						typeof icon !== 'string' || icon === '' || icon.endsWith('-subject')
+							? icon
+							: `${icon}-subject`,
 				),
 			},
 		}),
@@ -45,8 +43,8 @@ const countrySizes = zoom<SizeKey | number>({
 });
 
 // A subject country is bold, and a size step bigger.
-const countryEmphasis = tool({
-	subject: () => () => [
+const countryEmphasis = emphasis({
+	subject: [
 		label.color('place.label.subject'),
 		label.typeface(
 			zoom({ 0: 'sans.bold', 3: 'egyptian.bold', 6: 'headline.bold' }),
@@ -55,19 +53,12 @@ const countryEmphasis = tool({
 	],
 });
 
-const stateEmphasis = tool({
-	subject: () => () => [
-		label.color('place.label.subject'),
-		label.typeface('egyptian.bold'),
-	],
+const stateEmphasis = emphasis({
+	subject: [label.color('place.label.subject'), label.weight('bold')],
 });
 
-const waterLineEmphasis = tool({
-	subject: () => label.typeface('sans.bold'),
-});
-
-const waterPointEmphasis = tool({
-	subject: () => label.typeface('sans.boldItalic'),
+const waterEmphasis = emphasis({
+	subject: label.weight('bold'),
 });
 
 // Settings that all place labels share.
@@ -124,7 +115,7 @@ export const labelRoadMotorway = design(
 );
 
 export const labelWaterLineMinor = design(
-	{ visibility, label, emphasis: waterLineEmphasis },
+	{ visibility, label, emphasis: waterEmphasis },
 	({ tools, theme }) => [
 		lineLabel(theme, 'water.label'),
 		tools.label.typeface('sans'),
@@ -137,7 +128,7 @@ export const labelWaterLineMinor = design(
 );
 
 export const labelWaterLineMajor = design(
-	{ visibility, label, emphasis: waterLineEmphasis },
+	{ visibility, label, emphasis: waterEmphasis },
 	({ tools, theme }) => [
 		lineLabel(theme, 'water.label'),
 		tools.label.typeface('sans'),
@@ -148,7 +139,7 @@ export const labelWaterLineMajor = design(
 );
 
 export const labelWaterPoint = design(
-	{ visibility, label, emphasis: waterPointEmphasis },
+	{ visibility, label, emphasis: waterEmphasis },
 	({ tools, theme }) => [
 		{
 			type: 'symbol',
@@ -172,7 +163,7 @@ export const labelWaterPoint = design(
 );
 
 export const labelPlacePark = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.typeface('sans'),
@@ -186,7 +177,7 @@ export const labelPlacePark = design(
 );
 
 export const labelPlaceOther = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -197,7 +188,7 @@ export const labelPlaceOther = design(
 );
 
 export const labelPlaceSuburb = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -211,7 +202,7 @@ export const labelPlaceSuburb = design(
 );
 
 export const labelPlaceVillage = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -223,7 +214,7 @@ export const labelPlaceVillage = design(
 );
 
 export const labelPlaceTown = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -237,7 +228,7 @@ export const labelPlaceTown = design(
 );
 
 export const labelPlaceCityMinor = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -251,7 +242,7 @@ export const labelPlaceCityMinor = design(
 );
 
 export const labelPlaceCityMajor = design(
-	{ visibility, label, markers, emphasis: markerEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
@@ -259,21 +250,21 @@ export const labelPlaceCityMajor = design(
 			zoom({ 0: 'sans', 7: 'sans.bold', 12: 'headline.bold' }),
 		),
 		tools.label.size(zoom({ 0: 'sm', 9: 'md', 12: 'lg' })),
-		tools.markers.icon(zoom({ 0: 'guardian:circle-12', 9: null })),
+		tools.marker.icon(zoom({ 0: 'guardian:circle-12', 9: 'none' })),
 		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),
 		{ minzoom: 4, maxzoom: 13 },
 	],
 );
 
 export const labelPlaceCapital = design(
-	{ visibility, label, markers, emphasis: markerEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
 		tools.label.typeface(zoom({ 0: 'sans.bold', 12: 'headline.bold' })),
 		tools.label.size(zoom({ 4: 'sm', 6: 13, 8: 'md', 10: 15, 12: 'lg' })),
-		tools.markers.icon(zoom({ 0: 'guardian:square-12', 12: null })),
-		tools.markers.size(0.625),
+		tools.marker.icon(zoom({ 0: 'guardian:square-12', 12: 'none' })),
+		tools.marker.size(0.625),
 		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),
 		{ minzoom: 4, maxzoom: 13 },
 	],
@@ -293,7 +284,7 @@ export const labelPlaceState = design(
 );
 
 export const labelPlaceIsland = design(
-	{ visibility, label, emphasis: placeEmphasis },
+	{ visibility, label, marker, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),

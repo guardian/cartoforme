@@ -1,9 +1,10 @@
 export { type Color } from './color';
-export { fills } from './fills';
-export { label } from './label';
-export { lines, type Join } from './lines';
-export { markers } from './markers';
+export { emphasis, type Emphasis } from './emphasis';
+export { fill } from './fill';
+export { label, type Style, type Weight } from './label';
+export { line, type Join } from './line';
+export { marker, type Side } from './marker';
 export { outline } from './outline';
-export { casingsFirst, roads } from './roads';
-export { tunnels } from './tunnels';
+export { casingsFirst, road } from './road';
+export { tunnel } from './tunnel';
 export { visibility } from './visibility';

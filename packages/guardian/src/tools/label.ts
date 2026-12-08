@@ -2,12 +2,19 @@ import {
 	mapOutputs,
 	tool,
 	type FaceKey,
+	type LayerGL,
+	type LayerPart,
 	type SizeKey,
+	type Theme,
 	type Value,
 } from '#core';
 import { colorOf, type Color } from './color';
 
-const haloWidths = { thin: 1, medium: 1.4, thick: 2 } as const;
+const haloWidths = { none: 0, thin: 1, medium: 1.4, thick: 2 } as const;
+
+export type Weight = 'regular' | 'bold';
+
+export type Style = 'normal' | 'italic';
 
 export const label = tool({
 	/**
@@ -51,7 +58,24 @@ export const label = tool({
 		({ theme }) => ({ paint: { 'text-color': colorOf(theme, value) } }),
 
 	/**
-	 * The outline around the text, in the `halo` colour. `thin` 1px, `medium` 1.4px, `thick` 2px.
+	 * The weight of the typeface. The family and the style stay.
+	 */
+	weight:
+		(weight: Weight) =>
+		({ gl, theme }) =>
+			refont(gl, theme, (face) => ({ ...face, weight })),
+
+	/**
+	 * Italic or not. The family and the weight stay.
+	 */
+	style:
+		(style: Style) =>
+		({ gl, theme }) =>
+			refont(gl, theme, (face) => ({ ...face, style })),
+
+	/**
+	 * The outline around the text, in the `halo` colour. `thin` 1px, `medium` 1.4px, `thick` 2px,
+	 * or `none`.
 	 */
 	halo:
 		(width: keyof typeof haloWidths = 'medium') =>
@@ -62,11 +86,6 @@ export const label = tool({
 				'text-halo-blur': 1,
 			},
 		}),
-
-	/**
-	 * Removes the outline around the text.
-	 */
-	hideHalo: () => () => ({ paint: { 'text-halo-width': 0 } }),
 });
 
 function faceKey(output: unknown): FaceKey {
@@ -78,4 +97,60 @@ function faceKey(output: unknown): FaceKey {
 
 	// The theme checks the key.
 	return output as FaceKey;
+}
+
+interface Face {
+	family: string;
+	weight: Weight;
+	style: Style;
+}
+
+// The weights of a face in the theme are `regular`, `bold`, `italic` and `boldItalic`.
+function parse(key: FaceKey): Face {
+	const [family = '', name = 'regular'] = key.split('.');
+	return {
+		family,
+		weight: name.startsWith('bold') ? 'bold' : 'regular',
+		style: name.toLowerCase().endsWith('italic') ? 'italic' : 'normal',
+	};
+}
+
+function keyOf({ family, weight, style }: Face): FaceKey {
+	const italic = style === 'italic';
+	let name: string = weight;
+	if (italic) {
+		name = weight === 'bold' ? 'boldItalic' : 'italic';
+	}
+	// The theme checks the key.
+	return `${family}.${name}` as FaceKey;
+}
+
+// Changes the font at each output and keeps the letter spacing, which a design can set apart from the face.
+function refont(
+	gl: LayerGL,
+	theme: Theme,
+	change: (face: Face) => Face,
+): LayerPart<'symbol'> {
+	const fonts = gl.layout['text-font'];
+
+	if (fonts === undefined) {
+		throw new Error(
+			'The label has no typeface to change. Give one with `label.typeface`.',
+		);
+	}
+
+	return {
+		layout: {
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+			'text-font': mapOutputs(fonts as Value<string[]>, (output) => {
+				const font = Array.isArray(output) ? output[0] : undefined;
+				if (typeof font !== 'string') {
+					throw new Error(
+						'Each output of `text-font` must be a list of fonts.',
+					);
+				}
+				return [theme.face(keyOf(change(parse(theme.faceOf(font))))).font];
+			}),
+		},
+	};
 }

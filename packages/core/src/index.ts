@@ -18,7 +18,13 @@ export {
 	type SourceChanges,
 	type StyleOptions,
 } from './printers/maplibre';
-export { tool, type LayerView, type Modify, type Tool } from './design/tool';
+export {
+	tool,
+	type Change,
+	type LayerView,
+	type Modify,
+	type Tool,
+} from './design/tool';
 export { source, type SourceLayer } from './plate/source';
 export {
 	theme,

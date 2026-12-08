@@ -1,10 +1,10 @@
 import type { RedesignEdit } from './design';
-import type { Methods } from './tool';
+import type { Methods, Modify } from './tool';
 
 /**
- * The tools of a design, by name.
+ * The tools of a design, by name. A tool is a group of methods, or one function.
  */
-export type Tools = Record<string, Methods>;
+export type Tools = Record<string, Methods | ((...args: never[]) => Modify)>;
 
 // A `RedesignEdit` of any tools and layer names. The tools of a design are of one type, and the
 // edits of its plates all take that type. So `draw` can give each edit the tools of its design.

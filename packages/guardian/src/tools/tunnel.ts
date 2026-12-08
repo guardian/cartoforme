@@ -1,7 +1,7 @@
 import { type Value, mapOutputs, tool } from '#core';
 
 // The methods know the layers of a tunnel by name: `casing` and `fill`.
-export const tunnels = tool({
+export const tunnel = tool({
 	/**
 	 * The width of the tunnel in px. The casing is a dashed line on each side of it.
 	 */
