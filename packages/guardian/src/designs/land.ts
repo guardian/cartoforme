@@ -43,7 +43,7 @@ const vegetation = (
 		'fill-color': zoom({
 			5: color(role, { mix: ['background', 0.75] }),
 			8: color(role, { mix: ['background', 0.5] }),
-			10: color(role, { mix: ['background', 0.25] }),
+			11: color(role, { mix: ['background', 0.25] }),
 			12: color(role),
 		}),
 	},

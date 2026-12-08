@@ -121,8 +121,8 @@ const tokens = {
 		'pedestrian.stroke': p('gray.5'),
 		'ice.fill': '#ffffff',
 		'mountain.shade.fill': p('gray.4', { lightness: -0.02 }),
-		'grass.fill': p('green.1'),
-		'wood.fill': p('green.1', { lightness: -0.03, chroma: 0.02 }),
+		'grass.fill': p('green.1', { chroma: -0.02 }),
+		'wood.fill': p('green.1', { lightness: -0.03 }),
 		'park.fill': p('map.teal'),
 
 		'country.fill': p('gray.0'),
