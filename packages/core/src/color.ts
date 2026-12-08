@@ -59,7 +59,10 @@ export function adjust(
 	useMode(modeOklab);
 
 	return hexOf(
-		toGamut('rgb', 'oklch')({
+		toGamut(
+			'rgb',
+			'oklch',
+		)({
 			...lch,
 			l: lch.l + (change.lightness ?? 0),
 			c: Math.max(0, lch.c + (change.chroma ?? 0)),
