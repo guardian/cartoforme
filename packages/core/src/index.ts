@@ -22,9 +22,12 @@ export { tool, type LayerView, type Modify, type Tool } from './design/tool';
 export { source, type SourceLayer } from './plate/source';
 export {
 	theme,
+	palette,
 	isRawColor,
 	type ColorKey,
 	type ColorChange,
+	type Palette,
+	type PaletteKey,
 	type FaceKey,
 	type SizeKey,
 	type Register,

@@ -40,7 +40,9 @@ const tunnelEmphasis = tool({
 				return { paint: { 'line-gap-width': gap } };
 			}
 			const width = addWidth(gl.paint['line-width']);
-			const color = theme.color('road.fill.highlight', { fainter: 0.5 });
+			const color = theme.color('road.fill.highlight', {
+				mix: ['background', 0.5],
+			});
 			return {
 				minzoom: 0,
 				paint: { 'line-width': width, 'line-color': color },
@@ -58,8 +60,8 @@ export const roadPath = design(
 			minzoom: 14,
 			paint: {
 				'line-color': zoom({
-					14: theme.color('road.fill', { fainter: 0.6 }),
-					16: theme.color('road.fill', { fainter: 0.25 }),
+					14: theme.color('road.fill', { mix: ['background', 0.6] }),
+					16: theme.color('road.fill', { mix: ['background', 0.25] }),
 				}),
 			},
 		},
@@ -85,8 +87,8 @@ export const roadMinor = design(
 				minzoom: 12,
 				paint: {
 					'line-color': zoom({
-						12: theme.color('road.fill', { fainter: 0.5 }),
-						13: theme.color('road.fill', { fainter: 0.25 }),
+						12: theme.color('road.fill', { mix: ['background', 0.5] }),
+						13: theme.color('road.fill', { mix: ['background', 0.25] }),
 						14: theme.color('road.fill'),
 					}),
 					'line-translate-anchor': 'map',
@@ -119,8 +121,8 @@ export const roadSecondaryTertiary = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						10: theme.color('road.fill', { fainter: 0.5 }),
-						11: theme.color('road.fill', { fainter: 0.25 }),
+						10: theme.color('road.fill', { mix: ['background', 0.5] }),
+						11: theme.color('road.fill', { mix: ['background', 0.25] }),
 						12: theme.color('road.fill'),
 					}),
 				},
@@ -143,7 +145,7 @@ export const roadPrimary = design(
 				minzoom: 12,
 				paint: {
 					'line-color': zoom({
-						0: theme.color('road.casing', { fainter: 0.75 }),
+						0: theme.color('road.casing', { mix: ['background', 0.75] }),
 						13: theme.color('road.casing'),
 					}),
 				},
@@ -156,9 +158,9 @@ export const roadPrimary = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						8: theme.color('road.fill', { fainter: 0.75 }),
-						9: theme.color('road.fill', { fainter: 0.5 }),
-						10: theme.color('road.fill', { fainter: 0.25 }),
+						8: theme.color('road.fill', { mix: ['background', 0.75] }),
+						9: theme.color('road.fill', { mix: ['background', 0.5] }),
+						10: theme.color('road.fill', { mix: ['background', 0.25] }),
 						12: theme.color('road.fill'),
 					}),
 				},
@@ -189,9 +191,9 @@ export const roadTrunk = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						7: theme.color('road.fill', { fainter: 0.75 }),
-						8: theme.color('road.fill', { fainter: 0.5 }),
-						9: theme.color('road.fill', { fainter: 0.25 }),
+						7: theme.color('road.fill', { mix: ['background', 0.75] }),
+						8: theme.color('road.fill', { mix: ['background', 0.5] }),
+						9: theme.color('road.fill', { mix: ['background', 0.25] }),
 						10: theme.color('road.fill'),
 					}),
 				},
@@ -222,12 +224,12 @@ export const roadMotorway = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						5: theme.color('road.fill', { fainter: 0.75 }),
-						6: theme.color('road.fill', { fainter: 0.6 }),
-						7: theme.color('road.fill', { fainter: 0.45 }),
-						8: theme.color('road.fill', { fainter: 0.3 }),
-						9: theme.color('road.fill', { fainter: 0.15 }),
-						10: theme.color('road.fill', { stronger: 0.25 }),
+						5: theme.color('road.fill', { mix: ['background', 0.75] }),
+						6: theme.color('road.fill', { mix: ['background', 0.6] }),
+						7: theme.color('road.fill', { mix: ['background', 0.45] }),
+						8: theme.color('road.fill', { mix: ['background', 0.3] }),
+						9: theme.color('road.fill', { mix: ['background', 0.15] }),
+						10: theme.color('road.fill', { mix: ['background', -0.25] }),
 						12: theme.color('road.fill'),
 					}),
 				},
@@ -276,8 +278,8 @@ export const tunnelMinor = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						12: theme.color('road.fill', { fainter: 0.75 }),
-						13: theme.color('road.fill', { fainter: 0.5 }),
+						12: theme.color('road.fill', { mix: ['background', 0.75] }),
+						13: theme.color('road.fill', { mix: ['background', 0.5] }),
 					}),
 				},
 			},
@@ -290,7 +292,7 @@ export const tunnelMinor = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						12: theme.color('road.casing', { fainter: 0.5 }),
+						12: theme.color('road.casing', { mix: ['background', 0.5] }),
 						13: theme.color('road.casing'),
 					}),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }),
@@ -313,9 +315,9 @@ export const tunnelMajor = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						8: theme.color('road.fill', { fainter: 0.9 }),
-						9: theme.color('road.fill', { fainter: 0.7 }),
-						10: theme.color('road.fill', { fainter: 0.5 }),
+						8: theme.color('road.fill', { mix: ['background', 0.9] }),
+						9: theme.color('road.fill', { mix: ['background', 0.7] }),
+						10: theme.color('road.fill', { mix: ['background', 0.5] }),
 					}),
 				},
 			},
@@ -328,8 +330,8 @@ export const tunnelMajor = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						8: theme.color('road.casing', { fainter: 0.75 }),
-						9: theme.color('road.casing', { fainter: 0.4 }),
+						8: theme.color('road.casing', { mix: ['background', 0.75] }),
+						9: theme.color('road.casing', { mix: ['background', 0.4] }),
 						10: theme.color('road.casing'),
 					}),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }),
@@ -352,12 +354,12 @@ export const tunnelMotorway = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						5: theme.color('road.fill', { fainter: 0.9 }),
-						6: theme.color('road.fill', { fainter: 0.8 }),
-						7: theme.color('road.fill', { fainter: 0.7 }),
-						8: theme.color('road.fill', { fainter: 0.6 }),
-						9: theme.color('road.fill', { fainter: 0.55 }),
-						10: theme.color('road.fill', { fainter: 0.5 }),
+						5: theme.color('road.fill', { mix: ['background', 0.9] }),
+						6: theme.color('road.fill', { mix: ['background', 0.8] }),
+						7: theme.color('road.fill', { mix: ['background', 0.7] }),
+						8: theme.color('road.fill', { mix: ['background', 0.6] }),
+						9: theme.color('road.fill', { mix: ['background', 0.55] }),
+						10: theme.color('road.fill', { mix: ['background', 0.5] }),
 					}),
 				},
 			},
@@ -370,11 +372,11 @@ export const tunnelMotorway = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						5: theme.color('road.casing', { fainter: 0.75 }),
-						6: theme.color('road.casing', { fainter: 0.6 }),
-						7: theme.color('road.casing', { fainter: 0.45 }),
-						8: theme.color('road.casing', { fainter: 0.25 }),
-						9: theme.color('road.casing', { fainter: 0.15 }),
+						5: theme.color('road.casing', { mix: ['background', 0.75] }),
+						6: theme.color('road.casing', { mix: ['background', 0.6] }),
+						7: theme.color('road.casing', { mix: ['background', 0.45] }),
+						8: theme.color('road.casing', { mix: ['background', 0.25] }),
+						9: theme.color('road.casing', { mix: ['background', 0.15] }),
 						10: theme.color('road.casing'),
 					}),
 					'line-dasharray': zoom({ 0: [3, 2], 16: [5, 3] }),
@@ -396,7 +398,7 @@ export const rail = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						13: theme.color('rail.line', { fainter: 0.5 }),
+						13: theme.color('rail.line', { mix: ['background', 0.5] }),
 						14: theme.color('rail.line'),
 					}),
 					'line-width': zoom({ 0: 3, 15: 4.5 }),
@@ -411,7 +413,7 @@ export const rail = design(
 				type: 'line',
 				paint: {
 					'line-color': zoom({
-						13: theme.color('rail.line', { fainter: 0.5 }),
+						13: theme.color('rail.line', { mix: ['background', 0.5] }),
 						14: theme.color('rail.line'),
 					}),
 					'line-width': zoom({ 0: 0.6, 15: 1 }),
@@ -453,12 +455,12 @@ export const aerowayArea = design({ visibility }, ({ theme }) => [
 		type: 'fill',
 		paint: {
 			'fill-color': zoom({
-				9: theme.color('aeroway.fill', { fainter: 0.25 }),
-				10: theme.color('aeroway.fill', { stronger: 0.5 }),
+				9: theme.color('aeroway.fill', { mix: ['background', 0.25] }),
+				10: theme.color('aeroway.fill', { mix: ['background', -0.5] }),
 				11: theme.color('aeroway.fill'),
 			}),
 			'fill-outline-color': zoom({
-				9: theme.color('aeroway.stroke', { fainter: 0.5 }),
+				9: theme.color('aeroway.stroke', { mix: ['background', 0.5] }),
 				10: theme.color('aeroway.stroke'),
 			}),
 		},
@@ -470,7 +472,7 @@ export const aerowayTaxiway = design({ visibility, lines }, ({ theme }) => [
 	{
 		type: 'line',
 		paint: {
-			'line-color': theme.color('road.fill', { fainter: 0.25 }),
+			'line-color': theme.color('road.fill', { mix: ['background', 0.25] }),
 			'line-width': zoom({ 12: 1, 17: 10 }, 1.5),
 		},
 	},
@@ -482,7 +484,7 @@ export const aerowayRunway = design({ visibility, lines }, ({ theme }) => [
 	{
 		type: 'line',
 		paint: {
-			'line-color': theme.color('road.fill', { fainter: 0.25 }),
+			'line-color': theme.color('road.fill', { mix: ['background', 0.25] }),
 			'line-width': zoom({ 11: 4, 17: 50 }, 1.5),
 		},
 	},

@@ -6,15 +6,23 @@ import {
 	formatHex8,
 	formatRgb,
 	modeHsl,
+	modeOklab,
+	modeOklch,
 	modeRgb,
 	parse as parseCss,
+	toGamut,
 	useMode,
 } from 'culori/fn';
 
 const toRgb = useMode(modeRgb);
-const toHsl = useMode(modeHsl);
+const toOklch = useMode(modeOklch);
+// So that `parse` reads `hsl()` colours, and OKLCH converts to RGB.
+useMode(modeHsl);
+useMode(modeOklab);
 
-function parse(color: string, name: string): Color {
+const fitRgb = toGamut('rgb', 'oklch');
+
+export function parse(color: string, name: string): Color {
 	const parsed = parseCss(color);
 
 	if (parsed === undefined) {
@@ -34,13 +42,34 @@ function hexOf(color: Color): string {
 }
 
 /**
- * Changes the HSL lightness by `points` percentage points, and keeps the hue and the saturation.
+ * Changes in OKLCH. The lightness is from 0 to 1, the chroma is from 0 to about 0.37, and the hue
+ * is in degrees.
  */
-export function lighten(color: string, points: number, name: string): string {
-	const hsl = toHsl(parse(color, name));
-	const l = Math.min(1, Math.max(0, hsl.l + points / 100));
+export interface OklchChange {
+	readonly lightness?: number;
+	readonly chroma?: number;
+	readonly hue?: number;
+}
 
-	return hexOf({ ...hsl, l });
+/**
+ * Adds each change to the colour in OKLCH. A colour that the screen cannot show loses chroma until it can.
+ */
+export function adjust(
+	color: string,
+	change: OklchChange,
+	name: string,
+): string {
+	const lch = toOklch(parse(color, name));
+
+	return hexOf(
+		fitRgb({
+			...lch,
+			l: lch.l + (change.lightness ?? 0),
+			c: Math.max(0, lch.c + (change.chroma ?? 0)),
+			// A gray has no hue.
+			h: (lch.h ?? 0) + (change.hue ?? 0),
+		}),
+	);
 }
 
 /**

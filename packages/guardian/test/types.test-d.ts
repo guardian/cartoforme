@@ -7,10 +7,18 @@ test('token keys come from the spec', () => {
 	light.color('road.fill');
 	// @ts-expect-error no such colour
 	light.color('road.nope');
-	// @ts-expect-error a role changes in one way only
-	light.color('road.fill', { fainter: 0.5, opacity: 0.5 });
+	// @ts-expect-error a role mixes toward a role
+	light.color('road.fill', { mix: ['red.5', 0.5] });
 	// @ts-expect-error a theme cannot add a colour role
 	light.extend({ colors: { 'new.role': 'white' } });
+
+	light.palette('red.5', { mix: ['gray.0', 0.5] });
+	// @ts-expect-error no such palette colour
+	light.palette('red.9');
+	// @ts-expect-error a palette colour mixes toward a palette colour
+	light.palette('red.5', { mix: ['background', 0.5] });
+	// @ts-expect-error a theme cannot change the palette
+	light.extend({ palette: { 'red.5': '#000000' } });
 });
 
 test('group paths, filters and layer names are checked', () => {

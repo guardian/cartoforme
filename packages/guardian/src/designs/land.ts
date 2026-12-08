@@ -15,7 +15,7 @@ export const landResidential = design({ visibility, fills }, ({ theme }) => ({
 	maxzoom: 11,
 	paint: {
 		'fill-color': zoom({
-			5: theme.color('landuse.residential.fill', { fainter: 0.5 }),
+			5: theme.color('landuse.residential.fill', { mix: ['background', 0.5] }),
 			7: theme.color('landuse.residential.fill'),
 		}),
 	},
@@ -26,7 +26,7 @@ export const landIce = design({ visibility, fills }, ({ theme }) => ({
 	paint: {
 		'fill-color': zoom({
 			0: theme.color('ice.fill'),
-			4: theme.color('ice.fill', { fainter: 0.5 }),
+			4: theme.color('ice.fill', { mix: ['background', 0.5] }),
 		}),
 		'fill-outline-color': clear,
 	},
@@ -41,9 +41,9 @@ const vegetation = (
 	minzoom: 5,
 	paint: {
 		'fill-color': zoom({
-			5: color(role, { fainter: 0.75 }),
-			8: color(role, { fainter: 0.5 }),
-			10: color(role, { fainter: 0.25 }),
+			5: color(role, { mix: ['background', 0.75] }),
+			8: color(role, { mix: ['background', 0.5] }),
+			10: color(role, { mix: ['background', 0.25] }),
 			12: color(role),
 		}),
 	},
@@ -110,7 +110,7 @@ export const building3D = design({ fills, visibility }, ({ theme }) => ({
 	minzoom: 14,
 	paint: {
 		'fill-extrusion-color': theme.color('building.extruded.fill', {
-			fainter: 0.25,
+			mix: ['background', 0.25],
 		}),
 	},
 }));
