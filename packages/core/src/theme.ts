@@ -269,7 +269,7 @@ function applyChange(
  */
 // The empty tokens have no keys, but `Tokens` needs the keys of the project.
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-export const bareTheme = new Theme({
+export const bareTheme = /* @__PURE__ */ new Theme({
 	palette: palette({}),
 	colors: {},
 	faces: {},

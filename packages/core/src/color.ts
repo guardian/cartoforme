@@ -5,7 +5,6 @@ import {
 	formatHex,
 	formatHex8,
 	formatRgb,
-	modeHsl,
 	modeOklab,
 	modeOklch,
 	modeRgb,
@@ -14,15 +13,11 @@ import {
 	useMode,
 } from 'culori/fn';
 
-const toRgb = useMode(modeRgb);
-const toOklch = useMode(modeOklch);
-// So that `parse` reads `hsl()` colours, and OKLCH converts to RGB.
-useMode(modeHsl);
-useMode(modeOklab);
-
-const fitRgb = toGamut('rgb', 'oklch');
-
+/**
+ * Reads a hex, `rgb()` or `rgba()` colour.
+ */
 export function parse(color: string, name: string): Color {
+	useMode(modeRgb);
 	const parsed = parseCss(color);
 
 	if (parsed === undefined) {
@@ -35,7 +30,7 @@ export function parse(color: string, name: string): Color {
 }
 
 function hexOf(color: Color): string {
-	const rgb = clampRgb(toRgb(color));
+	const rgb = clampRgb(useMode(modeRgb)(color));
 	return rgb.alpha !== undefined && rgb.alpha < 1
 		? formatHex8(rgb)
 		: formatHex(rgb);
@@ -59,10 +54,12 @@ export function adjust(
 	change: OklchChange,
 	name: string,
 ): string {
-	const lch = toOklch(parse(color, name));
+	const lch = useMode(modeOklch)(parse(color, name));
+	// OKLCH converts to RGB through OKLab.
+	useMode(modeOklab);
 
 	return hexOf(
-		fitRgb({
+		toGamut('rgb', 'oklch')({
 			...lch,
 			l: lch.l + (change.lightness ?? 0),
 			c: Math.max(0, lch.c + (change.chroma ?? 0)),
@@ -81,6 +78,7 @@ export function mixToward(
 	t: number,
 	name: string,
 ): string {
+	const toRgb = useMode(modeRgb);
 	const from = toRgb(parse(color, name));
 	const to = toRgb(parse(target, 'background'));
 	const at = (key: 'r' | 'g' | 'b') => from[key] + (to[key] - from[key]) * t;
@@ -94,6 +92,6 @@ export function withOpacity(
 	opacity: number,
 	name: string,
 ): string {
-	const rgb = clampRgb(toRgb(parse(color, name)));
+	const rgb = clampRgb(useMode(modeRgb)(parse(color, name)));
 	return formatRgb({ ...rgb, alpha: (rgb.alpha ?? 1) * opacity });
 }
