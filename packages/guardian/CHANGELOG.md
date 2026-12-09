@@ -1,5 +1,31 @@
 # @guardian/cartoforme
 
+## 0.5.0
+
+### Minor Changes
+
+- 3d86ad1: Add the `tier` tool to place labels: `set()`, `promote()` and `demote()`. Capitals step up in size sooner.
+- 646f392: Simpler filters.
+
+  - Add `name()` and `nameNot()` to the sources. `name()` matches local or English names, and keeps only the kind of feature from the plate's filter
+  - `drop()` becomes `omit()`. Add `pick()`. Remove `or()` and `map()`
+  - `isNot()` adds to the values that it hid before, instead of replacing them
+  - `minZoomLte()`, `minZoomGte()`, `rankLte()` and `rankGte()` replace an earlier zoom or rank
+  - Interactives city.minor no longer also draws the cities of city.major
+
+- 72db727: Rework the design tools.
+
+  - Tool names are singular: `marker`, `fill`, `line`, `road`, `tunnel`
+  - `'none'` removes things: `label.halo('none')`, `marker.none()`, `outline.none()`
+  - `tools.emphasis('subject')` replaces `tools.emphasis.subject()`
+  - Add `marker.circle()`, `marker.square()`, `marker.side()`, `label.weight()` and `label.style()`
+
+### Patch Changes
+
+- 9437f3b: Tweak blues (water, river, water labels) and greens (grass, park, woods)
+- 9722ac2: Smaller bundles. Theme colours can no longer be `hsl()`.
+- 89423c5: Make greens (parks, woods, etc) slightly less visually strong
+
 ## 0.4.0
 
 ### Minor Changes
