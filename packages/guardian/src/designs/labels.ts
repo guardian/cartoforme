@@ -9,7 +9,7 @@ import {
 	mapOutputs,
 	zoom,
 } from '#core';
-import { emphasis, label, marker, visibility } from '#guardian/tools';
+import { emphasis, label, marker, tier, visibility } from '#guardian/tools';
 
 // A subject place has a dark marker, to match its label. Each icon in the sprite has a dark `-subject` version.
 const placeEmphasis = emphasis({
@@ -163,11 +163,10 @@ export const labelWaterPoint = design(
 );
 
 export const labelPlacePark = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
-		tools.label.typeface('sans'),
-		tools.label.size('sm'),
+		tools.tier.set('quiet'),
 		tools.label.halo('thick'),
 		{
 			minzoom: 15,
@@ -177,79 +176,67 @@ export const labelPlacePark = design(
 );
 
 export const labelPlaceOther = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans', 15: 'sans.bold' })),
-		tools.label.size(zoom({ 0: 'sm', 15: 'md' })),
+		tools.tier.set(zoom({ 0: 'quiet', 15: 'strong' })),
 		{ minzoom: 14 },
 	],
 );
 
 export const labelPlaceSuburb = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 14: 'sans.bold', 15: 'headline.bold' }),
-		),
-		tools.label.size(zoom({ 0: 'sm', 14: 'md', 15: 'lg' })),
+		tools.tier.set(zoom({ 0: 'quiet', 14: 'strong', 15: 'major' })),
 		tools.visibility.opacity(zoom({ 12: 0.5, 13: 1 }, 'linear')),
 		{ minzoom: 12 },
 	],
 );
 
 export const labelPlaceVillage = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans', 14: 'sans.bold' })),
-		tools.label.size(zoom({ 0: 'sm', 14: 'md' })),
+		tools.tier.set(zoom({ 0: 'quiet', 14: 'strong' })),
 		tools.visibility.opacity(zoom({ 12: 0.5, 14: 1 }, 'linear')),
 		{ minzoom: 12 },
 	],
 );
 
 export const labelPlaceTown = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 13: 'sans.bold', 14: 'headline.bold' }),
-		),
-		tools.label.size(zoom({ 0: 'sm', 13: 'md', 14: 'lg' })),
+		tools.tier.set(zoom({ 0: 'quiet', 13: 'strong', 14: 'major' })),
 		tools.visibility.opacity(zoom({ 10: 0.5, 11: 1 }, 'linear')),
 		{ minzoom: 10 },
 	],
 );
 
 export const labelPlaceCityMinor = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 11: 'sans.bold', 13: 'headline.bold' }),
+		tools.tier.set(
+			zoom({ 0: 'quiet', 11: 'normal', 12: 'strong', 13: 'major' }),
 		),
-		tools.label.size(zoom({ 0: 'sm', 12: 'md', 13: 'lg' })),
 		tools.visibility.opacity(zoom({ 6: 0.5, 7: 1 }, 'linear')),
 		{ minzoom: 6, maxzoom: 14 },
 	],
 );
 
 export const labelPlaceCityMajor = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(
-			zoom({ 0: 'sans', 7: 'sans.bold', 12: 'headline.bold' }),
-		),
-		tools.label.size(zoom({ 0: 'sm', 9: 'md', 12: 'lg' })),
+		tools.tier.set(zoom({ 0: 'quiet', 7: 'normal', 9: 'strong', 12: 'major' })),
 		tools.marker.icon(zoom({ 0: 'guardian:circle-12', 9: 'none' })),
 		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),
 		{ minzoom: 4, maxzoom: 13 },
@@ -257,12 +244,11 @@ export const labelPlaceCityMajor = design(
 );
 
 export const labelPlaceCapital = design(
-	{ visibility, label, marker, emphasis: placeEmphasis },
+	{ visibility, label, marker, tier, emphasis: placeEmphasis },
 	({ tools, theme }) => [
 		placeLabel(theme),
 		tools.label.halo('thick'),
-		tools.label.typeface(zoom({ 0: 'sans.bold', 12: 'headline.bold' })),
-		tools.label.size(zoom({ 4: 'sm', 6: 13, 8: 'md', 10: 15, 12: 'lg' })),
+		tools.tier.set(zoom({ 0: 'normal', 6: 'strong', 10: 'major' })),
 		tools.marker.icon(zoom({ 0: 'guardian:square-12', 12: 'none' })),
 		tools.marker.size(0.625),
 		tools.visibility.opacity(zoom({ 4: 0.5, 5: 1 }, 'linear')),

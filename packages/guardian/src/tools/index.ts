@@ -5,6 +5,7 @@ export { label, type Style, type Weight } from './label';
 export { line, type Join } from './line';
 export { marker, type Side } from './marker';
 export { outline } from './outline';
+export { tier, type Tier } from './tier';
 export { casingsFirst, road } from './road';
 export { tunnel } from './tunnel';
 export { visibility } from './visibility';

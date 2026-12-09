@@ -131,6 +131,7 @@ test('a consumer marks, restyles and emphasises labels', () => {
 		.edit('label.place.city.minor', (plate) =>
 			plate.redesign(({ tools }) => [
 				tools.marker.square('left'),
+				tools.tier.promote(),
 				tools.label.weight('bold'),
 				tools.label.halo('none'),
 			]),
@@ -154,9 +155,9 @@ test('a consumer marks, restyles and emphasises labels', () => {
 		},
 		paint: { 'text-halo-width': 0 },
 	});
-	expect(
-		JSON.stringify(byId(style.layers, 'label-place-city-minor')),
-	).not.toContain(light.face('sans').font);
+	const towns = JSON.stringify(byId(style.layers, 'label-place-city-minor'));
+	expect(towns).not.toContain(light.face('sans').font);
+	expect(towns).toContain(`,${light.size('xl')}]`);
 });
 
 test('a consumer hides places, and the stock exclusions stay', () => {
