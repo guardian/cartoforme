@@ -259,6 +259,7 @@ export const labelPlaceCityMinor = designs.labelPlaceCityMinor
 			.kind('locality')
 			.kindDetail('city')
 			.isNot('capital', 'yes')
+			.minZoomGte(5)
 			.isNot('name', 'City of Westminster', 'City of London'),
 	);
 

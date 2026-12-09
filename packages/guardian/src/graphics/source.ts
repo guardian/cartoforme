@@ -1,3 +1,4 @@
+import type { ExpressionFilterSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { source, type Filter } from '#core';
 
 type Values = [string, ...string[]];
@@ -11,10 +12,27 @@ const cls =
 		f.is('class', ...values);
 const brunnel = (value: 'bridge' | 'tunnel' | 'ford') => (f: Filter) =>
 	f.is('brunnel', value);
+// `has` replaces the clauses that test `rank`, so a new rank replaces the old one.
 const rankLte = (rank: number) => (f: Filter) =>
-	f.and(['all', ['<=', ['get', 'rank'], rank], ['has', 'rank']]);
+	f.has('rank').and(['<=', ['get', 'rank'], rank]);
 const rankGte = (rank: number) => (f: Filter) =>
-	f.and(['all', ['>=', ['get', 'rank'], rank], ['has', 'rank']]);
+	f.has('rank').and(['>=', ['get', 'rank'], rank]);
+
+// A feature matches its local name or its English name, so a label in either language finds it.
+const named = (values: Values): ExpressionFilterSpecification => [
+	'any',
+	['in', ['get', 'name'], ['literal', values]],
+	['in', ['get', 'name:en'], ['literal', values]],
+	['in', ['get', 'name_en'], ['literal', values]],
+];
+const name =
+	(...values: Values) =>
+	(f: Filter) =>
+		f.pick('class').and(named(values));
+const nameNot =
+	(...values: Values) =>
+	(f: Filter) =>
+		f.and(['!', named(values)]);
 
 // The `layer` property gives the level of a building. Buildings below the ground have a negative level.
 // Most buildings have no `layer`, so `to-number` gives them level 0. Without it, the filter errors on them.
@@ -43,11 +61,11 @@ export const openmaptiles = source(
 		landcover: { polygon, class: cls },
 		landuse: { polygon, class: cls },
 		park: { polygon, class: cls },
-		place: { point, class: cls, rankLte, rankGte },
+		place: { point, class: cls, rankLte, rankGte, name, nameNot },
 		transportation: { line, class: cls, brunnel },
-		transportation_name: { line, class: cls },
+		transportation_name: { line, class: cls, name, nameNot },
 		water: { polygon, class: cls },
-		water_name: { point, line, class: cls },
+		water_name: { point, line, class: cls, name, nameNot },
 		waterway: { line, class: cls, brunnel },
 	},
 );

@@ -30,7 +30,7 @@ const map = basemap
 	.pick('background', 'land', 'water', 'label.place.city.major')
 	.edit('label.place.city.major', (plate) =>
 		plate
-			.filter((f) => f.drop('capital').is('name', 'Reading', 'Basingstoke'))
+			.filter((f) => f.name('Reading', 'Basingstoke'))
 			.redesign(({ tools }) => [tools.label.size(13), { minzoom: 0 }]),
 	);
 

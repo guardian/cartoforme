@@ -37,7 +37,7 @@ test('a consumer changes stock pieces where they sit, and the stock stays the sa
 		.insert({ after: 'background' }, { landMass })
 		.edit('label.place.city.major', (plate) =>
 			plate
-				.filter((f) => f.drop('capital', 'min_zoom').is('name', ...cities))
+				.filter((f) => f.name(...cities))
 				.redesign(({ tools: { label } }) => [label.size(13), { minzoom: 0 }]),
 		);
 
@@ -48,9 +48,16 @@ test('a consumer changes stock pieces where they sit, and the stock stays the sa
 	expect(order.at(-1)).toBe('label-place-city-major');
 	expect(byId(style.layers, 'label-place-city-major')).toMatchObject({
 		minzoom: 0,
-		filter: expect.arrayContaining([
-			['in', ['get', 'name'], ['literal', cities]],
-		]),
+		filter: [
+			'all',
+			['==', ['geometry-type'], 'Point'],
+			['==', ['get', 'kind'], 'locality'],
+			[
+				'any',
+				['in', ['get', 'name'], ['literal', cities]],
+				['in', ['get', 'name:en'], ['literal', cities]],
+			],
+		],
 		layout: {
 			'text-size': 13,
 			'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']],
@@ -133,7 +140,7 @@ test('a consumer marks, restyles and emphasises labels', () => {
 			'subject',
 			(plate) =>
 				plate
-					.filter((f) => f.is('name', 'St Helens'))
+					.filter((f) => f.name('St Helens'))
 					.redesign(({ tools }) => tools.emphasis('subject')),
 			{ exclusive: true },
 		);
@@ -150,4 +157,32 @@ test('a consumer marks, restyles and emphasises labels', () => {
 	expect(
 		JSON.stringify(byId(style.layers, 'label-place-city-minor')),
 	).not.toContain(light.face('sans').font);
+});
+
+test('a consumer hides places, and the stock exclusions stay', () => {
+	const map = basemap.edit('label.place.city.minor', (plate) =>
+		plate.filter((f) => f.isNot('name', 'Wigan')),
+	);
+
+	const style = maplibre.style(map, light);
+	expect(byId(style.layers, 'label-place-city-minor')).toMatchObject({
+		filter: expect.arrayContaining([
+			[
+				'!',
+				[
+					'in',
+					['get', 'name'],
+					['literal', ['City of Westminster', 'City of London', 'Wigan']],
+				],
+			],
+		]),
+	});
+
+	expect(() =>
+		basemap.edit('label.place.city.minor', (plate) =>
+			plate.filter((f) => f.omit('population')),
+		),
+	).toThrow(
+		'Its clauses are: geometry=Point · kind=locality · kind_detail=city · capital≠yes · has(min_zoom) · min_zoom≥5 · name≠City of Westminster|City of London',
+	);
 });

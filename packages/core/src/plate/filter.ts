@@ -34,7 +34,7 @@ export interface FilterMethods<V extends Vocabulary> {
 	 */
 	is(key: string, ...values: [FilterValue, ...FilterValue[]]): Filter<V>;
 	/**
-	 * Hides features where `key` is one of `values`. This replaces the clauses that test `key`.
+	 * Hides features where `key` is one of `values`, as well as the features that it hid before.
 	 */
 	isNot(key: string, ...values: [FilterValue, ...FilterValue[]]): Filter<V>;
 	/**
@@ -48,7 +48,11 @@ export interface FilterMethods<V extends Vocabulary> {
 	/**
 	 * Removes the clauses that test these properties.
 	 */
-	drop(...keys: [string, ...string[]]): Filter<V>;
+	omit(...keys: [string, ...string[]]): Filter<V>;
+	/**
+	 * Removes every clause except the clauses that test these properties, and the geometry type.
+	 */
+	pick(...keys: [string, ...string[]]): Filter<V>;
 	/**
 	 * Shows only features of these geometry types. This replaces the clauses that test the geometry type.
 	 */
@@ -58,17 +62,13 @@ export interface FilterMethods<V extends Vocabulary> {
 	 */
 	and(filter: GL): Filter<V>;
 	/**
-	 * Also shows the features that pass `filter`.
-	 */
-	or(filter: GL): Filter<V>;
-	/**
-	 * Gives the filter as GL, and uses the GL that `fn` returns. `undefined` is no filter.
-	 */
-	map(fn: (filter: GL | undefined) => GL | undefined): Filter<V>;
-	/**
 	 * Removes all clauses. The filter methods stay.
 	 */
 	clear(): Filter<V>;
+	/**
+	 * The clauses, such as `kind=locality · min_zoom≤4`.
+	 */
+	toString(): string;
 }
 
 export type Filter<V extends Vocabulary = {}> = FilterMethods<V> & {
@@ -81,12 +81,12 @@ const generic: Record<keyof FilterMethods<{}>, true> = {
 	isNot: true,
 	has: true,
 	hasNot: true,
-	drop: true,
+	omit: true,
+	pick: true,
 	geometry: true,
 	and: true,
-	or: true,
-	map: true,
 	clear: true,
+	toString: true,
 };
 
 export const genericMethods: readonly string[] = Object.keys(generic);
@@ -124,27 +124,41 @@ function make<V extends Vocabulary>(
 		},
 		is: (key, ...values) => next(setKey(clauses, key, oneOf(key, values))),
 		isNot: (key, ...values) => {
-			const [first, ...more] = values;
+			const before = clauses.filter((c) => excludedBy(c, key) !== undefined);
+			const all = [
+				...new Set([
+					...before.flatMap((c) => excludedBy(c, key) ?? []),
+					...values,
+				]),
+			];
+			const [first, ...more] = all;
 			const clause: ExpressionSpecification =
 				more.length === 0
-					? ['!=', ['get', key], first]
-					: ['!', oneOf(key, values)];
-			return next(setKey(clauses, key, clause));
+					? ['!=', ['get', key], first ?? values[0]]
+					: ['!', oneOf(key, all)];
+			return next(setKey(clauses, key, clause, (c) => before.includes(c)));
 		},
 		has: (key) => next(setKey(clauses, key, ['has', key])),
 		hasNot: (key) => next(setKey(clauses, key, ['!', ['has', key]])),
-		drop: (...keys) => {
+		omit: (...keys) => {
 			let kept = clauses;
 			for (const key of keys) {
 				if (!kept.some((clause) => tests(clause, key))) {
 					throw new Error(
-						`The filter has no clause that tests only "${key}". To change a clause that tests more than one property, use \`map\` or \`clear\`.`,
+						`The filter has no clause that tests only "${key}". Its clauses are: ${describe(clauses)}`,
 					);
 				}
 				kept = kept.filter((clause) => !tests(clause, key));
 			}
 			return next(kept);
 		},
+		pick: (...keys) =>
+			next(
+				clauses.filter(
+					(clause) =>
+						isGeometry(clause) || keys.some((key) => tests(clause, key)),
+				),
+			),
 		geometry: (...types) => {
 			const [type, ...more] = types;
 			const clause: ExpressionSpecification =
@@ -154,15 +168,8 @@ function make<V extends Vocabulary>(
 			return next(setGeometry(clauses, clause));
 		},
 		and: (filter) => next([...clauses, ...clausesOf(filter)]),
-		or: (filter) => {
-			const current = value();
-			if (current === undefined) {
-				return next(clausesOf(filter));
-			}
-			return next([['any', current, filter]]);
-		},
-		map: (fn) => next(clausesOf(fn(value()))),
 		clear: () => next([]),
+		toString: () => describe(clauses),
 	};
 
 	const self: Filter = Object.assign(
@@ -202,23 +209,53 @@ function oneOf(
 }
 
 // A clause that reads `key` and other values cannot change safely. A new clause next to it can hide all features.
-function setKey(clauses: readonly GL[], key: string, clause: GL): GL[] {
+function setKey(
+	clauses: readonly GL[],
+	key: string,
+	clause: GL,
+	replaces: (clause: GL) => boolean = (c) => tests(c, key),
+): GL[] {
 	const compound = clauses.find(
 		(c) => readsOf(c).keys.has(key) && !tests(c, key),
 	);
 	if (compound !== undefined) {
 		throw new Error(
-			`The clause ${JSON.stringify(compound)} tests "${key}" and other values, so it cannot change. Use \`map\` or \`clear\`.`,
+			`The clause ${JSON.stringify(compound)} tests "${key}" and other values, so it cannot change. Use \`clear\`.`,
 		);
 	}
-	return place(clauses, (c) => tests(c, key), clause);
+	return place(clauses, replaces, clause);
 }
+
+// The values of a clause that `isNot` made, or `undefined` for any other clause.
+function excludedBy(clause: unknown, key: string): FilterValue[] | undefined {
+	if (!Array.isArray(clause) || !tests(clause, key)) {
+		return undefined;
+	}
+	const [operator, input, value] = clause as unknown[];
+	if (operator === '!=' && isGet(input)) {
+		return [value as FilterValue];
+	}
+	if (operator === '!' && Array.isArray(input)) {
+		const [inner, get, list] = input as unknown[];
+		if (
+			inner === 'in' &&
+			isGet(get) &&
+			Array.isArray(list) &&
+			list[0] === 'literal'
+		) {
+			return list[1] as FilterValue[];
+		}
+	}
+	return undefined;
+}
+
+const isGet = (value: unknown) => Array.isArray(value) && value[0] === 'get';
 
 function setGeometry(clauses: readonly GL[], clause: GL): GL[] {
 	const compound = clauses.find((c) => readsOf(c).geometry && !isGeometry(c));
 	if (compound !== undefined) {
 		throw new Error(
-			`The clause ${JSON.stringify(compound)} tests the geometry type and other values, so it cannot change. Use \`map\` or \`clear\`.`,
+			`The clause ${JSON.stringify(compound)} tests the geometry type and other values, so it cannot change. Use \`clear\`.`,
 		);
 	}
 	return place(clauses, isGeometry, clause);
@@ -278,4 +315,64 @@ function tests(clause: unknown, key: string): boolean {
 function isGeometry(clause: unknown): boolean {
 	const { keys, geometry } = readsOf(clause);
 	return geometry && keys.size === 0;
+}
+
+const symbols: Readonly<Record<string, string>> = {
+	'==': '=',
+	'!=': '≠',
+	'<': '<',
+	'<=': '≤',
+	'>': '>',
+	'>=': '≥',
+};
+
+function describe(clauses: readonly GL[]): string {
+	if (clauses.length === 0) {
+		return 'no clauses';
+	}
+	return clauses.map(describeClause).join(' · ');
+}
+
+// A clause that compares one property or the geometry type to values. Any other clause is JSON.
+function describeClause(clause: GL): string {
+	const [operator, input, value] = clause as unknown[];
+	const name = nameOf(input);
+
+	if (operator === '!' && Array.isArray(input)) {
+		const inner = describeClause(input as GL);
+		if (inner.startsWith('[')) {
+			return JSON.stringify(clause);
+		}
+		return inner.includes('=') ? inner.replace('=', '≠') : `!${inner}`;
+	}
+	if (operator === 'has' && typeof input === 'string') {
+		return `has(${input})`;
+	}
+	if (name !== undefined && typeof operator === 'string') {
+		const symbol = symbols[operator];
+		if (symbol !== undefined && !Array.isArray(value)) {
+			return `${name}${symbol}${String(value)}`;
+		}
+		if (operator === 'in' && Array.isArray(value) && value[0] === 'literal') {
+			return `${name}=${(value[1] as unknown[]).join('|')}`;
+		}
+	}
+	return JSON.stringify(clause);
+}
+
+function nameOf(input: unknown): string | undefined {
+	if (!Array.isArray(input)) {
+		return undefined;
+	}
+	if (input[0] === 'geometry-type') {
+		return 'geometry';
+	}
+	if (
+		input[0] === 'get' &&
+		input.length === 2 &&
+		typeof input[1] === 'string'
+	) {
+		return input[1];
+	}
+	return undefined;
 }
