@@ -21,7 +21,8 @@ const options: Options = { textField: ['get', 'name'], fade: true };
 const p = palette({
 	// These colours aren't in, nor are close to, any of the colours in our brand palette.
 	// But we want them in our maps, so we name them here as "official" palette colours.
-	'map.blue': '#3b8bb6',
+	'map.sea.fill': '#dbebf7',
+	'map.sea.outline': '#abd4e9',
 	'map.teal': '#96c7ba',
 	'map.taupe': '#dddad4',
 
@@ -116,13 +117,13 @@ const tokens = {
 		halo: p('gray.0'),
 
 		background: p('gray.0'),
-		'landuse.residential.fill': p('gray.0', { lightness: -0.015 }),
+		'landuse.residential.fill': p('gray.0', { lightness: -0.02 }),
 		'pedestrian.fill': p('gray.0'),
 		'pedestrian.stroke': p('gray.5'),
 		'ice.fill': '#ffffff',
 		'mountain.shade.fill': p('gray.4', { lightness: -0.02 }),
-		'grass.fill': p('green.1', { chroma: -0.02 }),
-		'wood.fill': p('green.1', { lightness: -0.03 }),
+		'grass.fill': p('green.1', { chroma: -0.02, hue: -9 }),
+		'wood.fill': p('green.1', { lightness: -0.03, hue: -9 }),
 		'park.fill': p('map.teal'),
 
 		'country.fill': p('gray.0'),
@@ -132,11 +133,11 @@ const tokens = {
 		'building.stroke': p('gray.2', { lightness: 0.025 }),
 		'building.extruded.fill': p('map.taupe'),
 
-		'water.fill': p('map.blue', { lightness: 0.33, chroma: -0.08 }),
-		'water.stroke': p('map.blue', { lightness: 0.26, chroma: -0.06 }),
-		'water.label': p('map.blue'),
-		'waterway.line': p('map.blue', { lightness: 0.3, chroma: -0.075 }),
-		'waterway.line.highlight': p('map.blue'),
+		'water.fill': p('map.sea.fill'),
+		'water.stroke': p('map.sea.outline'),
+		'waterway.line': p('map.sea.outline', { lightness: 0.03 }),
+		'waterway.line.highlight': p('blue.4'),
+		'water.label': p('blue.4', { chroma: -0.04 }),
 
 		'road.fill': p('gray.1', { lightness: -0.03 }),
 		'road.fill.highlight': p('red.5'),

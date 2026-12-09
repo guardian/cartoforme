@@ -149,8 +149,8 @@ export const labelWaterPoint = design(
 			},
 			paint: {
 				'text-color': zoom({
-					2: theme.color('water.label', { mix: ['background', 0.5] }),
-					4: theme.color('water.label', { mix: ['background', 0.25] }),
+					2: theme.color('water.label', { mix: ['water.fill', 0.25] }),
+					4: theme.color('water.label'),
 				}),
 			},
 		},

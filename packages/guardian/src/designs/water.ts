@@ -58,7 +58,7 @@ export const waterWaterway = design(
 			type: 'line',
 			paint: {
 				'line-color': theme.color('waterway.line'),
-				'line-width': zoom({ 0: 0.5, 9: 1, 14: 2.0 }),
+				'line-width': zoom({ 0: 0.5, 0.8: 0.75, 10: 1, 14: 2.0 }),
 			},
 		},
 		{ minzoom: 8 },

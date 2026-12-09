@@ -201,7 +201,7 @@ export const roadTrunk = design(
 	},
 );
 
-const motorwayWidth = zoom({ 4: 0.3, 13: 4.8, 18: 30 }, 1.1);
+const motorwayWidth = zoom({ 4: 0.4, 13: 4.8, 18: 30 }, 1.1);
 
 export const roadMotorway = design(
 	{ visibility, line, road, emphasis: roadEmphasis },
@@ -223,10 +223,10 @@ export const roadMotorway = design(
 						5: theme.color('road.fill', { mix: ['background', 0.75] }),
 						6: theme.color('road.fill', { mix: ['background', 0.6] }),
 						7: theme.color('road.fill', { mix: ['background', 0.45] }),
-						8: theme.color('road.fill', { mix: ['background', 0.3] }),
-						9: theme.color('road.fill', { mix: ['background', 0.15] }),
+						8: theme.color('road.fill', { mix: ['background', 0.25] }),
+						9: theme.color('road.fill'),
 						10: theme.color('road.fill', { mix: ['background', -0.25] }),
-						12: theme.color('road.fill'),
+						13: theme.color('road.fill'),
 					}),
 				},
 			},

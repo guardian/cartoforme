@@ -35,7 +35,7 @@ test('a change applies the lightness, chroma and hue, then mix, then opacity', (
 });
 
 test('the palette of a theme gives the colours its roles were written with', () => {
-	expect(light.palette('gray.0', { lightness: -0.015 })).toBe(
+	expect(light.palette('gray.0', { lightness: -0.02 })).toBe(
 		light.color('landuse.residential.fill'),
 	);
 });
