@@ -1,5 +1,11 @@
 # @guardian/cartoforme
 
+## 0.5.1
+
+### Patch Changes
+
+- 850258b: Attach the basemap styles, including the graphics basemap, to each GitHub release.
+
 ## 0.5.0
 
 ### Minor Changes
