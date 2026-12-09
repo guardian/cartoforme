@@ -62,8 +62,20 @@ jobs:
       - run: npm run build
 
       - uses: changesets/action@v2.1.2
+        id: changesets
         with:
           publish-script: npx changeset publish
           pr-title: 'Release package updates'
           commit-message: 'chore: bump package version'
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload basemap styles to the GitHub release
+        if: ${{ steps.changesets.outputs.published == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          version=$(jq -r '.[] | select(.name == "@guardian/cartoforme") | .version' <<< "$PUBLISHED")
+          gh release upload "@guardian/cartoforme@$version" \
+            packages/guardian/dist/*.json \
+            packages/guardian/dist/graphics/*.json

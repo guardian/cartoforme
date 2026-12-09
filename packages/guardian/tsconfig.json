@@ -8,5 +8,5 @@
 			"@guardian/cartoforme/core": ["./src/core.ts"]
 		}
 	},
-	"include": ["src", "test", "scripts"]
+	"include": ["src", "test"]
 }

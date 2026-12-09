@@ -22,12 +22,14 @@ This repository is a monorepo of the following packages.
 Interact with the project with the following package scripts.
 
 ```bash
-npm run build    # build the package
-npm run check    # typecheck
-npm test         # run tests
-npm run proof    # start the proof app
-npm run graphics # write the graphics basemap style, which is not published
+npm run build # build the package
+npm run check # typecheck
+npm test      # run tests
+npm run proof # start the proof app
 ```
+
+The build also writes the graphics basemap style to `packages/guardian/dist/graphics`. It is left out of
+the NPM package.
 
 ### Releasing
 
@@ -38,7 +40,8 @@ npm run changeset
 ```
 
 Merging to `main` makes the release workflow open a "Release package updates" pull request. Merging
-that pull request publishes to NPM.
+that pull request publishes to NPM and creates a GitHub release, with every basemap style attached
+as a JSON file.
 
 To publish a canary version from a pull request, a maintainer adds the `canary` label to it. Only
 pull requests from branches in this repository are published.
